@@ -55,7 +55,7 @@
   <div class="tools" *ngIf="items.length">
     <ng-container *ngIf="!selecting">
       <button type="button" class="g-btn light" (click)="startSelecting()"><app-icon name="check"></app-icon> Select</button>
-      <button type="button" class="g-btn" (click)="zip(null)"><app-icon name="share"></app-icon> Download all</button>
+      <button type="button" class="g-btn" (click)="saveAll()" [disabled]="saving"><app-icon name="share"></app-icon> {{ platform === 'desktop' ? 'Download all' : 'Save all' }}</button>
     </ng-container>
     <ng-container *ngIf="selecting">
       <button type="button" class="g-btn light" (click)="selectAll()">{{ selected.size === items.length ? 'Select none' : 'Select all' }}</button>
@@ -63,6 +63,7 @@
     </ng-container>
   </div>
   <p class="tip" *ngIf="items.length && !selecting">Tip: press and hold a photo, then drag to pick lots at once.</p>
+  <p class="tip" *ngIf="items.length && platform === 'ios'">Saving: your phone asks where to put them. Tap <strong>Save Images</strong> and they go straight into Photos.</p>
   <p class="tip" *ngIf="selecting">Tap photos, or drag across them, to pick.</p>
 
   <p class="empty" *ngIf="loaded && !items.length && photosOn">No photos yet. Be the first: tap <strong>Add photos</strong>.</p>
@@ -91,7 +92,7 @@
   <span class="count">{{ selected.size }} picked</span>
   <button type="button" class="g-btn danger" *ngIf="canDeleteSelection" (click)="deleteSelected()" aria-label="Delete picked">Delete</button>
   <button type="button" class="g-btn go" [disabled]="!selected.size || saving" (click)="saveSelection()">
-    <app-icon name="share"></app-icon> {{ saving ? 'Getting…' : (canShareFiles ? 'Save' : (selected.size > 1 ? 'Download zip' : 'Download')) }}
+    <app-icon name="share"></app-icon> {{ saving ? 'Saving…' : (platform === 'desktop' && selected.size > 1 ? 'Download zip' : saveWord) }}
   </button>
   <p class="sel-note" *ngIf="saveNote">{{ saveNote }}</p>
 </div>
@@ -99,8 +100,9 @@
 <!-- One more tap for the share sheet -->
 <div class="ready" *ngIf="readyToShare">
   <button type="button" class="g-btn go big" (click)="shareReady()">
-    <app-icon name="share"></app-icon> Save {{ readyToShare.length }} to your phone
+    <app-icon name="share"></app-icon> Save {{ readyToShare.length }} to Photos{{ shareLabel }}
   </button>
+  <p class="ready-tip">Then tap <strong>Save {{ readyToShare.length === 1 ? 'Image' : readyToShare.length + ' Images' }}</strong> on the next screen.</p>
   <button type="button" class="link light" (click)="readyToShare = null">Cancel</button>
 </div>
 
@@ -118,7 +120,7 @@
   </div>
   <div class="v-bottom">
     <button type="button" class="g-btn danger" *ngIf="v.mine || canManage" (click)="deleteItems([v])">Delete</button>
-    <button type="button" class="g-btn go" [disabled]="saving" (click)="saveOne()"><app-icon name="share"></app-icon> {{ canShareFiles ? 'Save' : 'Download' }}</button>
+    <button type="button" class="g-btn go" [disabled]="saving" (click)="saveOne()"><app-icon name="share"></app-icon> {{ saveWord }}</button>
   </div>
   <p class="v-note" *ngIf="saveNote">{{ saveNote }}</p>
 </div>

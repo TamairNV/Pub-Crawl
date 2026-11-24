@@ -20,7 +20,7 @@ interface Group { label: string; items: MediaItem[] }
 const CHUNK = 8 * 1024 * 1024;
 const SHRINK_OVER = 2.5 * 1024 * 1024;   // photos bigger than this are shrunk on the phone before upload
 const SHRINK_TO = 2560;
-const SHARE_MAX = 40;                      // above this, a zip is friendlier than a share sheet
+const SHARE_BATCH = 30;                    // iPhone share sheet: photos per "Save N Images" batch
 
 // Older crawls whose photos were also put on the share site (share.tamairnv.co.uk) before this page existed
 const SHARE_GALLERIES: Record<string, string> = {
@@ -80,12 +80,25 @@ export class GalleryComponent implements OnInit, OnDestroy {
   uploadNote = '';
   private onlineHandler = () => this.sendWaiting();
 
-  readonly canShareFiles = (() => {
-    try {
-      const coarse = window.matchMedia?.('(pointer: coarse)').matches;
-      return !!(coarse && (navigator as any).canShare?.({ files: [new File([''], 'a.jpg', { type: 'image/jpeg' })] }));
-    } catch { return false; }
+  /** How "Save" gets photos into the phone's photo library:
+   *  ios     - share sheet -> "Save N Images" (the only way into Photos; downloads go to Files)
+   *  android - plain downloads, one per photo -> Downloads, which Gallery / Google Photos show
+   *  desktop - one zip (or a single file) */
+  readonly platform: 'ios' | 'android' | 'desktop' = (() => {
+    const ua = navigator.userAgent || '';
+    const ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (ios) {
+      try { if ((navigator as any).canShare?.({ files: [new File([''], 'a.jpg', { type: 'image/jpeg' })] })) return 'ios'; } catch { /* old iOS */ }
+      return 'android';  // very old iOS without file sharing: fall back to single downloads
+    }
+    if (/Android/i.test(ua)) return 'android';
+    return 'desktop';
   })();
+  readonly canShareFiles = this.platform === 'ios';
+  private pendingBatches: MediaItem[][] = [];
+  shareLabel = '';
+
+  get saveWord() { return this.platform === 'ios' ? 'Save to Photos' : this.platform === 'android' ? 'Save to phone' : 'Download'; }
 
   ngOnInit() {
     this.route.paramMap.subscribe(p => {
@@ -257,7 +270,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
 
   private prefetch(it: MediaItem) {
     if (!this.canShareFiles || this.blobs.has(it.id) || this.fetching.has(it.id)) return;
-    if (this.blobs.size + this.fetching.size >= SHARE_MAX) return;
+    if (this.fetching.size >= 6) { setTimeout(() => this.prefetch(it), 300); return; }   // a few at a time
     this.fetching.add(it.id);
     fetch(it.url, { credentials: 'same-origin' }).then(r => r.ok ? r.blob() : null).then(b => {
       if (b) this.blobs.set(it.id, b);
@@ -277,32 +290,47 @@ export class GalleryComponent implements OnInit, OnDestroy {
   async saveSelection() { await this.save(this.items.filter(i => this.selected.has(i.id))); }
   async saveOne() { if (this.viewing) await this.save([this.viewing]); }
 
-  /** One tap where possible: share sheet with files already on the phone; otherwise a zip (or a plain download). */
+  /** Save into the phone's photo library (see `platform`), in as few taps as possible. */
   async save(list: MediaItem[]) {
     this.saveNote = '';
     if (!list.length) return;
-    if (this.canShareFiles && list.length <= SHARE_MAX) {
-      const files = this.filesFor(list);
-      if (files) { await this.share(files); return; }
-      // Not all fetched yet: fetch the rest, then ask for one more tap (the share sheet needs a fresh tap)
-      this.saving = true; this.cdr.detectChanges();
-      list.forEach(it => this.prefetch(it));
-      const deadline = Date.now() + 60000;
-      while (Date.now() < deadline && list.some(it => !this.blobs.has(it.id))) {
-        if (!list.some(it => this.fetching.has(it.id)) && list.some(it => !this.blobs.has(it.id))) list.forEach(it => this.prefetch(it));
-        this.saveNote = `Getting ${list.filter(it => this.blobs.has(it.id)).length} of ${list.length}…`;
-        this.cdr.detectChanges();
-        await new Promise(r => setTimeout(r, 250));
-      }
-      this.saving = false;
-      const ready = this.filesFor(list);
-      if (ready) { this.readyToShare = ready; this.saveNote = ''; } else { this.saveNote = 'Slow signal. Downloading a zip instead.'; this.zip(list); }
-      this.cdr.detectChanges();
-      return;
-    }
-    if (list.length === 1) { this.download(list[0]); return; }
-    this.zip(list);
+    if (this.platform === 'android') { await this.downloadEach(list); return; }
+    if (this.platform === 'desktop') { if (list.length === 1) this.download(list[0]); else this.zip(list); return; }
+    // iPhone: batches for the share sheet
+    const batches: MediaItem[][] = [];
+    for (let k = 0; k < list.length; k += SHARE_BATCH) batches.push(list.slice(k, k + SHARE_BATCH));
+    this.pendingBatches = batches.slice(1);
+    const first = batches[0];
+    const files = this.filesFor(first);
+    if (files) { await this.share(files); return; }
+    await this.prepareBatch(first);
   }
+
+  /** Fetch a batch, then show the one-tap button (the share sheet needs a fresh tap after waiting). */
+  private async prepareBatch(batch: MediaItem[]) {
+    this.saving = true; this.cdr.detectChanges();
+    batch.forEach(it => this.prefetch(it));
+    const deadline = Date.now() + 120000;
+    while (Date.now() < deadline && batch.some(it => !this.blobs.has(it.id))) {
+      if (!batch.some(it => this.fetching.has(it.id))) batch.forEach(it => this.prefetch(it));
+      this.saveNote = `Getting ${batch.filter(it => this.blobs.has(it.id)).length} of ${batch.length}…`;
+      this.cdr.detectChanges();
+      await new Promise(r => setTimeout(r, 250));
+    }
+    this.saving = false;
+    const ready = this.filesFor(batch);
+    if (ready) {
+      this.readyToShare = ready;
+      const left = this.pendingBatches.length;
+      this.shareLabel = left || this.batchCount > 1 ? ` (${this.batchCount - left} of ${this.batchCount})` : '';
+      this.saveNote = '';
+    } else {
+      this.saveNote = 'Signal too slow to get them all. Try again in a moment, or pick fewer.';
+    }
+    this.cdr.detectChanges();
+  }
+
+  private batchCount = 1;
 
   async shareReady() {
     if (!this.readyToShare) return;
@@ -311,19 +339,44 @@ export class GalleryComponent implements OnInit, OnDestroy {
   }
 
   private async share(files: File[]) {
+    if (!this.pendingBatches.length && !this.shareLabel) this.batchCount = 1;
     try {
       await (navigator as any).share({ files });
-      this.saveNote = files.length === 1 ? 'Saved.' : `Shared ${files.length}.`;
+      if (this.pendingBatches.length) {
+        if (this.batchCount === 1) this.batchCount = this.pendingBatches.length + 1;
+        const next = this.pendingBatches.shift()!;
+        await this.prepareBatch(next);                 // next batch: one more tap
+        return;
+      }
+      this.saveNote = files.length === 1 ? 'Saved to your phone.' : `Done: ${files.length} saved.`;
+      this.shareLabel = ''; this.batchCount = 1;
     } catch (e: any) {
-      if (e?.name === 'AbortError') return;          // closed the share sheet
+      if (e?.name === 'AbortError') { this.pendingBatches = []; this.shareLabel = ''; this.batchCount = 1; return; }  // closed it
       this.readyToShare = files;                       // lost the tap: offer the button
     }
     this.cdr.detectChanges();
   }
 
+  /** Android: each photo as its own download (lands in Downloads, shown by Gallery / Google Photos). */
+  private async downloadEach(list: MediaItem[]) {
+    this.saving = true;
+    for (let k = 0; k < list.length; k++) {
+      this.saveNote = `Saving ${k + 1} of ${list.length}…`;
+      this.cdr.detectChanges();
+      this.download(list[k]);
+      await new Promise(r => setTimeout(r, 450));
+    }
+    this.saving = false;
+    this.saveNote = list.length === 1 ? 'Saved to your phone (Downloads).' :
+      `Saved ${list.length} to your phone. They're in Downloads and your Gallery / Photos app. If Chrome asks, allow multiple downloads.`;
+    this.cdr.detectChanges();
+  }
+
+  saveAll() { this.platform === 'desktop' ? this.zip(null) : this.save(this.items); }
+
   private download(it: MediaItem) {
     const a = document.createElement('a');
-    a.href = it.url; a.download = this.fileName(it); document.body.appendChild(a); a.click(); a.remove();
+    a.href = it.url + (it.url.includes('?') ? '&' : '?') + 'dl=1'; a.download = this.fileName(it); document.body.appendChild(a); a.click(); a.remove();
   }
 
   zip(list: MediaItem[] | null) {

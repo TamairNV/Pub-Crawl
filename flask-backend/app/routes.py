@@ -215,7 +215,13 @@ def serve_uploaded_media(filename):
   event_id = get_photo_event_sql(f"static/uploads/{filename}")
   if event_id is None or not can_view_event(event_id):
     return jsonify({"status": "failed", "received": "Not found"}), 404
-  return send_from_directory('/app/static/uploads', filename)
+  if request.args.get('dl'):
+    # "Save" on Android: a real download (lands in Downloads, which the Gallery shows), not a page view
+    resp = send_from_directory('/app/static/uploads', filename, as_attachment=True, download_name=filename)
+  else:
+    resp = send_from_directory('/app/static/uploads', filename)
+  resp.headers['Cache-Control'] = 'private, max-age=604800'
+  return resp
 
 @main.route('/static/uploads/thumbs/<filename>')
 @login_required
