@@ -348,6 +348,8 @@
     </form>
   </section>
 
+  <app-welfare *ngIf="features['welfare'] && currentEventID" mode="setup" [eventId]="currentEventID"></app-welfare>
+
   <!-- 5 & 6. Mini Events (Spin the Wheel & Awards) -->
   <app-mini-events-setup
     *ngIf="currentEventID"

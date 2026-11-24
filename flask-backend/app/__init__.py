@@ -68,6 +68,8 @@ def create_app():
   app.register_blueprint(media)
   from .golf import golf
   app.register_blueprint(golf)
+  from .welfare import welfare
+  app.register_blueprint(welfare)
 
   @app.after_request
   def set_security_headers(response):

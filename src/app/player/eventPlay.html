@@ -45,6 +45,8 @@
     </ng-template>
   </div>
 
+  <app-welfare *ngIf="welfareOn && currentEventID" mode="player" [eventId]="currentEventID"></app-welfare>
+
   <app-pub-golf *ngIf="golfOn && currentEventID" mode="player" [eventId]="currentEventID"></app-pub-golf>
 
   <app-player-mini-events

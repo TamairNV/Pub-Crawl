@@ -10,6 +10,7 @@ import { PasswordRevealComponent } from '../shared/password-reveal';
 import { UnlockCrawlComponent, PaymentState } from '../shared/unlock-crawl';
 import { IdeasComponent } from '../shared/ideas';
 import { PubGolfComponent } from '../shared/pub-golf';
+import { WelfareComponent } from '../shared/welfare';
 import { IconComponent } from '../shared/icon';
 
 // Colours offered for new teams, in order
@@ -19,7 +20,7 @@ const TEAM_NAMES = ['Red', 'Blue', 'Green', 'Yellow', 'Purple', 'Pink', 'Teal', 
 @Component({
   selector: 'app-event-details',
   standalone: true,
-  imports: [IconComponent, CommonModule, FormsModule, RouterLink, MiniEventsSetupComponent, PasswordRevealComponent, UnlockCrawlComponent, IdeasComponent, PubGolfComponent],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink, MiniEventsSetupComponent, PasswordRevealComponent, UnlockCrawlComponent, IdeasComponent, PubGolfComponent, WelfareComponent],
   templateUrl: './event-details.html',
   styleUrl: './event-details.css'
 })
@@ -126,11 +127,11 @@ export class EventDetailsComponent implements OnInit {
   refMessage = '';
 
   // Feature switches (teams, rules, wheel, awards, photos, QR)
-  features: Record<string, boolean> = { teams: true, general_rules: true, pub_rules: true, wheel: true, awards: true, photos: true, qr_join: true, pub_golf: false };
+  features: Record<string, boolean> = { teams: true, general_rules: true, pub_rules: true, wheel: true, awards: true, photos: true, qr_join: true, pub_golf: false, welfare: true };
   featureList = [
     { key: 'teams', label: 'Teams' }, { key: 'general_rules', label: 'Crawl rules' }, { key: 'pub_rules', label: 'Pub rules' },
     { key: 'wheel', label: 'Spin the wheel' }, { key: 'awards', label: 'Awards' }, { key: 'photos', label: 'Photos' },
-    { key: 'qr_join', label: 'QR join' }, { key: 'pub_golf', label: 'Pub golf' },
+    { key: 'qr_join', label: 'QR join' }, { key: 'pub_golf', label: 'Pub golf' }, { key: 'welfare', label: 'Welfare kit' },
   ];
   noPhoneName = '';
   lockedFeatures: string[] = [];

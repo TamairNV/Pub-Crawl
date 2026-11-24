@@ -147,3 +147,10 @@ body {
    Next…) in the browser's Arial. Make every control use the app's Nunito. */
 button, input, select, textarea { font-family: inherit; }
 .btn > app-icon:first-child, .back-button > app-icon:first-child { margin-right: .35em; }
+
+/* Printing a page (the event plan): no app chrome, white paper */
+@media print {
+  .main-container > h1, .main-container > .separator, app-offline-badge, app-plan-prompt { display: none !important; }
+  html, body { background: #fff !important; }
+  .main-container { padding-top: 0 !important; min-height: 0 !important; }
+}

@@ -1,3 +1,4 @@
+import { PlanDocComponent } from './plan/plan-doc';
 import { GalleryComponent } from './photos/gallery';
 import { Routes } from '@angular/router';
 import {CreateAccountComponent} from './account/create_account'
@@ -35,6 +36,7 @@ export const routes: Routes = [
   { path: 'player-dashboard', component: PlayerDashboard },
   { path: 'event-play/:id', component: EventPlay },
   { path: 'map-view/:id', component: GalleryComponent },
+  { path: 'plan/:id', component: PlanDocComponent },
   { path: 'upload/:id', component: GalleryComponent },
   { path: '**', redirectTo: '/login' }
 ];

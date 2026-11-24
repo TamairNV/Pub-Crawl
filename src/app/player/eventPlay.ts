@@ -9,12 +9,13 @@ import { EventAward, MiniWheel, PlayerTask } from '../shared/mini-events.types';
 import { IconComponent } from '../shared/icon';
 import { ClaimAccountComponent } from '../shared/claim-account';
 import { PubGolfComponent } from '../shared/pub-golf';
+import { WelfareComponent } from '../shared/welfare';
 
 
 @Component({
   selector: 'app-ref',
   standalone: true,
-  imports: [IconComponent, CommonModule, FormsModule, RouterLink, PlayerMiniEventsComponent, ClaimAccountComponent, PubGolfComponent],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink, PlayerMiniEventsComponent, ClaimAccountComponent, PubGolfComponent, WelfareComponent],
   templateUrl: './eventPlay.html',
   styleUrl: './eventPlay.css'
 })
@@ -69,10 +70,11 @@ export class EventPlay implements OnInit, OnDestroy {
   societyName = '';
   photosOn = true;
   golfOn = false;
+  welfareOn = false;
 
   loadFeatures() {
     this.http.post('/api/event-features', { event_id: this.currentEventID }).subscribe({
-      next: (res: any) => { if (res.status === 'success') { this.photosOn = !!res.received?.photos; this.golfOn = !!res.received?.pub_golf; this.cdr.detectChanges(); } },
+      next: (res: any) => { if (res.status === 'success') { this.photosOn = !!res.received?.photos; this.golfOn = !!res.received?.pub_golf; this.welfareOn = !!res.received?.welfare; this.cdr.detectChanges(); } },
       error: () => {}
     });
   }
