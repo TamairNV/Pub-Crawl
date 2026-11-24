@@ -64,9 +64,19 @@ export class NewCrawlWizardComponent implements OnInit {
       error: () => {},
     });
     this.http.post('/api/rule-packs', {}).subscribe({
-      next: (res: any) => { this.packs = res.received || []; this.cdr.detectChanges(); },
+      next: (res: any) => {
+        // Seasonal packs (12 Pubs of Christmas) go to the top while they're in season
+        this.packs = (res.received || []).sort((a: any, b: any) => Number(this.inSeason(b)) - Number(this.inSeason(a)));
+        this.cdr.detectChanges();
+      },
       error: () => {},
     });
+  }
+
+  inSeason(p: any) {
+    if (p?.season !== 'christmas') return false;
+    const d = new Date(); const m = d.getMonth();
+    return (m === 10 && d.getDate() >= 15) || m === 11;
   }
 
   get wantsRules() { return this.features['general_rules'] || this.features['pub_rules']; }

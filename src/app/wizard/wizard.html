@@ -43,7 +43,7 @@
     <button type="button" *ngFor="let p of packs" class="wiz-option pack" [class.on]="packId === p.id" (click)="packId = p.id">
       <span class="tick"><app-icon *ngIf="packId === p.id" name="check"></app-icon></span>
       <span class="opt-text">
-        <strong>{{ p.name }}</strong><small>{{ p.blurb }}</small>
+        <strong>{{ p.name }} <span class="season" *ngIf="inSeason(p)">In season</span></strong><small>{{ p.blurb }}</small>
         <em *ngIf="p.per_pub?.[0]">e.g. “{{ p.per_pub[0].name }}: {{ p.per_pub[0].description }}”</em>
       </span>
     </button>

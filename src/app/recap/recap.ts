@@ -3,6 +3,7 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IconComponent, drawIcon } from '../shared/icon';
+import { BRAND_FOOTER_H, drawBrandFooter, loadBrandQr } from '../shared/brand';
 
 // End-of-crawl recap + a shareable winners poster (PNG drawn in the browser).
 @Component({
@@ -26,7 +27,10 @@ export class RecapComponent implements OnInit {
   fromRef = false;
   golfFmt(v: number) { return v === 0 ? 'E' : (v > 0 ? `+${v}` : `${v}`).replace('-', '−'); }
 
+  private qr: HTMLImageElement | null = null;
+
   ngOnInit() {
+    loadBrandQr().then(img => this.qr = img);
     this.fromRef = this.route.snapshot.queryParamMap.get('from') === 'ref';
     this.eventId = this.route.snapshot.paramMap.get('id') || '';
     this.http.post<any>('/api/recap', { event_id: this.eventId }).subscribe({
@@ -70,8 +74,8 @@ export class RecapComponent implements OnInit {
     (r.awards || []).filter((a: any) => a.winner).slice(0, 3).forEach((a: any) => {
       text(`${a.name}: ${a.winner.name}`.slice(0, 40), W / 2, y, '800 40px Nunito, Arial, sans-serif', '#bfdbfe'); y += 58;
     });
-    text(`${r.stats.players} players · ${r.stats.pubs} pubs · ${r.stats.points} points`, W / 2, H - 100, '800 36px Nunito, Arial, sans-serif', '#9ca3af');
-    text('CRAWLR', W / 2, H - 40, '900 38px Nunito, Arial, sans-serif', '#bfdbfe');
+    text(`${r.stats.players} players · ${r.stats.pubs} pubs · ${r.stats.points} points`, W / 2, H - BRAND_FOOTER_H - 40, '800 36px Nunito, Arial, sans-serif', '#9ca3af');
+    drawBrandFooter(g, W, H, this.qr);
     return c;
   }
 

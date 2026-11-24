@@ -44,6 +44,9 @@ export const IDEAS: Record<string, { title: string; items: Idea[] }> = {
     { name: 'Silent order', detail: 'Order your drink without speaking: +2.', points: 2 },
     { name: 'Dance off', detail: 'Two players dance off, the room picks the winner: +3.', points: 3 },
     { name: 'Finale', detail: 'Fastest team to finish a round: +3.', points: 3 },
+    { name: 'Carol karaoke', detail: 'Sing a whole chorus of a Christmas song together: +3.', points: 3 },
+    { name: 'Cracker jokes', detail: 'Worst Christmas cracker joke, ref picks: +2.', points: 2 },
+    { name: 'Snowball fight', detail: 'Napkin snowball into a pint glass from 2 metres: +2 a hit.', points: 2 },
   ]},
   wheel: { title: 'Wheel slice ideas', items: [
     { name: 'Jackpot', detail: 'Lucky you!', points: 5 }, { name: 'Double up', detail: 'Win 3 points', points: 3 },
@@ -59,6 +62,7 @@ export const IDEAS: Record<string, { title: string; items: Idea[] }> = {
     { name: 'Lost Soul', detail: 'Most likely to get lost' }, { name: 'Smooth Talker', detail: 'Best chat with strangers' },
     { name: 'Comeback Kid', detail: 'Rallied when it mattered' }, { name: 'Team Player', detail: 'Carried the team' },
     { name: 'Loudest Laugh', detail: 'Heard it from the other pub' }, { name: 'Best Handshake', detail: 'Firm. Memorable.' },
+    { name: 'Best Christmas Jumper', detail: 'The jumper of the night' }, { name: 'Grinch of the Night', detail: 'Moaned the most (with love)' },
   ]},
 };
 

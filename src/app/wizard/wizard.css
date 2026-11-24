@@ -40,3 +40,4 @@
 .wiz-link { display: inline-flex; align-items: center; gap: .3rem; }
 .wiz-card .with-idea { align-items: stretch; }
 .wiz-card .with-idea app-ideas ::ng-deep .bulb { min-height: 100%; min-width: 58px; }
+.season { display: inline-block; margin-left: .35rem; padding: .05rem .45rem; border: 2px solid #111827; border-radius: 999px; background: #fb923c; font-size: .75rem; vertical-align: middle; }

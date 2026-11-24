@@ -2,7 +2,8 @@ import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angula
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { IconComponent, drawIcon } from '../shared/icon';
+import { IconComponent } from '../shared/icon';
+import { BRAND_FOOTER_H, drawBrandFooter, loadBrandQr } from '../shared/brand';
 
 // Big-screen team reveal for announcing teams in person, plus a shareable PNG of the line-up.
 @Component({
@@ -34,7 +35,10 @@ export class TeamRevealComponent implements OnInit, OnDestroy {
   /** Teams revealed before the one on stage. */
   get earlier() { return this.teams.slice(0, this.phase === 'show' ? this.shown - 1 : this.shown); }
 
+  private qr: HTMLImageElement | null = null;
+
   ngOnInit() {
+    loadBrandQr().then(img => this.qr = img);
     this.eventId = this.route.snapshot.paramMap.get('id') || '';
     this.http.post('/api/get-event-details', { event_id: this.eventId }).subscribe({
       next: (res: any) => {
@@ -80,7 +84,7 @@ export class TeamRevealComponent implements OnInit, OnDestroy {
     const rows = Math.ceil(this.teams.length / 2);
     const maxMembers = Math.max(1, ...this.teams.map(t => t.members.length));
     const blockH = 120 + maxMembers * 52;
-    const H = Math.max(1350, 330 + rows * (blockH + 40) + 80);
+    const H = Math.max(1350, 330 + rows * (blockH + 40) + 60 + BRAND_FOOTER_H);
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
     const g = c.getContext('2d')!;
@@ -104,9 +108,7 @@ export class TeamRevealComponent implements OnInit, OnDestroy {
       g.fillStyle = '#111827'; g.font = '800 40px Nunito, Arial, sans-serif';
       t.members.forEach((m, j) => g.fillText(m.slice(0, 22), x + colW / 2, y + 160 + j * 52));
     });
-    drawIcon(g, 'cheers', W / 2 - 110, H - 52, 40, '#bfdbfe');
-    g.font = '900 36px Nunito, Arial, sans-serif'; g.fillStyle = '#bfdbfe';
-    g.fillText('CRAWLR', W / 2 + 10, H - 40);
+    drawBrandFooter(g, W, H, this.qr);
     return c;
   }
 

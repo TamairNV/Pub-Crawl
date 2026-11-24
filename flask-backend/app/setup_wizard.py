@@ -84,12 +84,45 @@ RULE_PACKS = [
       ("Best photo", "Best photo of this pub, ref decides: +2."),
     ],
   },
+  {
+    "id": "christmas",
+    "name": "12 Pubs of Christmas",
+    "blurb": "Twelve pubs, twelve festive challenges. Jumpers compulsory.",
+    "season": "christmas",
+    "general": [
+      ("Christmas jumper", "Wear a Christmas jumper all night. Take it off: -2."),
+      ("Soft drinks count", "Any drink counts for any challenge. Nobody has to drink alcohol."),
+      ("No saying 'Christmas'", "Say the word Christmas: -1. Call it 'the festive period'."),
+      ("Water between pubs", "Have a water or soft drink at every second pub: +1."),
+    ],
+    "per_pub": [
+      ("1. Partridge in a pear tree", "Team photo with something green (a tree, a plant, a sprout): +2."),
+      ("2. Carol karaoke", "Sing a whole chorus of a Christmas song together: +3."),
+      ("3. Secret Santa", "Swap a small item (a beer mat, a sweet) with another team: +2."),
+      ("4. Silent night", "First drink in total silence. First to talk: -1."),
+      ("5. Golden rings", "Make 5 rings (crisps, bottle tops...) and wear them for the pub: +2."),
+      ("6. Elf on the shelf", "Hide an 'elf' (anything small) on the ref without them noticing: +3."),
+      ("7. Cracker jokes", "Tell the worst Christmas cracker joke. Ref picks the winner: +2."),
+      ("8. Wrong hand", "Drink with your left hand only. Caught using your right: -1."),
+      ("9. Mistletoe moment", "Get a stranger to wish your team Merry Christmas on video: +3."),
+      ("10. Snowball fight", "Paper-napkin snowball throw into a pint glass from 2 metres: +2 per hit."),
+      ("11. Christmas quiz", "Ref asks 3 festive questions: +1 per right answer."),
+      ("12. Last orders", "Whole team toasts the night. Best toast, ref decides: +3."),
+    ],
+    "awards": [
+      ("Best Christmas Jumper", "The jumper of the night", "player"),
+      ("Most Festive", "Most Christmas spirit all crawl", "player"),
+      ("Grinch of the Night", "Moaned the most (with love)", "player"),
+      ("Best Carol", "The team that sang it best", "team"),
+    ],
+  },
 ]
 PACKS_BY_ID = {p["id"]: p for p in RULE_PACKS}
 
 
 def _pack_public(p):
-  return {"id": p["id"], "name": p["name"], "blurb": p["blurb"],
+  return {"id": p["id"], "name": p["name"], "blurb": p["blurb"], "season": p.get("season"),
+          "awards": [{"name": n, "description": d} for n, d, _t in p.get("awards", [])],
           "general": [{"name": n, "description": d} for n, d in p["general"]],
           "per_pub": [{"name": n, "description": d} for n, d in p["per_pub"]]}
 
@@ -111,6 +144,12 @@ def _apply_pack(event_id, pack):
   for i, pub in enumerate(pubs):
     name, desc = pack["per_pub"][i % len(pack["per_pub"])]
     add_new_rule_sql(pub['id'], name, desc, event_id)
+  if pack.get("awards"):
+    from .mini_events_manager import create_award_sql
+    have = {r['name'].lower() for r in (_run("SELECT name FROM EventAward WHERE event_id = %s", [event_id]) or [])}
+    for name, desc, target in pack["awards"]:
+      if name.lower() not in have:
+        create_award_sql(event_id, name, desc, target)
 
 
 @wizard.route('/api/apply-rule-pack', methods=['POST'])
