@@ -45,6 +45,15 @@ const P: Record<string, string> = {
   plus: '<path d="M12 5v14M5 12h14"/>',
 };
 
+// Filled orange versions for tone="orange" (front page). Dice and rules are always orange.
+const ORANGE: Record<string, string> = {
+  wheel: '<g stroke-width="1.9"><circle cx="12" cy="12" r="9.2" style="fill:var(--icon-orange,#fb923c)"/><path d="M12 12V2.8a9.2 9.2 0 0 1 9.2 9.2z" style="fill:var(--icon-orange-light,#fdba74)"/><path d="M12 12v9.2A9.2 9.2 0 0 1 2.8 12z" style="fill:var(--icon-orange-light,#fdba74)"/><circle cx="12" cy="12" r="9.2"/><path d="M12 2.8v18.4M2.8 12h18.4" stroke="#111827" stroke-width="1.6"/><circle cx="12" cy="12" r="2.3" style="fill:#fff"/></g>',
+  signal: '<g stroke-width="1.8"><rect x="2.6" y="15.2" width="3.6" height="6" rx="1.2" style="fill:var(--icon-orange-light,#fdba74)"/><rect x="7.6" y="11.2" width="3.6" height="10" rx="1.2" style="fill:var(--icon-orange,#fb923c)"/><rect x="12.6" y="7.2" width="3.6" height="14" rx="1.2" style="fill:var(--icon-orange,#fb923c)"/><rect x="17.6" y="3" width="3.6" height="18.2" rx="1.2" style="fill:var(--icon-orange-dark,#ea580c)"/></g>',
+  camera: '<g stroke-width="1.9"><path d="M4 7.6h3l1.9-2.8h6.2L17 7.6h3a1.4 1.4 0 0 1 1.4 1.4v9.6a1.4 1.4 0 0 1-1.4 1.4H4a1.4 1.4 0 0 1-1.4-1.4V9A1.4 1.4 0 0 1 4 7.6z" style="fill:var(--icon-orange,#fb923c)"/><circle cx="12" cy="13.6" r="4" style="fill:var(--icon-orange-light,#fdba74)"/><circle cx="12" cy="13.6" r="1.6" style="fill:#111827;stroke:none"/><circle cx="18.2" cy="10.4" r=".9" style="fill:#111827;stroke:none"/></g>',
+  trophy: '<g stroke-width="1.9"><path d="M7 6H4v1.2a3.2 3.2 0 0 0 3.2 3.2M17 6h3v1.2a3.2 3.2 0 0 1-3.2 3.2"/><path d="M7 3.6h10V9a5 5 0 0 1-10 0z" style="fill:var(--icon-orange,#fb923c)"/><path d="M12 14v3" /><path d="M8.6 21l1-4h4.8l1 4z" style="fill:var(--icon-orange-dark,#ea580c)"/><path d="M7.4 21h9.2"/><path d="M10 6.4v2.4" stroke="#fff" stroke-width="1.6"/></g>',
+  cheers: '<g stroke-width="1.9"><path d="M3 6.2l6-1 1.5 7a3 3 0 0 1-2.4 3.6 3 3 0 0 1-3.5-2.3z" style="fill:var(--icon-orange,#fb923c)"/><path d="M21 6.2l-6-1-1.5 7a3 3 0 0 0 2.4 3.6 3 3 0 0 0 3.5-2.3z" style="fill:var(--icon-orange,#fb923c)"/><path d="M3.4 8.2l5.9-1M20.6 8.2l-5.9-1" stroke="#fff" stroke-width="1.6"/><path d="M7 15.7 8 21M17 15.7 16 21M6 21h4M14 21h4"/><path d="M12 1.8v2M9.5 2.6l.8 1.4M14.5 2.6l-.8 1.4"/></g>',
+};
+
 @Component({
   selector: 'app-icon',
   standalone: true,
@@ -63,10 +72,13 @@ export class IconComponent {
   @Input({ required: true }) set name(v: string) { this._name.set(v); }
   get name() { return this._name(); }
   @Input() set rank(v: number | string) { this._rank.set(Number(v) || 1); }
+  private _tone = signal('');
+  /** 'orange' = filled orange version where we have one (front page). */
+  @Input() set tone(v: string) { this._tone.set(v || ''); }
 
   svg = computed<SafeHtml>(() => {
     const name = this._name();
-    let body = P[name];
+    let body = (this._tone() === 'orange' && ORANGE[name]) || P[name];
     if (name === 'medal') {
       const fill = ['#fbbf24', '#d1d5db', '#d97706'][Math.min(3, Math.max(1, this._rank())) - 1];
       body = `<path d="M8 2l2.5 6M16 2l-2.5 6" /><circle cx="12" cy="14.5" r="6.5" fill="${fill}"/>` +

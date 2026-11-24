@@ -2,7 +2,7 @@
 behaves like Society, so going live "free first" blocks nobody).
 
   free    : FREE limits below, no photos/videos
-  group   : paid £9.99, up to 15 players and 2 refs (organiser + 1 co-ref), unlimited teams, photos
+  group   : paid £9.99, up to 10 players and 2 refs (organiser + 1 co-ref), unlimited teams, photos
   society : paid £15, unlimited everything, plus the society's name on the reveal/recap/poster
   code    : unlocked with a free-access code = society
 
@@ -16,8 +16,8 @@ from flask import jsonify
 from .SQL_manager import _run
 
 PLANS = {
-  'free': {'label': 'Free', 'teams': 3, 'players': 10, 'refs': 1, 'media': False},
-  'group': {'label': 'Group', 'teams': None, 'players': 15, 'refs': 2, 'media': True},
+  'free': {'label': 'Free', 'teams': 3, 'players': 6, 'refs': 1, 'media': False},
+  'group': {'label': 'Group', 'teams': None, 'players': 10, 'refs': 2, 'media': True},
   'society': {'label': 'Society', 'teams': None, 'players': None, 'refs': None, 'media': True},
 }
 NEXT_PLAN = {'free': 'group', 'group': 'society'}
@@ -104,6 +104,76 @@ def society_name(event_id):
   except Exception:
     return None
   return (rows[0].get('society_name') if rows else None) or None
+
+
+# ---- 20-day lock after paying ----
+# A paid (or code-unlocked) crawl becomes read-only LOCK_DAYS after it was unlocked, so it can't be reset and
+# reused as a new crawl. Viewing, the recap and photos keep working; the OWNER account can still change it.
+LOCK_DAYS = 20
+
+# POSTs that only read, or that are fine on a finished crawl
+LOCK_EXEMPT = {
+  '/api/get-teams', '/api/get-event-details', '/api/get-base-rules', '/api/get-locations-rules', '/api/get-user-points',
+  '/api/get-event-photos', '/api/get-current-pub', '/api/get-mini-events', '/api/player-live-state', '/api/ref-live-state',
+  '/api/event-refs', '/api/join-info', '/api/join-preview', '/api/event-features', '/api/payments/status',
+  '/api/payments/confirm', '/api/recap', '/api/delete-event', '/api/set-society-name', '/api/get-user-events',
+  '/api/get-events', '/api/me', '/api/logout-user', '/api/login-user', '/api/create-user', '/api/create-crawl',
+  '/api/stripe/webhook', '/api/plans', '/api/rule-packs', '/api/healthz', '/api/payments/checkout',
+}
+
+
+def lock_info(event_id):
+  """{'locks_at': datetime|None, 'locked': bool} for one crawl. Only paid/code crawls lock, only when enforced."""
+  from datetime import datetime, timedelta
+  if not enforced() or not event_id:
+    return {'locks_at': None, 'locked': False}
+  try:
+    rows = _run("SELECT paid_at FROM Event WHERE id = %s", [event_id])
+  except Exception:
+    return {'locks_at': None, 'locked': False}
+  paid_at = rows[0].get('paid_at') if rows else None
+  if not paid_at:
+    return {'locks_at': None, 'locked': False}
+  locks_at = paid_at + timedelta(days=LOCK_DAYS)
+  return {'locks_at': locks_at, 'locked': datetime.now() >= locks_at}
+
+
+def lock_guard():
+  """before_request: refuse changes to a locked crawl with HTTP 423 (frontend shows the plan popup)."""
+  from flask import request, session
+  if request.method != 'POST' or not request.path.startswith('/api/') or request.path in LOCK_EXEMPT:
+    return None
+  event_ids = set()
+  if request.path == '/api/upload-media':
+    import json as _json
+    try:
+      event_ids.add(str(_json.loads(request.form.get('metadata') or '{}').get('event_id') or ''))
+    except ValueError:
+      pass
+  elif request.path == '/api/join':
+    token = str((request.get_json(silent=True) or {}).get('token') or '')
+    rows = _run("SELECT id FROM Event WHERE join_token = %s", [token]) if token else None
+    if rows:
+      event_ids.add(rows[0]['id'])
+  else:
+    from .organisers import _event_ids_from_request
+    event_ids = _event_ids_from_request()
+  event_ids.discard('')
+  if not event_ids:
+    return None
+  for eid in event_ids:
+    info = lock_info(eid)
+    if info['locked']:
+      if session.get('user_id'):
+        from .routes import is_owner
+        if is_owner():
+          return None
+      when = info['locks_at'].strftime('%-d %b %Y')
+      return jsonify({"status": "failed",
+                      "received": f"This crawl finished on {when} ({LOCK_DAYS} days after it was unlocked), so it can't be "
+                                  "changed any more. The recap and photos are still here. Start a new crawl for your next night out.",
+                      "upgrade": {"plan": plan_key(eid), "need": "new", "limit": "locked"}}), 423
+  return None
 
 
 def public_plans():

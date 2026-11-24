@@ -16,6 +16,9 @@ export interface PaymentState {
   usage?: { teams: number; players: number; refs: number };
   buyable?: string[];
   society_name?: string | null;
+  lock_days?: number;
+  locks_at?: string | null;
+  locked?: boolean;
   enforced?: boolean;
   tiers?: { [key: string]: { amount: number; label: string } };
 }
@@ -53,6 +56,13 @@ export interface PaymentState {
               <span class="plan-badge" [class]="'p-' + s.plan">{{ planLabel(s) }}</span>
               <h3>{{ s.plan === 'free' ? 'Free crawl' : (s.plan === 'group' ? 'Group crawl' : 'Society crawl') }}</h3>
             </div>
+            @if (s.locks_at) {
+              @if (s.locked) {
+                <p class="lock-line locked"><app-icon name="flag"></app-icon> Finished on {{ day(s.locks_at) }}. This crawl is read-only now: the recap and photos stay here.</p>
+              } @else {
+                <p class="lock-line"><app-icon name="hourglass"></app-icon> Open until {{ day(s.locks_at) }} ({{ daysLeft(s.locks_at) }}). After that it locks so the scores stay put.</p>
+              }
+            }
 
             <!-- What this crawl has and how much is used -->
             <ul class="meters">
@@ -141,6 +151,9 @@ export interface PaymentState {
     .tier li app-icon { color: #16a34a; }
     .t-cta { align-self: stretch; text-align: center; margin-top: .2rem; padding: .55rem; border: 3px solid #111827; border-radius: 12px;
       background: #fbbf24; font-weight: 900; font-size: 1.2rem; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; }
+    .lock-line { display: flex; gap: .45rem; align-items: center; margin: -.2rem 0 .9rem; padding: .5rem .7rem; border: 2px dashed #111827;
+      border-radius: 10px; background: #fff; font-weight: 800; }
+    .lock-line.locked { background: #e5e7eb; border-style: solid; }
     .fine { margin-top: .6rem; font-size: .9rem; color: #4b5563; }
     .code-form, .society .row { display: flex; gap: .6rem; margin-top: 1rem; }
     .code-input, .society input { flex: 1; min-width: 0; padding: .8rem 1rem; font-weight: 900; font-size: max(16px, 1.1rem); font-family: inherit;
@@ -236,6 +249,7 @@ export class UnlockCrawlComponent implements OnInit, OnDestroy {
     const out = [p.teams === null ? 'Unlimited teams' : `Up to ${p.teams} teams`, n(p.players, 'players'),
       p.refs === null ? 'Unlimited refs' : `${p.refs} refs (you + ${p.refs - 1})`, 'Photos & videos'];
     if (this.tierGives(key) === 'society') out.push("Your society's name on the reveal, recap and poster");
+    if (key !== 'upgrade') out.push(`Open for ${s.lock_days || 20} days from payment`);
     if (key === 'upgrade') return out.filter(x => !x.startsWith('Photos'));
     return out;
   }
@@ -297,6 +311,12 @@ export class UnlockCrawlComponent implements OnInit, OnDestroy {
   private fail(msg?: string) {
     this.busy.set(false);
     this.error.set(msg || 'Could not start the payment. Try again.');
+  }
+
+  day(iso: string) { return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  daysLeft(iso: string) {
+    const d = Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000);
+    return d <= 1 ? 'last day' : `${d} days left`;
   }
 
   price(pence: number) { return '£' + (pence / 100).toFixed(2).replace(/\.00$/, ''); }

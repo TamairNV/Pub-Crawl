@@ -26,3 +26,5 @@
 .responsible { color: #e5e7eb; text-align: center; font-weight: 700; }
 .foot { text-align: center; color: #9ca3af; font-weight: 800; margin-top: 1.5rem; }
 .foot a { color: #bfdbfe; }
+.feat app-icon { --icon-size: 2.4rem; margin-bottom: .35rem; }
+.big-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }

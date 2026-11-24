@@ -32,7 +32,7 @@ export const planInterceptor: HttpInterceptorFn = (req, next) => {
   const plans = inject(PlanPromptService);
   return next(req).pipe(
     catchError(err => {
-      if (err?.status === 402) {
+      if (err?.status === 402 || err?.status === 423) {
         const up = err.error?.upgrade || {};
         plans.show({
           message: err.error?.received || 'That needs an unlocked crawl.',
@@ -53,11 +53,13 @@ export const planInterceptor: HttpInterceptorFn = (req, next) => {
     @if (svc.prompt(); as p) {
       <div class="pp-backdrop" (click)="svc.close()">
         <div class="pp" role="alertdialog" aria-labelledby="pp-title" (click)="$event.stopPropagation()">
-          <div class="pp-icon"><app-icon name="lock"></app-icon></div>
+          <div class="pp-icon"><app-icon [name]="p.limit === 'locked' ? 'flag' : 'lock'"></app-icon></div>
           <h3 id="pp-title">{{ title(p) }}</h3>
           <p>{{ p.message }}</p>
           <div class="pp-actions">
-            @if (p.eventId) {
+            @if (p.limit === 'locked') {
+              <button type="button" class="pp-btn go" (click)="newCrawl()">Start a new crawl <app-icon name="arrowRight"></app-icon></button>
+            } @else if (p.eventId) {
               <button type="button" class="pp-btn go" (click)="unlock(p)">
                 {{ p.plan === 'free' ? 'See plans' : 'Upgrade to Society' }} <app-icon name="arrowRight"></app-icon>
               </button>
@@ -93,8 +95,10 @@ export class PlanPromptComponent {
 
   title(p: PlanPrompt) {
     return ({ teams: 'Team limit reached', players: 'Player limit reached', refs: 'Ref limit reached',
-              media: 'Photos are locked' } as Record<string, string>)[p.limit] || 'Unlock this crawl';
+              media: 'Photos are locked', locked: 'This crawl has finished' } as Record<string, string>)[p.limit] || 'Unlock this crawl';
   }
+
+  newCrawl() { this.svc.close(); this.router.navigate(['/new-crawl']); }
 
   unlock(p: PlanPrompt) {
     this.svc.highlight.set(p.need);

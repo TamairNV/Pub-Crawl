@@ -32,11 +32,11 @@ with sync_playwright() as p:
     check('free: quick setup caps teams at 3', r['body']['received']['teams'] == 3 and r['body']['received']['note'], r)
     r = api('/api/save-new-team', {'event_id': ev, 'name': 'Fourth', 'colour': '#000000'})
     check('free: 4th team -> 402 with upgrade', r['status'] == 402 and r['body'].get('upgrade', {}).get('limit') == 'teams', r)
-    for i in range(10):
+    for i in range(6):
         r = api('/api/add-guest-player', {'event_id': ev, 'name': f'Guest {i+1}'})
-    check('free: 10 players fit', r['body']['status'] == 'success', r)
-    r = api('/api/add-guest-player', {'event_id': ev, 'name': 'Guest 11'})
-    check('free: 11th player -> 402', r['status'] == 402 and r['body']['upgrade']['limit'] == 'players', r)
+    check('free: 6 players fit', r['body']['status'] == 'success', r)
+    r = api('/api/add-guest-player', {'event_id': ev, 'name': 'Guest 7'})
+    check('free: 7th player -> 402', r['status'] == 402 and r['body']['upgrade']['limit'] == 'players', r)
     r = api('/api/add-event-ref', {'event_id': ev, 'name': 'demo-ref'})
     check('free: co-ref -> 402', r['status'] == 402 and r['body']['upgrade']['limit'] == 'refs', r)
     r = api('/api/set-event-features', {'event_id': ev, 'features': {'photos': True}})
@@ -44,7 +44,7 @@ with sync_playwright() as p:
     r = api('/api/event-features', {'event_id': ev})
     check('free: photos reported off + locked', r['body']['received']['photos'] is False and 'photos' in r['body']['received']['_locked'], r)
     r = api('/api/payments/status', {'event_id': ev}); s = r['body']['received']
-    check('status: free plan, buyable group+society', s['plan'] == 'free' and s['buyable'] == ['group', 'society'] and s['usage']['players'] == 10, s)
+    check('status: free plan, buyable group+society', s['plan'] == 'free' and s['buyable'] == ['group', 'society'] and s['usage']['players'] == 6, s)
     r = api('/api/set-society-name', {'event_id': ev, 'name': 'Nope'}); check('free: society name -> 402', r['status'] == 402, r)
 
     # UI: the plan popup when adding a 4th team
@@ -74,14 +74,14 @@ with sync_playwright() as p:
         s = api('/api/payments/status', {'event_id': ev})['body']['received']
         check('group: crawl now on group plan', s['paid'] and s['plan'] == 'group' and s['buyable'] == ['upgrade'], s)
         r = api('/api/save-new-team', {'event_id': ev, 'name': 'Fourth', 'colour': '#000000'}); check('group: 4th team OK', r['body']['status'] == 'success', r)
-        for i in range(10, 15):
+        for i in range(6, 10):
             r = api('/api/add-guest-player', {'event_id': ev, 'name': f'Guest {i+1}'})
-        check('group: up to 15 players', r['body']['status'] == 'success', r)
-        r = api('/api/add-guest-player', {'event_id': ev, 'name': 'Guest 16'}); check('group: 16th player -> 402 need society', r['status'] == 402 and r['body']['upgrade']['need'] == 'society', r)
+        check('group: up to 10 players', r['body']['status'] == 'success', r)
+        r = api('/api/add-guest-player', {'event_id': ev, 'name': 'Guest 11'}); check('group: 11th player -> 402 need society', r['status'] == 402 and r['body']['upgrade']['need'] == 'society', r)
         r = api('/api/add-event-ref', {'event_id': ev, 'name': 'demo-ref'}); check('group: 1 co-ref OK', r['body']['status'] == 'success', r)
         r = api('/api/add-event-ref', {'event_id': ev, 'name': u}); check('group: 2nd co-ref -> 402', r['status'] == 402, r)
         r = api('/api/set-event-features', {'event_id': ev, 'features': {'photos': True}}); check('group: photos on', r['body']['received']['photos'] is True, r)
-        r = api('/api/set-player-cap', {'event_id': ev, 'max_players': 40}); check('group: cap above 15 -> 402', r['status'] == 402, r)
+        r = api('/api/set-player-cap', {'event_id': ev, 'max_players': 40}); check('group: cap above 10 -> 402', r['status'] == 402, r)
 
         back2 = pay('upgrade')
         if back2:
@@ -92,7 +92,7 @@ with sync_playwright() as p:
             pg.fill('#soc-name', 'Newcastle Uni Hiking Society'); pg.click('.society button[type=submit]'); pg.wait_for_timeout(1200)
             s = api('/api/payments/status', {'event_id': ev})['body']['received']
             check('society name saved', s['society_name'] == 'Newcastle Uni Hiking Society', s)
-            r = api('/api/add-guest-player', {'event_id': ev, 'name': 'Guest 16'}); check('society: 16th player OK', r['body']['status'] == 'success', r)
+            r = api('/api/add-guest-player', {'event_id': ev, 'name': 'Guest 11'}); check('society: 11th player OK', r['body']['status'] == 'success', r)
             r = api('/api/add-event-ref', {'event_id': ev, 'name': u}); check('society: 2nd co-ref OK', r['body']['status'] == 'success', r)
             d = api('/api/get-event-details', {'event_id': ev})['body']['received']
             check('event details carry society name', d['event'].get('society_name') == 'Newcastle Uni Hiking Society', d['event'])
@@ -101,6 +101,23 @@ with sync_playwright() as p:
             pg.wait_for_timeout(2600); pg.screenshot(path=f'{OUT}/e2e_reveal_shown.png')
             pg.click('.r-btn.light >> text=Skip'); pg.wait_for_timeout(1200); pg.screenshot(path=f'{OUT}/e2e_reveal_done.png', full_page=True)
             pg.goto(BASE + f'/event-details/{ev}'); pg.wait_for_timeout(2500); pg.screenshot(path=f'{OUT}/e2e_setup_society.png', full_page=True)
+            # 20-day lock: the runner script backdates this test crawl's paid_at by 21 days
+            s = api('/api/payments/status', {'event_id': ev})['body']['received']
+            check('lock: open-until date shown', s.get('locks_at') and not s.get('locked'), s)
+            open(f'{OUT}/paywait_lock', 'w').write(ev)
+            for _ in range(60):
+                if os.path.exists(f'{OUT}/paydone_lock'): break
+                time.sleep(1)
+            s = api('/api/payments/status', {'event_id': ev})['body']['received']
+            check('lock: crawl locked after 20 days', s.get('locked') is True, s)
+            # The owner account can still change a locked crawl (support), so log in as the test user who is a co-ref
+            api('/api/logout-user', {})
+            r = api('/api/login-user', {'name': u, 'passkey': 'goodpass1'}); check('co-ref login', r['body']['status'] == 'success', r)
+            r = api('/api/add-guest-player', {'event_id': ev, 'name': 'Late Guest'}); check('lock: adding a player -> 423', r['status'] == 423, r)
+            r = api('/api/reset-event', {'event_id': ev}); check('lock: reset scores -> 423 (or forbidden)', r['status'] in (423, 403), r)
+            r = api('/api/save-new-team', {'event_id': ev, 'name': 'Late', 'colour': '#000000'}); check('lock: new team -> 423', r['status'] == 423 and r['body']['upgrade']['limit'] == 'locked', r)
+            r = api('/api/recap', {'event_id': ev}); check('lock: recap still readable', r['status'] == 200, r['status'])
+            r = api('/api/get-event-details', {'event_id': ev}); check('lock: details still readable', r['status'] == 200, r['status'])
     print('EVENT', ev, 'USER', u)
     print(f"{sum(1 for _, ok in results if ok)}/{len(results)} passed")
     b.close()

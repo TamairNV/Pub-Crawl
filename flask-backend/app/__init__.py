@@ -43,6 +43,8 @@ def create_app():
 
   from .security import csrf_check
   app.before_request(csrf_check)
+  from .plans import lock_guard
+  app.before_request(lock_guard)
   if len(Config.SECRET_KEY) < 32:
     app.logger.warning("SECRET_KEY is shorter than 32 characters; use a long random value (openssl rand -hex 32)")
 

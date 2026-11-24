@@ -34,7 +34,7 @@ TIERS = {
   'upgrade': {'amount': 501, 'label': 'Upgrade to Society'},
 }
 TIER_BLURB = {
-  'group': 'Unlimited teams, up to 15 players, 2 refs, photos',
+  'group': 'Unlimited teams, up to 10 players, 2 refs, photos',
   'society': 'Unlimited teams, players and refs, photos, your society name on everything',
   'upgrade': 'Upgrade from Group to Society',
 }
@@ -117,7 +117,7 @@ def payment_status():
   if state is None:
     return jsonify({"status": "failed", "received": "No such crawl"}), 404
   state.pop('event_name')
-  from .plans import plan_key, PLANS, usage, enforced
+  from .plans import plan_key, PLANS, usage, enforced, lock_info, LOCK_DAYS
   key = plan_key(event_id)
   sn = _query("SELECT society_name FROM Event WHERE id = %s", [event_id], one=True) if _has_society_col() else None
   # What can still be bought: nothing when paid Society or code; only the upgrade when paid Group
@@ -130,6 +130,9 @@ def payment_status():
   state.update({
     'plan': key,
     'plans': PLANS,
+    'lock_days': LOCK_DAYS,
+    'locks_at': _iso(lock_info(event_id)['locks_at']),
+    'locked': lock_info(event_id)['locked'],
     'usage': usage(event_id),
     'buyable': buyable,
     'society_name': (sn or {}).get('society_name'),
@@ -159,6 +162,9 @@ def create_checkout():
     return jsonify({"status": "failed", "received": "Payments are not set up"}), 503
   if state is None:
     return jsonify({"status": "failed", "received": "No such crawl"}), 404
+  from .plans import lock_info
+  if lock_info(event_id)['locked']:
+    return jsonify({"status": "failed", "received": "This crawl has finished. Start a new crawl instead."}), 409
   if tier == 'upgrade':
     if not (state['paid'] and state['tier'] == 'group'):
       return jsonify({"status": "failed", "received": "Only a Group crawl can be upgraded"}), 409
@@ -269,6 +275,10 @@ def mark_paid(stripe_event_id, event_type, obj):
     raise
   finally:
     _close_conn(connection)
+
+
+def _iso(dt):
+  return dt.isoformat() if dt else None
 
 
 def _has_society_col():
