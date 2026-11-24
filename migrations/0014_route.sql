@@ -1,0 +1,8 @@
+-- Route maker: where each pub is, the walk from the previous pub, and an optional planned stay. Safe to run twice.
+ALTER TABLE Pub
+  ADD COLUMN IF NOT EXISTS latitude DECIMAL(10,7) NULL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS longitude DECIMAL(10,7) NULL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS address VARCHAR(255) NULL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS walk_minutes SMALLINT NULL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS walk_metres INT NULL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS stay_minutes SMALLINT NULL DEFAULT NULL;

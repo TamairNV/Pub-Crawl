@@ -624,6 +624,8 @@ def update_user_team():
 @main.route('/api/add-new-location',methods=['GET', 'POST'])
 @event_manager_required
 def add_new_location():
+  from .route import clear_legs
+  clear_legs((request.get_json(silent=True) or {}).get('event_id'))
   data = request.get_json()
   if not data:
     return jsonify({"status": "failed", "received": data})
@@ -740,6 +742,8 @@ def remove_base_rule():
 @main.route('/api/remove-location',methods=['GET', 'POST'])
 @event_manager_required
 def remove_location():
+  from .route import clear_legs
+  clear_legs((request.get_json(silent=True) or {}).get('event_id'))
   data = request.get_json()
   if not data:
     return jsonify({"status": "failed", "received": data})
@@ -757,6 +761,8 @@ def remove_location():
 @main.route('/api/reorder-locations', methods=['POST'])
 @event_manager_required
 def reorder_locations():
+  from .route import clear_legs
+  clear_legs((request.get_json(silent=True) or {}).get('event_id'))
   data = request.get_json(silent=True) or {}
   event_id = data.get('event_id')
   pub_ids = data.get('pub_ids')

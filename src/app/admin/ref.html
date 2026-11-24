@@ -45,6 +45,8 @@
     </div>
   </section>
 
+  <app-route-maker *ngIf="currentEventID" mode="next" [eventId]="currentEventID" [pubId]="locationsRules[currentPubIndex]?.id || null"></app-route-maker>
+
   <app-welfare *ngIf="features['welfare'] && currentEventID" mode="ref" [eventId]="currentEventID"
                [pubId]="locationsRules[currentPubIndex]?.id || null"></app-welfare>
 

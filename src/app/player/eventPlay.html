@@ -45,6 +45,8 @@
     </ng-template>
   </div>
 
+  <app-route-maker *ngIf="currentEventID" mode="next" [eventId]="currentEventID"></app-route-maker>
+
   <app-welfare *ngIf="welfareOn && currentEventID" mode="player" [eventId]="currentEventID"></app-welfare>
 
   <app-pub-golf *ngIf="golfOn && currentEventID" mode="player" [eventId]="currentEventID"></app-pub-golf>

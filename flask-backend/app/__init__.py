@@ -72,6 +72,8 @@ def create_app():
   app.register_blueprint(welfare)
   from .missions import missions
   app.register_blueprint(missions)
+  from .route import route
+  app.register_blueprint(route)
 
   @app.after_request
   def set_security_headers(response):

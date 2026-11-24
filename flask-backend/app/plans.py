@@ -120,7 +120,7 @@ LOCK_EXEMPT = {
   '/api/get-events', '/api/me', '/api/logout-user', '/api/login-user', '/api/create-user', '/api/create-crawl',
   '/api/stripe/webhook', '/api/plans', '/api/rule-packs', '/api/healthz', '/api/payments/checkout',
   '/api/media/list', '/api/media/zip', '/api/golf/state', '/api/welfare/plan-doc', '/api/welfare/headcount',
-  '/api/welfare/leaving', '/api/welfare/plan',  # getting home safe must always work, even on a finished crawl
+  '/api/welfare/leaving', '/api/welfare/plan', '/api/route',  # getting home safe must always work, even on a finished crawl
 }
 
 

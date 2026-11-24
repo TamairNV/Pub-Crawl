@@ -240,6 +240,7 @@
   <!-- 3. Pubs -->
   <section class="admin-card" id="pubs">
     <h2><span class="num">3</span> Pubs, in order</h2>
+    <app-route-maker *ngIf="currentEventID" mode="setup" [eventId]="currentEventID" (changed)="getLocationRules()"></app-route-maker>
 
     <ol class="route" *ngIf="pubs.length">
       <li *ngFor="let pub of pubs; let i = index; let last = last" class="list-item pub-item">

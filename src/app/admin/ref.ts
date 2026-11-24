@@ -10,12 +10,13 @@ import { EventAward, MiniWheel, PlayerTask } from '../shared/mini-events.types';
 import { IconComponent } from '../shared/icon';
 import { PubGolfComponent } from '../shared/pub-golf';
 import { WelfareComponent } from '../shared/welfare';
+import { RouteMakerComponent } from '../shared/route-maker';
 
 
 @Component({
   selector: 'app-ref',
   standalone: true,
-  imports: [IconComponent, CommonModule, FormsModule, RouterLink, RefMiniEventsComponent, PubGolfComponent, WelfareComponent],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink, RefMiniEventsComponent, PubGolfComponent, WelfareComponent, RouteMakerComponent],
   templateUrl: './ref.html',
   styleUrl: './ref.css'
 })

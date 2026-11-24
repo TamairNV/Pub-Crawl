@@ -11,6 +11,7 @@ import { UnlockCrawlComponent, PaymentState } from '../shared/unlock-crawl';
 import { IdeasComponent } from '../shared/ideas';
 import { PubGolfComponent } from '../shared/pub-golf';
 import { WelfareComponent } from '../shared/welfare';
+import { RouteMakerComponent } from '../shared/route-maker';
 import { IconComponent } from '../shared/icon';
 
 // Colours offered for new teams, in order
@@ -20,7 +21,7 @@ const TEAM_NAMES = ['Red', 'Blue', 'Green', 'Yellow', 'Purple', 'Pink', 'Teal', 
 @Component({
   selector: 'app-event-details',
   standalone: true,
-  imports: [IconComponent, CommonModule, FormsModule, RouterLink, MiniEventsSetupComponent, PasswordRevealComponent, UnlockCrawlComponent, IdeasComponent, PubGolfComponent, WelfareComponent],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink, MiniEventsSetupComponent, PasswordRevealComponent, UnlockCrawlComponent, IdeasComponent, PubGolfComponent, WelfareComponent, RouteMakerComponent],
   templateUrl: './event-details.html',
   styleUrl: './event-details.css'
 })
@@ -136,6 +137,7 @@ export class EventDetailsComponent implements OnInit {
   noPhoneName = '';
   lockedFeatures: string[] = [];
   @ViewChild(UnlockCrawlComponent) unlockCard?: UnlockCrawlComponent;
+  @ViewChild(RouteMakerComponent) routeMaker?: RouteMakerComponent;
 
   // Plan (free / group / society) from the unlock card; null until loaded or when payments are off
   plan: PaymentState | null = null;
@@ -449,6 +451,7 @@ export class EventDetailsComponent implements OnInit {
     this.http.post('/api/get-locations-rules', { event_id: this.currentEventID }).subscribe({
       next: (response: any) => {
         this.locationsRules = response.status == 'success' ? response.received : [];
+        this.routeMaker?.refresh();
         this.cdr.detectChanges();
       }
     });
