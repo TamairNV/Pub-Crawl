@@ -56,4 +56,7 @@ def deal():
                                 description=desc + " Keep it secret! Tap Done when you've pulled it off; the ref confirms.",
                                 reward_type='add_points', reward_points=pts)
     dealt += 1 if ok else 0
+  from .push import notify_users
+  notify_users([p['userID'] for p in players if p['userID'] not in busy], "Your secret mission is here",
+               "Only you can see it. Open CRAWLR, and keep it quiet.", f'/event-play/{event_id}')
   return jsonify({"status": "success", "received": {"dealt": dealt, "already": len(busy)}})

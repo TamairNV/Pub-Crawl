@@ -1000,8 +1000,15 @@ def set_current_pub():
   pub_id = data.get('pub_id')
   if not event_id or not pub_id:
     return jsonify({"status": "failed", "received": "failed"}), 400
+  before = (_run("SELECT current_pub_id FROM Event WHERE id = %s", [event_id]) or [{}])[0].get('current_pub_id')
   if not set_current_pub_sql(event_id, pub_id):
     return jsonify({"status": "failed", "received": "failed"})
+  if before != pub_id:
+    try:
+      from .hunt import on_pub_change
+      on_pub_change(event_id, pub_id, session.get('user_id'))
+    except Exception as e:
+      print(f"pub change notify failed: {e}")
   return jsonify({"status": "success", "received": {"pub_id": pub_id}})
 
 
@@ -1260,6 +1267,7 @@ def assign_player_task():
     if out is None:
       return jsonify({"status": "failed", "received": "That wheel has no tasks yet"}), 400
     if out:
+      _notify_task(event_id, user_id, (out or {}).get('title') if isinstance(out, dict) else None)
       return jsonify({"status": "success", "received": out})
     return jsonify({"status": "failed", "received": "Could not assign random task"})
 
@@ -1280,8 +1288,17 @@ def assign_player_task():
     reward_wheel_id=data.get('reward_wheel_id') or None,
   )
   if out:
+    _notify_task(event_id, user_id, title)
     return jsonify({"status": "success", "received": out})
   return jsonify({"status": "failed", "received": "Could not assign task"})
+
+
+def _notify_task(event_id, user_id, title):
+  try:
+    from .push import notify_users
+    notify_users([user_id], f"New task: {title}" if title else "You've got a new task", "Open CRAWLR to see it.", f'/event-play/{event_id}')
+  except Exception as e:
+    print(f"task notify failed: {e}")
 
 
 @main.route('/api/spin-direct-wheel', methods=['POST'])

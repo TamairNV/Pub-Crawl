@@ -76,6 +76,8 @@ def create_app():
   app.register_blueprint(route)
   from .hunt import hunt
   app.register_blueprint(hunt)
+  from .push import push
+  app.register_blueprint(push)
 
   @app.after_request
   def set_security_headers(response):

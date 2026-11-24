@@ -8,10 +8,10 @@ import { uploadOne } from './upload-one';
 // Hunt mode. 'setup': missions + packs. 'player': missions for my team (photo / answer / show the ref) and the
 // hunt table. 'ref': judging queue, flash missions, hunt table.
 interface Mission { id: string; title: string; description: string | null; kind: 'photo' | 'text' | 'ref'; points: number;
-  answers?: string | null; flash_until?: string; flash_open?: boolean; flash_seconds?: number }
+  answers?: string | null; flash_until?: string; flash_open?: boolean; flash_seconds?: number; unlocked?: boolean; pub_id?: string | null; pub?: string | null }
 interface Sub { id: string; mission_id: string; team: string | null; colour: string | null; by: string; status: string; bonus: number;
   answer: string | null; photo: string | null; thumb: string | null; mine: boolean }
-interface HState { missions: Mission[]; my_team: string | null; my_status: Record<string, string>; board: any[]; can_manage: boolean; feed: Sub[]; queue?: Sub[] }
+interface HState { missions: Mission[]; rollout: 'start' | 'pub' | 'manual'; locked_count: number; pubs: { id: string; name: string }[]; my_team: string | null; my_status: Record<string, string>; board: any[]; can_manage: boolean; feed: Sub[]; queue?: Sub[] }
 
 @Component({
   selector: 'app-hunt',
@@ -23,6 +23,16 @@ interface HState { missions: Mission[]; my_team: string | null; my_status: Recor
     <ng-container *ngIf="mode === 'setup'">
       <h2><span class="badge"><app-icon name="target"></app-icon></span> Hunt missions</h2>
       <p class="hint">Teams complete these during the crawl: a photo, a quiz answer, or something the ref sees. Points go to the team.</p>
+
+    <div class="rollout">
+      <span class="r-lbl">Missions appear</span>
+      <div class="seg">
+        <button type="button" [class.on]="s.rollout === 'start'" (click)="setRollout('start')">All at the start</button>
+        <button type="button" [class.on]="s.rollout === 'pub'" (click)="setRollout('pub')">A few at each pub</button>
+        <button type="button" [class.on]="s.rollout === 'manual'" (click)="setRollout('manual')">When the ref releases them</button>
+      </div>
+      <small class="r-hint">{{ rolloutHint }}</small>
+    </div>
       <div class="packs">
         <button type="button" class="btn-light small" (click)="addPack('pub')"><app-icon name="plus"></app-icon> Pub hunt pack</button>
         <button type="button" class="btn-light small" (click)="addPack('christmas')"><app-icon name="plus"></app-icon> Christmas hunt pack</button>
@@ -31,6 +41,11 @@ interface HState { missions: Mission[]; my_team: string | null; my_status: Recor
         <div class="m" *ngFor="let m of s.missions">
           <span class="kind" [class]="m.kind"><app-icon [name]="kindIcon(m.kind)"></app-icon></span>
           <div class="m-txt"><strong>{{ m.title }}</strong><small>{{ kindLabel(m.kind) }} · {{ m.points }} pts<ng-container *ngIf="m.answers"> · answer: {{ m.answers.split('|').join(' / ') }}</ng-container></small></div>
+          <select class="pub-sel" *ngIf="s.rollout === 'pub' && !m.flash_until" [ngModel]="m.pub_id || ''" (ngModelChange)="setPub(m, $event)" [name]="'pub-' + m.id" aria-label="Unlocks at">
+            <option value="">From the start</option>
+            <option *ngFor="let p of s.pubs; let i = index" [value]="p.id">At pub {{ i + 1 }}: {{ p.name }}</option>
+          </select>
+          <span class="tag" *ngIf="s.rollout === 'manual' && !m.unlocked">Hidden until released</span>
           <button type="button" class="x" (click)="del(m)" aria-label="Remove mission"><app-icon name="cross"></app-icon></button>
         </div>
         <p class="hint" *ngIf="!s.missions.length">No missions yet. Add a pack or write your own.</p>
@@ -63,6 +78,8 @@ interface HState { missions: Mission[]; my_team: string | null; my_status: Recor
     <ng-container *ngIf="mode === 'player'">
       <h2><span class="badge"><app-icon name="target"></app-icon></span> Hunt <small class="score" *ngIf="myScore !== null">your team: {{ myScore }} pts</small></h2>
       <p class="hint" *ngIf="!s.my_team">Join a team to take part.</p>
+      <p class="locked-hint" *ngIf="s.locked_count"><app-icon name="lock"></app-icon> {{ s.locked_count }} more mission{{ s.locked_count === 1 ? '' : 's' }} {{ s.rollout === 'pub' ? 'unlock at later pubs' : 'to come tonight' }}.</p>
+      <div class="pop" *ngIf="popMsg" (click)="popMsg = ''"><app-icon name="bolt"></app-icon> {{ popMsg }}</div>
       <div class="m-list">
         <div class="m" *ngFor="let m of regular" [class.done]="done(m)">
           <span class="kind" [class]="m.kind"><app-icon [name]="kindIcon(m.kind)"></app-icon></span>
@@ -77,6 +94,28 @@ interface HState { missions: Mission[]; my_team: string | null; my_status: Recor
     <!-- REF -->
     <ng-container *ngIf="mode === 'ref'">
       <h2><span class="badge"><app-icon name="target"></app-icon></span> Hunt</h2>
+    <div class="rollout">
+      <span class="r-lbl">Missions appear</span>
+      <div class="seg">
+        <button type="button" [class.on]="s.rollout === 'start'" (click)="setRollout('start')">All at the start</button>
+        <button type="button" [class.on]="s.rollout === 'pub'" (click)="setRollout('pub')">A few at each pub</button>
+        <button type="button" [class.on]="s.rollout === 'manual'" (click)="setRollout('manual')">When the ref releases them</button>
+      </div>
+      <small class="r-hint">{{ rolloutHint }}</small>
+    </div>
+
+      <div class="release" *ngIf="lockedForRef.length">
+        <div class="rel-head">
+          <strong>{{ lockedForRef.length }} still hidden</strong>
+          <button type="button" class="btn-go small" *ngIf="s.rollout === 'manual'" (click)="releaseNext()"><app-icon name="megaphone"></app-icon> Release next</button>
+        </div>
+        <div class="rel-list">
+          <div class="rel" *ngFor="let m of lockedForRef">
+            <span>{{ m.title }}<small *ngIf="s.rollout === 'pub' && m.pub"> · unlocks at {{ m.pub }}</small></span>
+            <button type="button" class="btn-light small" (click)="releaseOne(m)">Release now</button>
+          </div>
+        </div>
+      </div>
       <form class="flash-form" (ngSubmit)="flash()">
         <input name="ft" [(ngModel)]="flashDraft.title" placeholder="Flash mission (e.g. Photo with a dog)" maxlength="120">
         <select name="fm" [(ngModel)]="flashDraft.minutes"><option [ngValue]="5">5 min</option><option [ngValue]="10">10 min</option><option [ngValue]="20">20 min</option></select>
@@ -171,7 +210,24 @@ interface HState { missions: Mission[]; my_team: string | null; my_status: Recor
     .ok-b { background: #bbf7d0; } .no-b { background: #fecaca; } .bonus-b { background: #fde047; }
     .board { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
     .b-chip { border: 2px solid #111827; border-left: 8px solid var(--c); border-radius: 999px; padding: .15rem .6rem; background: #fff; font-weight: 800; }
-    .note { margin: .5rem 0 0; font-weight: 800; color: #7e22ce; } .err { color: #b91c1c; font-weight: 800; }
+    .note { margin: .5rem 0 0; font-weight: 800; color: #7e22ce; }
+    .rollout { margin: .2rem 0 .9rem; } .r-lbl { display: block; font-weight: 900; font-size: .85rem; text-transform: uppercase; color: #6b21a8; margin-bottom: .3rem; }
+    .seg { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .seg button { flex: 1 1 8rem; min-height: 44px; border: 2px solid #111827; border-radius: 10px; background: #fff; font-weight: 800; font-family: inherit; color: #111827; cursor: pointer; }
+    .seg button.on { background: #e9d5ff; box-shadow: 2px 2px 0 #111827; }
+    .r-hint { display: block; margin-top: .3rem; color: #4b5563; font-weight: 700; }
+    .pub-sel { min-height: 40px; font-size: .9rem; max-width: 100%; flex: 1 1 100%; }
+    .tag { font-size: .8rem; font-weight: 900; color: #6b21a8; background: #f3e8ff; border: 2px dashed #6b21a8; border-radius: 999px; padding: .1rem .55rem; }
+    .release { background: #fff; border: 2px solid #111827; border-radius: 12px; padding: .6rem; margin-bottom: .8rem; }
+    .rel-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .4rem; }
+    .rel-list { display: flex; flex-direction: column; gap: .35rem; max-height: 220px; overflow-y: auto; }
+    .rel { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-weight: 800; }
+    .rel small { color: #6b7280; font-weight: 700; }
+    .locked-hint { display: flex; align-items: center; gap: .35rem; font-weight: 800; color: #6b21a8; margin: .2rem 0 .6rem; --icon-size: 1rem; }
+    .pop { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 90; background: #fde047; color: #111827; border: 3px solid #111827;
+      border-radius: 14px; padding: .7rem 1rem; font-weight: 900; box-shadow: 4px 4px 0 #111827; display: flex; gap: .5rem; align-items: center;
+      max-width: calc(100% - 32px); animation: drop .3s ease-out; --icon-size: 1.3rem; }
+    @keyframes drop { from { transform: translate(-50%, -30px); opacity: 0; } } .err { color: #b91c1c; font-weight: 800; }
     .viewer { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.9); display: grid; place-items: center; padding: 1rem; }
     .viewer img { max-width: 100%; max-height: 100%; border-radius: 8px; }
   `]
@@ -192,6 +248,17 @@ export class HuntComponent implements OnInit, OnDestroy {
   note = '';
   error = '';
   viewing: string | null = null;
+  popMsg = '';
+  private seen: Set<string> | null = null;
+
+  get lockedForRef() { return (this.s?.missions || []).filter(m => m.unlocked === false); }
+  get rolloutHint() {
+    switch (this.s?.rollout) {
+      case 'pub': return 'Each mission unlocks when the ref moves to its pub. Everyone gets a notification.';
+      case 'manual': return 'Missions stay hidden until you release them from Ref Mode, one at a time or in a burst.';
+      default: return 'Teams see every mission from the start and do them in any order.';
+    }
+  }
   private timer: any;
   private tick: any;
   private loadedAt = Date.now();
@@ -211,8 +278,41 @@ export class HuntComponent implements OnInit, OnDestroy {
 
   load() {
     this.http.post<any>('/api/hunt/state', { event_id: this.eventId }).subscribe({
-      next: (r) => { this.s = r.received; this.loadedAt = Date.now(); this.cdr.detectChanges(); }, error: () => {},
+      next: (r) => {
+        this.s = r.received; this.loadedAt = Date.now();
+        this.announceNew();
+        this.cdr.detectChanges();
+      }, error: () => {},
     });
+  }
+
+  /** Player screen: pop up (and buzz) when missions appear while the app is open. */
+  private announceNew() {
+    if (this.mode !== 'player' || !this.s) return;
+    const ids = new Set(this.s.missions.map(m => m.id));
+    if (this.seen) {
+      const fresh = this.s.missions.filter(m => !this.seen!.has(m.id));
+      if (fresh.length) {
+        const f = fresh.find(m => m.flash_until);
+        this.popMsg = f ? `Flash mission: ${f.title}` : (fresh.length === 1 ? `New mission: ${fresh[0].title}` : `${fresh.length} new missions`);
+        try { navigator.vibrate?.([80, 40, 80]); } catch { /* not supported */ }
+        setTimeout(() => { this.popMsg = ''; this.cdr.detectChanges(); }, 6000);
+      }
+    }
+    this.seen = ids;
+  }
+
+  setRollout(r: string) {
+    this.http.post('/api/hunt/settings', { event_id: this.eventId, rollout: r }).subscribe({ next: () => this.load() });
+  }
+  setPub(m: Mission, pubId: string) {
+    this.http.post('/api/hunt/set-pub', { event_id: this.eventId, mission_id: m.id, pub_id: pubId || null }).subscribe({ next: () => this.load() });
+  }
+  releaseNext() {
+    this.http.post('/api/hunt/release', { event_id: this.eventId, next: true }).subscribe({ next: () => this.load() });
+  }
+  releaseOne(m: Mission) {
+    this.http.post('/api/hunt/release', { event_id: this.eventId, mission_id: m.id }).subscribe({ next: () => this.load() });
   }
 
   kindIcon(k: string) { return k === 'photo' ? 'camera' : k === 'text' ? 'note' : 'whistle'; }
