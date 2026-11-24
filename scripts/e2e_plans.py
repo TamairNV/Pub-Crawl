@@ -32,11 +32,11 @@ with sync_playwright() as p:
     check('free: quick setup caps teams at 3', r['body']['received']['teams'] == 3 and r['body']['received']['note'], r)
     r = api('/api/save-new-team', {'event_id': ev, 'name': 'Fourth', 'colour': '#000000'})
     check('free: 4th team -> 402 with upgrade', r['status'] == 402 and r['body'].get('upgrade', {}).get('limit') == 'teams', r)
-    for i in range(6):
+    for i in range(8):
         r = api('/api/add-guest-player', {'event_id': ev, 'name': f'Guest {i+1}'})
-    check('free: 6 players fit', r['body']['status'] == 'success', r)
-    r = api('/api/add-guest-player', {'event_id': ev, 'name': 'Guest 7'})
-    check('free: 7th player -> 402', r['status'] == 402 and r['body']['upgrade']['limit'] == 'players', r)
+    check('free: 8 players fit', r['body']['status'] == 'success', r)
+    r = api('/api/add-guest-player', {'event_id': ev, 'name': 'Guest 9'})
+    check('free: 9th player -> 402', r['status'] == 402 and r['body']['upgrade']['limit'] == 'players', r)
     r = api('/api/add-event-ref', {'event_id': ev, 'name': 'demo-ref'})
     check('free: co-ref -> 402', r['status'] == 402 and r['body']['upgrade']['limit'] == 'refs', r)
     r = api('/api/set-event-features', {'event_id': ev, 'features': {'photos': True}})
@@ -44,7 +44,7 @@ with sync_playwright() as p:
     r = api('/api/event-features', {'event_id': ev})
     check('free: photos reported off + locked', r['body']['received']['photos'] is False and 'photos' in r['body']['received']['_locked'], r)
     r = api('/api/payments/status', {'event_id': ev}); s = r['body']['received']
-    check('status: free plan, buyable group+society', s['plan'] == 'free' and s['buyable'] == ['group', 'society'] and s['usage']['players'] == 6, s)
+    check('status: free plan, buyable group+society', s['plan'] == 'free' and s['buyable'] == ['group', 'society'] and s['usage']['players'] == 8, s)
     r = api('/api/set-society-name', {'event_id': ev, 'name': 'Nope'}); check('free: society name -> 402', r['status'] == 402, r)
 
     # UI: the plan popup when adding a 4th team
@@ -74,7 +74,7 @@ with sync_playwright() as p:
         s = api('/api/payments/status', {'event_id': ev})['body']['received']
         check('group: crawl now on group plan', s['paid'] and s['plan'] == 'group' and s['buyable'] == ['upgrade'], s)
         r = api('/api/save-new-team', {'event_id': ev, 'name': 'Fourth', 'colour': '#000000'}); check('group: 4th team OK', r['body']['status'] == 'success', r)
-        for i in range(6, 10):
+        for i in range(8, 10):
             r = api('/api/add-guest-player', {'event_id': ev, 'name': f'Guest {i+1}'})
         check('group: up to 10 players', r['body']['status'] == 'success', r)
         r = api('/api/add-guest-player', {'event_id': ev, 'name': 'Guest 11'}); check('group: 11th player -> 402 need society', r['status'] == 402 and r['body']['upgrade']['need'] == 'society', r)

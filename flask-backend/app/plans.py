@@ -16,7 +16,7 @@ from flask import jsonify
 from .SQL_manager import _run
 
 PLANS = {
-  'free': {'label': 'Free', 'teams': 3, 'players': 6, 'refs': 1, 'media': False},
+  'free': {'label': 'Free', 'teams': 3, 'players': 8, 'refs': 1, 'media': False},
   'group': {'label': 'Group', 'teams': None, 'players': 10, 'refs': 2, 'media': True},
   'society': {'label': 'Society', 'teams': None, 'players': None, 'refs': None, 'media': True},
 }
