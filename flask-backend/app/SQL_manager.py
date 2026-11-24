@@ -433,10 +433,11 @@ def get_users_in_event_sql(event_id):
               p.teamID,
               p.userID,
               u.name,
+              (u.role = 'guest') AS is_guest,
               t.name AS teamName
             FROM Participant as p
                    JOIN User as u ON p.userID = u.id
-                   JOIN Team as t ON p.teamID = t.id
+                   LEFT JOIN Team as t ON p.teamID = t.id
             WHERE p.eventID = %s;
     """
     try:

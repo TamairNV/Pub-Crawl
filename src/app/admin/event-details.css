@@ -435,3 +435,12 @@ textarea.form-control {
 .team-chip.editable.editing { background: #fef3c7; box-shadow: 2px 2px 0 #111827; }
 .team-editor { margin: .4rem 0 1rem; padding: .8rem; background: #fff; border: 3px solid #111827; border-radius: 12px; display: flex; flex-direction: column; gap: .6rem; }
 .team-editor .editor-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* Account vs guest badges in the player list */
+.acct { display: inline-flex; align-items: center; gap: .25rem; padding: .05rem .5rem; border: 2px solid #111827; border-radius: 999px;
+  background: #bfdbfe; color: #111827; font-size: .78rem; font-weight: 900; --icon-size: .85rem; white-space: nowrap; }
+.acct.guest { background: #fff; border-style: dashed; color: #4b5563; }
+.acct.ref { background: #fbbf24; }
+.acct-legend { display: flex; flex-direction: column; gap: .35rem; font-size: .9rem; font-weight: 700; color: #4b5563; margin: 0 0 .7rem; }
+.item-info { flex-wrap: wrap; }
+.make-ref { white-space: nowrap; }

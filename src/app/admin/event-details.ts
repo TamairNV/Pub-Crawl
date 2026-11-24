@@ -166,6 +166,14 @@ export class EventDetailsComponent implements OnInit {
   showPlans() { document.getElementById('unlock')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
   teamNames() { return this.teams.map(t => t.name); }
+
+  isRef(userId: string) { return this.refs.some(r => r.id === userId); }
+  guestCount() { return this.userDetails.filter(u => u.is_guest).length; }
+
+  makeRef(user: any) {
+    this.newRefName = user.name;
+    this.addRef();
+  }
   ruleNames() { return this.baseRules.map(r => r.name).concat(this.pubsWithRules().map(p => p.ruleName)); }
 
   isLocked(key: string) { return this.lockedFeatures.includes(key); }

@@ -147,24 +147,35 @@
 
     <p class="hint" *ngIf="teams.length === 0">Add a team first, then pick players.</p>
 
+    <div class="acct-legend" *ngIf="userDetails.length">
+      <div><span class="acct"><app-icon name="key"></app-icon>Account</span> can log in anywhere and be a ref ({{ userDetails.length - guestCount() }})</div>
+      <div><span class="acct guest"><app-icon name="users"></app-icon>Guest</span> joined with just a name, can't be a ref yet ({{ guestCount() }})</div>
+    </div>
     <div class="list-container" *ngIf="userDetails.length">
       <div *ngFor="let user of userDetails" class="list-item pub-item">
         <div class="pub-row-main">
           <div class="item-info">
             <span class="dot" [style.background]="teamColour(user.teamID)"></span>
-            <button type="button" class="name-tap-btn" (click)="togglePlayerInspector(user)" title="Tap to reveal password">
+            <button type="button" class="name-tap-btn" (click)="togglePlayerInspector(user)" [title]="user.is_guest ? 'Guest' : 'Tap to reset their password'">
               {{ user.name }}
             </button>
+            <span class="acct" [class.guest]="user.is_guest" [title]="user.is_guest ? 'Joined by QR with just a name: no login, can\'t be a ref until they make an account' : 'Has an account: can log in anywhere and can be a ref'">
+              <app-icon [name]="user.is_guest ? 'users' : 'key'"></app-icon>{{ user.is_guest ? 'Guest' : 'Account' }}
+            </span>
+            <span class="acct ref" *ngIf="isRef(user.userID)"><app-icon name="whistle"></app-icon>Ref</span>
           </div>
           <div class="row-actions">
+            <button type="button" class="btn btn-small btn-secondary make-ref" *ngIf="canChangeRefs && !user.is_guest && !isRef(user.userID)"
+                    (click)="makeRef(user)" [disabled]="busy">Make ref</button>
             <select class="form-control compact" [ngModel]="user.teamID" (ngModelChange)="changeTeam(user, $event)" [name]="'team-' + user.userID">
+              <option *ngIf="!user.teamID" [ngValue]="user.teamID" disabled>No team</option>
               <option *ngFor="let t of teams" [value]="t.id">{{ t.name }}</option>
             </select>
             <button type="button" class="btn btn-small btn-danger" (click)="removeUser(user)" title="Remove from crawl">✕</button>
           </div>
         </div>
         <app-password-reveal
-          *ngIf="inspectPlayerId === user.userID"
+          *ngIf="inspectPlayerId === user.userID && !user.is_guest"
           [userId]="user.userID"
           [eventId]="currentEventID"
           btnClass="btn btn-small btn-secondary"
