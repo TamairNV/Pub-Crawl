@@ -319,3 +319,9 @@
 .pub-bar-btn { display: grid; place-items: center; --icon-size: 1.7rem; box-shadow: 2px 2px 0 #000; text-decoration: none; }
 .pub-bar-btn:disabled { opacity: 1; background: #374151; color: #6b7280; border-color: #4b5563; box-shadow: none; cursor: default; }
 .pub-bar-btn.finish { background: #22c55e; color: #111827; }
+.missions-card { display: flex; flex-direction: column; gap: .7rem; }
+.mc-row { display: flex; gap: .7rem; align-items: center; }
+.mc-row strong { display: block; font-size: 1.2rem; font-weight: 900; }
+.mc-row small { color: #4b5563; font-weight: 700; }
+.mc-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #e9d5ff; border: 3px solid #111827; flex: none; --icon-size: 1.4rem; }
+.mc-note { margin: 0; font-weight: 800; color: #15803d; }

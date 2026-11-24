@@ -51,6 +51,15 @@
   <app-pub-golf *ngIf="features['pub_golf'] && currentEventID" mode="ref" [eventId]="currentEventID"
                 [pubId]="locationsRules[currentPubIndex]?.id || null"></app-pub-golf>
 
+  <section class="fun-card missions-card">
+    <div class="mc-row">
+      <span class="mc-icon"><app-icon name="shush"></app-icon></span>
+      <div><strong>Secret missions</strong><small>Give every player a secret mission. Only they see it; you confirm when they pull it off.</small></div>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="dealMissions()" [disabled]="dealing">{{ dealing ? 'Dealing…' : 'Deal secret missions' }}</button>
+    <p class="mc-note" *ngIf="missionNote">{{ missionNote }}</p>
+  </section>
+
   <!-- Player Points Card -->
   <section class="fun-card">
     <h2>Player Points</h2>

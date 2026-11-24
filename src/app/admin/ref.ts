@@ -44,6 +44,16 @@ export class RefComponent implements OnInit, OnDestroy {
   constructor(private route: ActivatedRoute, private cdr: ChangeDetectorRef) {}
   offline = inject(OfflineService);
   features: Record<string, boolean> = {};
+  dealing = false;
+  missionNote = '';
+  dealMissions() {
+    if (!confirm('Give every player a secret mission? Players who already have one keep theirs.')) return;
+    this.dealing = true;
+    this.http.post<any>('/api/deal-secret-missions', { event_id: this.currentEventID }).subscribe({
+      next: (r) => { this.dealing = false; const x = r.received; this.missionNote = `Dealt ${x.dealt} mission${x.dealt === 1 ? '' : 's'}.` + (x.already ? ` ${x.already} already had one.` : ''); this.loadLiveState(); this.cdr.detectChanges(); },
+      error: (e) => { this.dealing = false; this.missionNote = e?.error?.received || "Couldn't deal missions."; this.cdr.detectChanges(); }
+    });
+  }
   loadFeatures() {
     this.http.post<any>('/api/event-features', { event_id: this.currentEventID }).subscribe({
       next: (r) => { this.features = r?.received || {}; this.cdr.detectChanges(); }, error: () => {}
