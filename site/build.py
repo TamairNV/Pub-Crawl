@@ -40,4 +40,6 @@ out = os.path.join(HERE, 'public')
 os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'index.html'), 'w').write(html)
 shutil.copy(os.path.join(HERE, 'site.css'), os.path.join(out, 'site.css'))
+for f in ('favicon.ico', 'icon.svg', 'apple-touch-icon.png'):  # same icons as the app
+  shutil.copy(os.path.join(HERE, '..', 'public', f), os.path.join(out, f))
 print(f'built site/public (app links -> {APP_URL})')
