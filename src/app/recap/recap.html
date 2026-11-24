@@ -1,6 +1,7 @@
 <div class="recap">
   <div class="recap-top">
-    <a [routerLink]="['/event-play', eventId]" class="r-btn light">← Crawl</a>
+    <a *ngIf="fromRef || r?.can_manage" [routerLink]="['/ref', eventId]" class="r-btn light"><app-icon name="arrowLeft"></app-icon> Ref Mode</a>
+    <a *ngIf="!(fromRef || r?.can_manage)" [routerLink]="['/event-play', eventId]" class="r-btn light"><app-icon name="arrowLeft"></app-icon> Crawl</a>
     <button type="button" class="r-btn" (click)="share()" [disabled]="!r || sharing"><app-icon name="trophy"></app-icon> Winners poster</button>
   </div>
   <p class="err" *ngIf="error">{{ error }}</p>

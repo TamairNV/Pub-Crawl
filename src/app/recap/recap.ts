@@ -22,7 +22,11 @@ export class RecapComponent implements OnInit {
   sharing = false;
   note = '';
 
+  /** Came from Ref Mode's finish flag: the back button returns there straight away. */
+  fromRef = false;
+
   ngOnInit() {
+    this.fromRef = this.route.snapshot.queryParamMap.get('from') === 'ref';
     this.eventId = this.route.snapshot.paramMap.get('id') || '';
     this.http.post<any>('/api/recap', { event_id: this.eventId }).subscribe({
       next: (res) => { this.r = res.received; this.cdr.detectChanges(); },

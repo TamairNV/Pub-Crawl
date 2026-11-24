@@ -74,4 +74,5 @@ def get_recap():
   # Award winners stay secret until the ref shows results (the ref/organiser can always see them)
   if not out['awards_visible'] and not can_manage_event(event_id):
     out['awards'] = [{"name": a['name'], "winner": None} for a in out['awards']]
+  out['can_manage'] = bool(can_manage_event(event_id))  # refs/organisers go back to Ref Mode, not the player view
   return jsonify({"status": "success", "received": out})
