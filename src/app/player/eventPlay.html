@@ -13,7 +13,7 @@
   <button type="button" class="pub-bar" *ngIf="currentStop && !isHuntGame" (click)="scrollToStop()">
     <span class="pub-bar-num">{{ currentStop.order_index }}</span>
     <span class="pub-bar-name"><small>Now at</small><strong>{{ currentStop.pubName }}</strong></span>
-    <span class="pub-bar-more" *ngIf="currentStop.rules?.[0]?.ruleName">Rule ▾</span>
+    <span class="pub-bar-more" *ngIf="on('pub_rules') && currentStop.rules?.[0]?.ruleName">Rule ▾</span>
   </button>
 
   <!-- You, at a glance -->
@@ -39,10 +39,12 @@
         <span class="badge">{{ currentStop.order_index }}</span>
         <h4>{{ currentStop.pubName }}</h4>
       </div>
+      <ng-container *ngIf="on('pub_rules')">
       <div *ngFor="let rule of currentStop.rules" class="rule-box">
         <strong>Rule: {{ rule.ruleName }}</strong>
         <p>{{ rule.ruleDescription }}</p>
       </div>
+      </ng-container>
     </div>
     <ng-template #noStop>
       <div class="rule-box"><p>No locations have been set for this event yet.</p></div>
@@ -67,6 +69,7 @@
     [awards]="awards"
     [awardsSettings]="awardsSettings"
     [awardsVotes]="awardsVotes"
+    [showAwards]="on('awards')"
     (stateChanged)="loadLiveState()"
   ></app-player-mini-events>
 
@@ -95,7 +98,7 @@
   </ng-template>
 
   <!-- Rules that apply all night -->
-  <div class="dashboard-card">
+  <div class="dashboard-card" *ngIf="on('general_rules')">
     <h3>General Rules</h3>
     <div *ngIf="baseRules.length > 0; else noRules" class="list-container">
       <div *ngFor="let rule of baseRules" class="list-item">

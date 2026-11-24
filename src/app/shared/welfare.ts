@@ -83,11 +83,15 @@ interface Person { user_id: string; name: string; team: string | null; colour: s
     h2 { margin: 0 0 .4rem; font-size: 1.4rem; font-weight: 900; display: flex; align-items: center; gap: .5rem; }
     .badge { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #bfdbfe; border: 3px solid #111827; --icon-size: 1.3rem; flex: none; }
     .hint { margin: .2rem 0 .7rem; color: #4b5563; font-weight: 700; font-size: .95rem; } .hint.small { margin: .6rem 0 0; font-size: .85rem; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-    .grid label { display: flex; flex-direction: column; gap: .2rem; font-weight: 900; font-size: .9rem; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+    .grid label { display: flex; flex-direction: column; gap: .25rem; font-weight: 900; font-size: .9rem; min-width: 0; }
+    @media (max-width: 460px) { .grid { grid-template-columns: minmax(0, 1fr); } }
     .grid .wide { grid-column: 1 / -1; }
     input, textarea { min-height: 46px; padding: .5rem .7rem; border: 2px solid #111827; border-radius: 10px; font-weight: 800; font-size: max(16px, 1rem);
-      background: #fff; color: #111827; font-family: inherit; box-sizing: border-box; width: 100%; }
+      background: #fff; color: #111827; font-family: inherit; box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; display: block; margin: 0; }
+    /* iPad/iPhone Safari gives date/time inputs a fixed intrinsic width and its own styling: let them shrink like text boxes */
+    input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; text-align: left; line-height: 1.3; }
+    input::-webkit-date-and-time-value { text-align: left; }
     .row { display: flex; align-items: center; gap: .8rem; margin-top: .9rem; flex-wrap: wrap; }
     .btn-go, .btn-light { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 52px; padding: .45rem 1rem;
       border: 3px solid #111827; border-radius: 12px; font-weight: 900; font-size: 1.05rem; color: #111827; text-decoration: none; cursor: pointer;
@@ -114,6 +118,9 @@ interface Person { user_id: string; name: string; team: string | null; colour: s
     .safe-msg { margin: 0; font-weight: 900; color: #15803d; align-self: center; }
     .call { display: flex; align-items: center; gap: .5rem; margin-top: .8rem; padding: .7rem .8rem; background: #fff; border: 2px solid #111827;
       border-radius: 12px; color: #111827; font-weight: 900; text-decoration: none; --icon-size: 1.3rem; }
+    /* Press-in like every other chunky button */
+    button:not(:disabled), a.btn-go, a.btn-light { transition: transform .08s ease, box-shadow .08s ease; }
+    button:not(:disabled):active, a.btn-go:active, a.btn-light:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #111827 !important; }
   `]
 })
 export class WelfareComponent implements OnInit, OnChanges, OnDestroy {

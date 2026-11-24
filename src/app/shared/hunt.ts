@@ -239,6 +239,9 @@ interface HState { game_type?: string; missions: Mission[]; rollout: 'start' | '
     @keyframes drop { from { transform: translate(-50%, -30px); opacity: 0; } } .err { color: #b91c1c; font-weight: 800; }
     .viewer { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.9); display: grid; place-items: center; padding: 1rem; }
     .viewer img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+    /* Press-in like every other chunky button */
+    button:not(:disabled), a.btn-go, a.btn-light { transition: transform .08s ease, box-shadow .08s ease; }
+    button:not(:disabled):active, a.btn-go:active, a.btn-light:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #111827 !important; }
   `]
 })
 export class HuntComponent implements OnInit, OnDestroy {

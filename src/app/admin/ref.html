@@ -7,7 +7,7 @@
   </header>
 
   <!-- Sticky: where we are now, with one-thumb prev/next -->
-  <div class="pub-bar" *ngIf="locationsRules?.length">
+  <div class="pub-bar" *ngIf="locationsRules?.length && !isHunt">
     <button type="button" class="pub-bar-btn" (click)="movePub(-1)" [disabled]="currentPubIndex === 0" aria-label="Previous pub"><app-icon name="arrowLeft"></app-icon></button>
     <div class="pub-bar-name">
       <small>Pub {{ currentPubIndex + 1 }} of {{ locationsRules.length }}</small>
@@ -18,7 +18,7 @@
   </div>
 
   <!-- Location & Rules Card -->
-  <section class="fun-card loc-card">
+  <section class="fun-card loc-card" *ngIf="!isHunt">
     <h2>Current Location</h2>
 
     <div *ngIf="locationsRules && locationsRules[currentPubIndex]; else noLocations">
@@ -27,7 +27,7 @@
         <h3>{{ locationsRules[currentPubIndex].pubName }}</h3>
       </div>
 
-      <div class="rule-box">
+      <div class="rule-box" *ngIf="features['pub_rules'] && locationsRules[currentPubIndex].ruleName">
         <strong *ngIf="locationsRules[currentPubIndex].ruleName">Rule: {{ locationsRules[currentPubIndex].ruleName }}</strong>
         <p>{{ locationsRules[currentPubIndex].ruleDescription }}</p>
       </div>
@@ -45,12 +45,12 @@
     </div>
   </section>
 
-  <app-route-maker *ngIf="currentEventID" mode="next" [eventId]="currentEventID" [pubId]="locationsRules[currentPubIndex]?.id || null"></app-route-maker>
+  <app-route-maker *ngIf="currentEventID && !isHunt" mode="next" [eventId]="currentEventID" [pubId]="locationsRules[currentPubIndex]?.id || null"></app-route-maker>
 
   <app-welfare *ngIf="features['welfare'] && currentEventID" mode="ref" [eventId]="currentEventID"
                [pubId]="locationsRules[currentPubIndex]?.id || null"></app-welfare>
 
-  <app-hunt-route *ngIf="features['_game_type'] === $any('hunt') && currentEventID" mode="ref" [eventId]="currentEventID"></app-hunt-route>
+  <app-hunt-route *ngIf="isHunt && currentEventID" mode="ref" [eventId]="currentEventID"></app-hunt-route>
   <app-hunt *ngIf="features['hunt'] && currentEventID" mode="ref" [eventId]="currentEventID"></app-hunt>
 
   <app-pub-golf *ngIf="features['pub_golf'] && currentEventID" mode="ref" [eventId]="currentEventID"
@@ -121,12 +121,15 @@
     [awardsVotes]="awardsVotes"
     [liveStateError]="liveStateError"
     [selectedPlayer]="selectedPlayer"
+    [showTeams]="features['teams'] !== false"
+    [showWheel]="features['wheel'] !== false"
+    [showAwards]="features['awards'] !== false"
     (closePlayerModal)="selectedPlayer = null"
     (stateChanged)="loadLiveState()"
   ></app-ref-mini-events>
 
   <!-- General Rules Card -->
-  <section class="fun-card">
+  <section class="fun-card" *ngIf="features['general_rules'] !== false && baseRules.length">
     <h2>General Rules</h2>
     <div class="list-container">
       <div *ngFor="let rule of baseRules" class="list-item">

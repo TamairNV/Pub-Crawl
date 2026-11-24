@@ -1,7 +1,7 @@
 <div class="schema-banner" *ngIf="liveStateError">{{ liveStateError }}</div>
 
 <!-- Team Standings (includes wheel deductions / steals) -->
-<section class="fun-card">
+<section class="fun-card" *ngIf="showTeams">
   <h2>Team Standings</h2>
   <div class="standings-row" *ngIf="teams.length > 0; else noTeams">
     <div *ngFor="let t of teamStandings(); let i = index" class="standing-chip">
@@ -20,7 +20,7 @@
 </section>
 
 <!-- Active Tasks & Spin Queue -->
-<section class="fun-card">
+<section class="fun-card" *ngIf="showWheel || activeTasks.length">
   <div class="card-head">
     <h2>Tasks &amp; Wheel Queue ({{ activeTasks.length }})</h2>
     <span class="hint-inline">Click any player above to send a task or spin</span>
@@ -104,7 +104,7 @@
 </section>
 
 <!-- Awards & Proxy Voting Card -->
-<section class="fun-card" id="ref-awards-section">
+<section class="fun-card" id="ref-awards-section" *ngIf="showAwards">
   <div class="card-head">
     <h2>Awards &amp; Ref Voting</h2>
     <div class="toggles">
@@ -233,8 +233,8 @@
 
     <!-- Mode tabs -->
     <div class="tabs">
-      <button type="button" class="tab" [class.active]="modalTab === 'random'" (click)="modalTab = 'random'"><app-icon name="dice"></app-icon> Random Task</button>
-      <button type="button" class="tab" [class.active]="modalTab === 'spin'" (click)="modalTab = 'spin'"><app-icon name="wheel"></app-icon> Spin Wheel</button>
+      <button type="button" class="tab" *ngIf="showWheel" [class.active]="modalTab === 'random'" (click)="modalTab = 'random'"><app-icon name="dice"></app-icon> Random Task</button>
+      <button type="button" class="tab" *ngIf="showWheel" [class.active]="modalTab === 'spin'" (click)="modalTab = 'spin'"><app-icon name="wheel"></app-icon> Spin Wheel</button>
       <button type="button" class="tab" [class.active]="modalTab === 'custom'" (click)="modalTab = 'custom'"><app-icon name="note"></app-icon> Specific / Custom</button>
     </div>
 
@@ -321,7 +321,7 @@
         <label class="field">
           <span>Reward on Confirm:</span>
           <select class="form-control" [(ngModel)]="customRewardType">
-            <option value="spin_wheel" [disabled]="wheels.length === 0">Unlock Wheel Spin</option>
+            <option value="spin_wheel" *ngIf="showWheel" [disabled]="wheels.length === 0">Unlock Wheel Spin</option>
             <option value="add_points">Give / Take Player Points</option>
             <option value="deduct_team">Remove Other Team Points</option>
             <option value="steal_team">Steal Points from Other Team</option>

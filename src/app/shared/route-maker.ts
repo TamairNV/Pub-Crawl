@@ -147,6 +147,9 @@ interface Place { name: string; lat: number; lng: number; address: string }
     .nx-meta { color: #4b5563; font-weight: 800; font-size: .95rem; }
     .nx-btns { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
     .nx-btns .btn-go { flex: 1 1 10rem; font-size: 1.1rem; }
+    /* Press-in like every other chunky button */
+    button:not(:disabled), a.btn-go, a.btn-light { transition: transform .08s ease, box-shadow .08s ease; }
+    button:not(:disabled):active, a.btn-go:active, a.btn-light:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #111827 !important; }
   `]
 })
 export class RouteMakerComponent implements OnInit, AfterViewInit, OnDestroy {

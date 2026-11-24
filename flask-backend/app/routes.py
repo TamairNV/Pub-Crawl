@@ -175,7 +175,17 @@ def set_user_role():
 @main.route('/api/get-users')
 @admin_required
 def get_users():
-  return jsonify(get_all_users_sql())
+  """People the organiser can add to a crawl: only accounts they've been on a crawl with (as player, organiser or ref).
+  Never the whole user list (it's other people's data), never guests (a guest belongs to one crawl)."""
+  me = session['user_id']
+  rows = _run(
+    "SELECT DISTINCT u.id, u.name FROM User u JOIN Participant p ON p.userID = u.id "
+    "WHERE u.role <> 'guest' AND u.id <> %s AND p.eventID IN ("
+    "  SELECT eventID FROM Participant WHERE userID = %s"
+    "  UNION SELECT id FROM Event WHERE owner_user_id = %s"
+    "  UNION SELECT event_id FROM EventRef WHERE user_id = %s) "
+    "ORDER BY u.name", [me, me, me, me]) or []
+  return jsonify(rows)
 
 
 @main.route('/api/reset-password', methods=['POST'])

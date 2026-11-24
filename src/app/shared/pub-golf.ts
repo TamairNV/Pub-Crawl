@@ -151,6 +151,9 @@ interface GState { pubs: GPub[]; current_pub_id: string | null; scores: Record<s
     .board b { min-width: 2.5rem; text-align: right; font-size: 1.1rem; }
     .more { margin-top: .5rem; border: 0; background: none; color: #047857; font-weight: 900; text-decoration: underline; cursor: pointer; }
     .err { color: #b91c1c; font-weight: 800; }
+    /* Press-in like every other chunky button */
+    button:not(:disabled), a.btn-go, a.btn-light { transition: transform .08s ease, box-shadow .08s ease; }
+    button:not(:disabled):active, a.btn-go:active, a.btn-light:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #111827 !important; }
   `]
 })
 export class PubGolfComponent implements OnInit, OnChanges, OnDestroy {

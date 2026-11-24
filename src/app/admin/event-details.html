@@ -24,9 +24,11 @@
         <app-icon [name]="g.icon" tone="orange"></app-icon> {{ g.label }}
       </button>
     </div>
+    <p class="hint type-blurb">{{ gameBlurb }}</p>
     <h2>Extras</h2>
+    <p class="hint">Tap to switch on or off. Anything off disappears from this page and from the ref's and players' screens.</p>
     <div class="feature-chips">
-      <button type="button" *ngFor="let f of featureList" class="feature-chip" [class.on]="features[f.key]" [class.locked]="isLocked(f.key)" (click)="toggleFeature(f.key)">
+      <button type="button" *ngFor="let f of shownFeatures" class="feature-chip" [class.on]="features[f.key]" [class.locked]="isLocked(f.key)" (click)="toggleFeature(f.key)">
         <app-icon [name]="isLocked(f.key) ? 'lock' : (features[f.key] ? 'check' : 'plus')"></app-icon> {{ f.label }}
       </button>
     </div>
@@ -35,29 +37,9 @@
 
   <!-- Progress -->
   <nav class="steps">
-    <button type="button" class="step" [class.done]="teams.length > 0" (click)="scrollTo('teams')">
-      <span class="step-num">{{ teams.length > 0 ? '✓' : '1' }}</span>
-      <span>Teams <small>{{ teams.length }}</small></span>
-    </button>
-    <button type="button" class="step" [class.done]="userDetails.length > 0" (click)="scrollTo('players')">
-      <span class="step-num">{{ userDetails.length > 0 ? '✓' : '2' }}</span>
-      <span>Players <small>{{ userDetails.length }}</small></span>
-    </button>
-    <button type="button" class="step" [class.done]="pubs.length > 0" (click)="scrollTo('pubs')">
-      <span class="step-num">{{ pubs.length > 0 ? '✓' : '3' }}</span>
-      <span>Pubs <small>{{ pubs.length }}</small></span>
-    </button>
-    <button type="button" class="step" [class.done]="totalRulesCount() > 0" (click)="scrollTo('rules')">
-      <span class="step-num">{{ totalRulesCount() > 0 ? '✓' : '4' }}</span>
-      <span>Rules <small>{{ totalRulesCount() > 0 ? totalRulesCount() : 'optional' }}</small></span>
-    </button>
-    <button type="button" class="step" [class.done]="wheelCount > 0" (click)="scrollTo('wheels')">
-      <span class="step-num">{{ wheelCount > 0 ? '✓' : '5' }}</span>
-      <span>Wheels <small>{{ wheelCount > 0 ? wheelCount : 'optional' }}</small></span>
-    </button>
-    <button type="button" class="step" [class.done]="awardCount > 0" (click)="scrollTo('awards')">
-      <span class="step-num">{{ awardCount > 0 ? '✓' : '6' }}</span>
-      <span>Awards <small>{{ awardCount > 0 ? awardCount : 'optional' }}</small></span>
+    <button type="button" *ngFor="let st of steps; let i = index" class="step" [class.done]="st.done" (click)="scrollTo(st.id)">
+      <span class="step-num">{{ st.done ? '✓' : i + 1 }}</span>
+      <span>{{ st.label }} <small *ngIf="st.count">{{ st.count }}</small></span>
     </button>
   </nav>
 
@@ -190,7 +172,8 @@
     </div>
 
     <div class="form-group" *ngIf="teams.length">
-      <h3>Add players</h3>
+      <h3>Add people from your past crawls</h3>
+      <p class="hint">Only people with an account who've been on a crawl with you. Everyone else joins with the QR code.</p>
       <input type="search" class="form-control" [(ngModel)]="playerSearch" placeholder="Search by name...">
       <div class="pick-actions">
         <button type="button" class="link-btn" (click)="pickAllShown(true)">Select all shown</button>
@@ -201,7 +184,7 @@
           <input type="checkbox" [(ngModel)]="picked[p.id]" [name]="'pick-' + p.id">
           {{ p.name }}
         </label>
-        <p class="hint" *ngIf="availablePeople().length === 0">Everyone matching is already in this crawl.</p>
+        <p class="hint" *ngIf="availablePeople().length === 0">{{ people.length ? 'Everyone matching is already in this crawl.' : 'Nobody yet: after your first crawl, the people with accounts show up here.' }}</p>
       </div>
       <div class="inline-form">
         <select class="form-control" [(ngModel)]="addToTeam" name="addToTeam">
@@ -246,6 +229,7 @@
   <!-- 3. Pubs -->
   <section class="admin-card" id="pubs">
     <h2><span class="num">3</span> Pubs, in order</h2>
+    <p class="hint" *ngIf="gameType === 'hunt'">Teams visit these in a different order each (set below). The last pub is everyone's finale.</p>
     <app-route-maker *ngIf="currentEventID" mode="setup" [eventId]="currentEventID" (changed)="getLocationRules()"></app-route-maker>
 
     <ol class="route" *ngIf="pubs.length">
@@ -255,13 +239,13 @@
             <span class="badge badge-gray">{{ i + 1 }}</span>
             <div>
               <strong>{{ pub.pubName }}</strong>
-              <div class="description-text" *ngIf="pub.ruleName">
+              <div class="description-text" *ngIf="pub.ruleName && features['pub_rules']">
                 <span class="rule-tag">Rule:</span> {{ pub.ruleName }}<span *ngIf="pub.ruleDescription">: {{ pub.ruleDescription }}</span>
               </div>
             </div>
           </div>
           <div class="row-actions">
-            <button type="button" class="btn btn-small btn-secondary" (click)="openPubRuleEditor(pub)">
+            <button type="button" class="btn btn-small btn-secondary" *ngIf="features['pub_rules']" (click)="openPubRuleEditor(pub)">
               {{ pub.ruleName ? 'Edit rule' : '+ Add rule' }}
             </button>
             <button type="button" class="btn btn-small btn-outline" (click)="movePub(i, -1)" [disabled]="i === 0" title="Move up">↑</button>
@@ -270,7 +254,7 @@
           </div>
         </div>
 
-        <form class="pub-rule-editor" *ngIf="editingPubId === pub.id" (ngSubmit)="savePubRule(pub)">
+        <form class="pub-rule-editor" *ngIf="editingPubId === pub.id && features['pub_rules']" (ngSubmit)="savePubRule(pub)">
           <div class="with-idea">
             <input type="text" class="form-control" [name]="'editPubRule-' + pub.id" [(ngModel)]="editPubRuleName"
                    [placeholder]="'Challenge for ' + pub.pubName" autocomplete="off">
@@ -293,8 +277,8 @@
                [placeholder]="pubs.length ? 'Next pub' : 'First pub'" autocomplete="off">
         <button type="submit" class="btn btn-primary" [disabled]="!newLocationName.trim() || busy">Add pub</button>
       </div>
-      <button type="button" class="link-btn" *ngIf="!showPubRule" (click)="showPubRule = true">+ Add a challenge for this pub (optional)</button>
-      <ng-container *ngIf="showPubRule">
+      <button type="button" class="link-btn" *ngIf="!showPubRule && features['pub_rules']" (click)="showPubRule = true">+ Add a challenge for this pub (optional)</button>
+      <ng-container *ngIf="showPubRule && features['pub_rules']">
         <div class="with-idea">
           <input type="text" class="form-control" name="pubRule" [(ngModel)]="newLocationRule" placeholder="Challenge (e.g. Silent order)">
           <app-ideas kind="challenge" (pick)="newLocationRule = $event.name; newLocationRuleDescription = $event.detail || ''"></app-ideas>
@@ -306,11 +290,15 @@
 
   <app-pub-golf *ngIf="features['pub_golf'] && currentEventID" mode="setup" [eventId]="currentEventID"></app-pub-golf>
 
+  <app-hunt-route id="hunt-route" *ngIf="gameType === 'hunt' && currentEventID" mode="setup" [eventId]="currentEventID" [pubsKey]="pubsKey"></app-hunt-route>
+  <app-hunt id="hunt-missions" *ngIf="features['hunt'] && currentEventID" mode="setup" [eventId]="currentEventID"></app-hunt>
+
   <!-- 4. Rules -->
   <section class="admin-card" id="rules" *ngIf="features['general_rules'] || features['pub_rules']">
-    <h2><span class="num">4</span> Rules <small class="optional">whole crawl or per pub</small></h2>
+    <h2><span class="num">4</span> Rules <small class="optional">{{ features['general_rules'] && features['pub_rules'] ? 'whole crawl or per pub' : (features['general_rules'] ? 'for the whole crawl' : 'one per pub') }}</small></h2>
 
-    <div class="list-container" *ngIf="baseRules.length || pubsWithRules().length">
+    <div class="list-container" *ngIf="(features['general_rules'] && baseRules.length) || (features['pub_rules'] && pubsWithRules().length)">
+      <ng-container *ngIf="features['general_rules']">
       <div *ngFor="let rule of baseRules" class="list-item">
         <div class="item-info">
           <span class="badge">Whole crawl</span>
@@ -319,7 +307,9 @@
         </div>
         <button type="button" class="btn btn-small btn-danger" (click)="removeBaseRule(rule)" title="Remove">✕</button>
       </div>
+      </ng-container>
 
+      <ng-container *ngIf="features['pub_rules']">
       <div *ngFor="let pub of pubsWithRules()" class="list-item">
         <div class="item-info">
           <span class="badge badge-gray">{{ pub.order_index }}. {{ pub.pubName }}</span>
@@ -331,13 +321,15 @@
           <button type="button" class="btn btn-small btn-danger" (click)="clearPubRule(pub)" title="Remove rule">✕</button>
         </div>
       </div>
+      </ng-container>
     </div>
 
     <form class="form-group" (ngSubmit)="saveBaseRule()">
-      <label class="field-label" *ngIf="pubs.length">
+      <p class="hint" *ngIf="!features['general_rules'] && !pubs.length">Add pubs first, then give each one a rule.</p>
+      <label class="field-label" *ngIf="pubs.length && features['pub_rules']">
         Apply to:
         <select class="form-control" name="baseRulePub" [(ngModel)]="newRulePubId">
-          <option value="">Whole crawl (all pubs)</option>
+          <option value="" [disabled]="!features['general_rules']">{{ features['general_rules'] ? 'Whole crawl (all pubs)' : 'Pick a pub' }}</option>
           <option *ngFor="let pub of pubs; let i = index" [value]="pub.id">
             Pub #{{ i + 1 }}: {{ pub.pubName }}{{ pub.ruleName ? ' (replace current rule)' : '' }}
           </option>
@@ -349,14 +341,12 @@
         <app-ideas [kind]="newRulePubId ? 'challenge' : 'rule'" [exclude]="ruleNames()" (pick)="newBaseRule = $event.name; newBaseRuleDescription = $event.detail || ''"></app-ideas>
       </div>
       <textarea class="form-control" name="baseRuleDesc" [(ngModel)]="newBaseRuleDescription" rows="2" placeholder="Details (optional)"></textarea>
-      <button type="submit" class="btn btn-primary" [disabled]="!newBaseRule.trim() || busy">
+      <button type="submit" class="btn btn-primary" [disabled]="!newBaseRule.trim() || busy || (!newRulePubId && !features['general_rules'])">
         {{ newRulePubId ? 'Save pub rule' : 'Add rule' }}
       </button>
     </form>
   </section>
 
-  <app-hunt-route *ngIf="gameType === 'hunt' && currentEventID" mode="setup" [eventId]="currentEventID"></app-hunt-route>
-  <app-hunt *ngIf="features['hunt'] && currentEventID" mode="setup" [eventId]="currentEventID"></app-hunt>
 
   <app-welfare *ngIf="features['welfare'] && currentEventID" mode="setup" [eventId]="currentEventID"></app-welfare>
 

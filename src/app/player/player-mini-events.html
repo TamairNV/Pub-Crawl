@@ -44,7 +44,7 @@
 </div>
 
 <!-- Awards Voting & Results Card -->
-<div class="dashboard-card" *ngIf="awards.length > 0">
+<div class="dashboard-card" *ngIf="showAwards && awards.length > 0">
   <div class="card-head">
     <h3>Crawl Awards</h3>
     <span class="pill" [class.pill-open]="awardsSettings.voting_open">

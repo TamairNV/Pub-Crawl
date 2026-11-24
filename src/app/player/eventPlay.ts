@@ -77,10 +77,13 @@ export class EventPlay implements OnInit, OnDestroy {
   welfareOn = false;
   huntOn = false;
   isHuntGame = false;
+  /** Every switch from Crawl Setup (missing = on, for crawls made before switches existed). */
+  feat: Record<string, boolean> = {};
+  on(k: string) { return this.feat[k] !== false; }
 
   loadFeatures() {
     this.http.post('/api/event-features', { event_id: this.currentEventID }).subscribe({
-      next: (res: any) => { if (res.status === 'success') { this.photosOn = !!res.received?.photos; this.golfOn = !!res.received?.pub_golf; this.welfareOn = !!res.received?.welfare; this.huntOn = !!res.received?.hunt; this.isHuntGame = res.received?._game_type === 'hunt'; this.cdr.detectChanges(); } },
+      next: (res: any) => { if (res.status === 'success') { this.photosOn = !!res.received?.photos; this.golfOn = !!res.received?.pub_golf; this.welfareOn = !!res.received?.welfare; this.huntOn = !!res.received?.hunt; this.isHuntGame = res.received?._game_type === 'hunt'; this.feat = res.received || {}; this.cdr.detectChanges(); } },
       error: () => {}
     });
   }

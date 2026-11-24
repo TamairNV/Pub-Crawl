@@ -47,6 +47,7 @@ export class RefComponent implements OnInit, OnDestroy {
   constructor(private route: ActivatedRoute, private cdr: ChangeDetectorRef) {}
   offline = inject(OfflineService);
   features: Record<string, boolean> = {};
+  get isHunt() { return (this.features as any)['_game_type'] === 'hunt'; }
   dealing = false;
   missionNote = '';
   dealMissions() {

@@ -5,12 +5,13 @@ import { FormsModule } from '@angular/forms';
 import {Router, RouterLink} from '@angular/router';
 import {AuthService} from '../auth';
 import { firstValueFrom } from 'rxjs';
+import { OwnerConsoleComponent } from './owner-console';
 
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, OwnerConsoleComponent],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })
@@ -21,6 +22,9 @@ export class AdminDashboardComponent implements OnInit {
   authService = inject(AuthService);
 
   events: any[] = [];
+  showAllEvents = false;
+  /** The owner has the full table in the console, so the quick list keeps to the newest few. */
+  shownEvents() { return this.authService.isOwner() && !this.showAllEvents ? this.events.slice(0, 6) : this.events; }
   eventName = '';
   creating = false;
   createError = '';

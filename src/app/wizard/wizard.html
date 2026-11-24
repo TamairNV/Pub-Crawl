@@ -7,7 +7,7 @@
   <section class="wiz-card" *ngIf="step === 1">
     <h2>Name your crawl</h2>
     <div class="with-idea">
-      <input class="wiz-input" [(ngModel)]="name" (keyup.enter)="next()" placeholder="e.g. Freshers Crawl 2026" maxlength="80" autofocus>
+      <input class="wiz-input" [(ngModel)]="name" (keyup.enter)="next()" enterkeyhint="next" placeholder="e.g. Freshers Crawl 2026" maxlength="80" autofocus>
       <app-ideas kind="crawl" (pick)="name = $event.name"></app-ideas>
     </div>
   </section>
@@ -23,7 +23,7 @@
   <section class="wiz-card" *ngIf="step === 3">
     <h2>Extras</h2>
     <p class="wiz-hint">Tap to switch on or off. You can change this later.</p>
-    <button type="button" *ngFor="let f of featureList" class="wiz-option" [class.on]="features[f.key]"
+    <button type="button" *ngFor="let f of shownFeatures" class="wiz-option" [class.on]="features[f.key]"
             [class.locked]="f.key === 'photos' && photosLocked" (click)="toggle(f.key)">
       <span class="tick"><app-icon *ngIf="features[f.key]" name="check"></app-icon><app-icon *ngIf="f.key === 'photos' && photosLocked" name="lock"></app-icon></span>
       <span class="opt-text"><strong>{{ f.label }}</strong><small>{{ f.key === 'photos' && photosLocked ? 'Comes with Group or Society' : f.hint }}</small></span>
@@ -64,7 +64,7 @@
 
   <p class="wiz-error" *ngIf="error">{{ error }}</p>
 
-  <div class="wiz-nav">
+  <div class="wiz-nav" [style.bottom.px]="kb" [class.kb-up]="kb > 0">
     <button type="button" class="wiz-btn back" (click)="back()" *ngIf="step > 1" [disabled]="busy"><app-icon name="arrowLeft"></app-icon> Back</button>
     <button type="button" class="wiz-btn go" (click)="next()" [disabled]="busy">
       <ng-container *ngIf="busy">Setting up…</ng-container><ng-container *ngIf="!busy && step === lastStep">Create crawl <app-icon name="cheers"></app-icon></ng-container><ng-container *ngIf="!busy && step !== lastStep">Next <app-icon name="arrowRight"></app-icon></ng-container>

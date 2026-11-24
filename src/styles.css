@@ -154,3 +154,6 @@ button, input, select, textarea { font-family: inherit; }
   html, body { background: #fff !important; }
   .main-container { padding-top: 0 !important; min-height: 0 !important; }
 }
+
+/* iPad/iPhone Safari: date and time inputs have a fixed intrinsic width and ignore width:100%, so they overflow grid cells */
+input[type="date"], input[type="time"], input[type="datetime-local"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }

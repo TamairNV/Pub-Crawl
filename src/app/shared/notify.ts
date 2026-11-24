@@ -47,6 +47,9 @@ function b64ToBytes(b64: string) {
       box-shadow: 2px 2px 0 #111827; cursor: pointer; font-family: inherit; flex: none; }
     .x { width: 34px; height: 34px; border: 0; background: none; color: #6b7280; cursor: pointer; --icon-size: 1rem; flex: none; }
     .on-note { margin: 0 0 1rem; font-weight: 800; color: #bbf7d0; text-align: center; }
+    /* Press-in like every other chunky button */
+    button:not(:disabled), a.btn-go, a.btn-light { transition: transform .08s ease, box-shadow .08s ease; }
+    button:not(:disabled):active, a.btn-go:active, a.btn-light:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #111827 !important; }
   `]
 })
 export class NotifyComponent implements OnInit {

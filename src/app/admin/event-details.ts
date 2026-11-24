@@ -140,10 +140,39 @@ export class EventDetailsComponent implements OnInit {
   lockedFeatures: string[] = [];
   gameType: 'rules' | 'golf' | 'hunt' = 'rules';
   gameTypes = [
-    { key: 'rules' as const, icon: 'scroll', label: 'Rules crawl' },
-    { key: 'golf' as const, icon: 'flag', label: 'Pub golf' },
-    { key: 'hunt' as const, icon: 'target', label: 'Scavenger hunt' },
+    { key: 'rules' as const, icon: 'scroll', label: 'Rules crawl',
+      blurb: 'Everyone moves pub to pub together. The ref moves the crawl on and gives points for rules and challenges.' },
+    { key: 'golf' as const, icon: 'flag', label: 'Pub golf',
+      blurb: 'Everyone moves together. Each pub is a hole with a par (sips per drink); lowest score wins.' },
+    { key: 'hunt' as const, icon: 'target', label: 'Scavenger hunt',
+      blurb: 'Teams go at their own pace on their own route, unlock pubs with clues and race for missions. The last pub is everyone\'s finale.' },
   ];
+  get gameBlurb() { return this.gameTypes.find(g => g.key === this.gameType)?.blurb || ''; }
+
+  /** Extras the organiser can switch. The crawl type owns some: a hunt always has teams and missions. */
+  get shownFeatures() {
+    return this.featureList.filter(f => !(this.gameType === 'hunt' && (f.key === 'hunt' || f.key === 'teams')));
+  }
+
+  /** Setup steps for the jump bar: only what this crawl uses. */
+  get steps() {
+    const f = this.features, out: { id: string; label: string; done: boolean; count: string }[] = [];
+    if (f['teams']) out.push({ id: 'teams', label: 'Teams', done: this.teams.length > 0, count: String(this.teams.length) });
+    out.push({ id: 'players', label: 'Players', done: this.userDetails.length > 0, count: String(this.userDetails.length) });
+    out.push({ id: 'pubs', label: 'Pubs', done: this.pubs.length > 0, count: String(this.pubs.length) });
+    if (this.gameType === 'hunt') out.push({ id: 'hunt-route', label: 'Route & clues', done: this.pubs.length > 1, count: '' });
+    if (f['hunt']) out.push({ id: 'hunt-missions', label: 'Missions', done: false, count: '' });
+    if (f['general_rules'] || f['pub_rules']) {
+      const n = (f['general_rules'] ? this.baseRules.length : 0) + (f['pub_rules'] ? this.pubsWithRules().length : 0);
+      out.push({ id: 'rules', label: 'Rules', done: n > 0, count: n ? String(n) : 'optional' });
+    }
+    if (f['wheel']) out.push({ id: 'wheels', label: 'Wheels', done: this.wheelCount > 0, count: this.wheelCount ? String(this.wheelCount) : 'optional' });
+    if (f['awards']) out.push({ id: 'awards', label: 'Awards', done: this.awardCount > 0, count: this.awardCount ? String(this.awardCount) : 'optional' });
+    return out;
+  }
+
+  /** Changes when pubs are added, removed or reordered (the hunt clue list reloads on it). */
+  get pubsKey() { return this.pubs.map(p => p.id).join(','); }
   setGameType(g: 'rules' | 'golf' | 'hunt') {
     if (g === this.gameType) return;
     this.http.post('/api/set-game-type', { event_id: this.currentEventID, game_type: g }).subscribe({
@@ -152,6 +181,8 @@ export class EventDetailsComponent implements OnInit {
   }
   @ViewChild(UnlockCrawlComponent) unlockCard?: UnlockCrawlComponent;
   @ViewChild(RouteMakerComponent) routeMaker?: RouteMakerComponent;
+  @ViewChild(HuntComponent) huntSetup?: HuntComponent;
+  @ViewChild(PubGolfComponent) golfSetup?: PubGolfComponent;
 
   // Plan (free / group / society) from the unlock card; null until loaded or when payments are off
   plan: PaymentState | null = null;
@@ -466,6 +497,8 @@ export class EventDetailsComponent implements OnInit {
       next: (response: any) => {
         this.locationsRules = response.status == 'success' ? response.received : [];
         this.routeMaker?.refresh();
+        this.huntSetup?.load();   // location tasks list the pubs
+        this.golfSetup?.load();   // a par per pub
         this.cdr.detectChanges();
       }
     });

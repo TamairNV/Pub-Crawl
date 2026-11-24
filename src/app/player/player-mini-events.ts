@@ -53,6 +53,7 @@ export class PlayerMiniEventsComponent implements OnChanges {
     results_visible: false,
   };
   @Input() awardsVotes: any = { my_votes: {}, tally: {} };
+  @Input() showAwards = true;
 
   @Output() stateChanged = new EventEmitter<void>();
 

@@ -12,6 +12,8 @@
     </div>
   </header>
 
+  <app-owner-console *ngIf="authService.isOwner()"></app-owner-console>
+
   <div class="dashboard-grid">
     <!-- Create New Crawl Card -->
     <section class="admin-card">
@@ -32,7 +34,7 @@
       <h2>Your Crawls</h2>
       <p class="role-message" *ngIf="deleteMessage && !eventToDelete">{{ deleteMessage }}</p>
       <div class="list-container">
-        <div *ngFor="let event of events" class="list-item event-row">
+        <div *ngFor="let event of shownEvents()" class="list-item event-row">
           <a [routerLink]="['/event-details', event.id]" class="event-link-area">
             <span class="item-info">{{ event.name }}</span>
             <small class="event-date" *ngIf="event.created_at">{{ event.created_at | date:'d MMM yyyy, HH:mm' }}</small>
@@ -59,6 +61,9 @@
             </button>
           </div>
         </div>
+        <button type="button" class="btn btn-small btn-outline" *ngIf="events.length > shownEvents().length || showAllEvents" (click)="showAllEvents = !showAllEvents">
+          {{ showAllEvents ? 'Show fewer' : 'Show all ' + events.length }}
+        </button>
         <div *ngIf="events.length === 0" class="list-item">
           <p>No crawls yet. Start one on the left.</p>
         </div>

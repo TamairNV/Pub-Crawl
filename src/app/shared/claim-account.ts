@@ -71,6 +71,9 @@ import { IconComponent } from './icon';
     .btn-x { flex: 0 0 35%; background: #fff; } .btn-go { flex: 1; background: #fbbf24; }
     .row button:disabled { opacity: .6; }
     .done { margin: 1rem 0; padding: .8rem 1rem; background: #bbf7d0; border: 3px solid #111827; border-radius: 14px; font-weight: 800; color: #111827; }
+    /* Press-in like every other chunky button */
+    button:not(:disabled), a.btn-go, a.btn-light { transition: transform .08s ease, box-shadow .08s ease; }
+    button:not(:disabled):active, a.btn-go:active, a.btn-light:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #111827 !important; }
   `]
 })
 export class ClaimAccountComponent {

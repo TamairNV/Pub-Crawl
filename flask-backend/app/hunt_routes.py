@@ -21,7 +21,8 @@ from .SQL_manager import _run
 hunt_routes = Blueprint('hunt_routes', __name__)
 
 GAME_TYPES = ('rules', 'golf', 'hunt')
-DEFAULTS = {'stagger': 'rotate', 'reveal': 'show', 'stop_minutes': 40, 'cutoff': '', 'late_penalty': 5}
+DEFAULTS = {'stagger': 'rotate', 'reveal': 'show', 'stop_minutes': 40, 'cutoff': '', 'late_penalty': 5,
+            'hint_penalty': 1, 'giveup_penalty': 3}
 
 
 def _can_view(event_id):
@@ -79,7 +80,7 @@ def _teams(event_id):
 
 
 def _pubs(event_id):
-  return _run("SELECT id, name, order_index, clue, clue_answers FROM Pub WHERE eventID = %s ORDER BY order_index", [event_id]) or []
+  return _run("SELECT id, name, order_index, clue, clue_answers, clue_hint FROM Pub WHERE eventID = %s ORDER BY order_index", [event_id]) or []
 
 
 def build_routes(event_id, keep_progress=False):
@@ -109,13 +110,29 @@ def build_routes(event_id, keep_progress=False):
 
 
 def _ensure_routes(event_id):
-  have = (_run("SELECT COUNT(DISTINCT team_id) AS n FROM HuntTeamStop WHERE event_id = %s", [event_id]) or [{'n': 0}])[0]['n']
-  if int(have) < len(_teams(event_id)):
+  """Rebuild routes (keeping check-ins) when teams or pubs were added, removed or reordered since they were made."""
+  teams = {t['id'] for t in _teams(event_id)}
+  pubs = [p['id'] for p in _pubs(event_id)]
+  rows = _run("SELECT team_id, pub_id, seq FROM HuntTeamStop WHERE event_id = %s", [event_id]) or []
+  have = {}
+  for r in rows:
+    have.setdefault(r['team_id'], []).append((r['seq'], r['pub_id']))
+  stale = set(have) != teams or any(sorted(p for _, p in v) != sorted(pubs) for v in have.values())
+  # The finale must be the last pub in setup order for every team
+  if not stale and len(pubs) > 1:
+    stale = any(max(v)[1] != pubs[-1] for v in have.values())
+  if stale:
+    gone = [t for t in have if t not in teams]
+    for t in gone:
+      _run("DELETE FROM HuntTeamStop WHERE event_id = %s AND team_id = %s", [event_id, t])
+    if pubs:
+      _run("DELETE FROM HuntTeamStop WHERE event_id = %s AND pub_id NOT IN (" + ",".join(["%s"] * len(pubs)) + ")", [event_id, *pubs])
     build_routes(event_id, keep_progress=True)
 
 
 def team_stops(event_id, team_id):
-  return _run("SELECT s.pub_id, s.seq, s.revealed_at, s.arrived_at, p.name, p.clue, p.clue_answers FROM HuntTeamStop s "
+  return _run("SELECT s.pub_id, s.seq, s.revealed_at, s.arrived_at, s.hint_at, s.gave_up_at, s.wrong_guesses, "
+              "p.name, p.clue, p.clue_answers, p.clue_hint FROM HuntTeamStop s "
               "JOIN Pub p ON p.id = s.pub_id WHERE s.event_id = %s AND s.team_id = %s ORDER BY s.seq", [event_id, team_id]) or []
 
 
@@ -138,6 +155,8 @@ def _route_out(event_id, team_id, s, manager=False):
               and x['clue'] and not manager)
     out.append({'pub_id': x['pub_id'], 'seq': x['seq'], 'name': None if hidden else x['name'],
                 'clue': x['clue'] if hidden or manager else None, 'arrived': bool(x['arrived_at']),
+                'has_hint': bool(x['clue_hint']), 'hint': x['clue_hint'] if (x['hint_at'] or manager) else None,
+                'wrong': int(x['wrong_guesses'] or 0), 'gave_up': bool(x['gave_up_at']),
                 'arrived_at': x['arrived_at'].strftime('%H:%M') if x['arrived_at'] else None,
                 'final': x['seq'] == len(stops) and len(stops) > 1})
   move_on = None
@@ -177,7 +196,8 @@ def my_route():
                     'move_on': r['move_on'],
                     'needs_reveal': bool(nxt and s['reveal'] == 'clue' and nxt['clue'] and nxt['seq'] > 1)})
     out['board'] = board
-    out['pubs'] = [{'id': p['id'], 'name': p['name'], 'clue': p['clue'], 'clue_answers': p['clue_answers']} for p in pubs]
+    out['pubs'] = [{'id': p['id'], 'name': p['name'], 'clue': p['clue'], 'clue_answers': p['clue_answers'],
+                    'clue_hint': p['clue_hint']} for p in pubs]
   return jsonify({"status": "success", "received": out})
 
 
@@ -228,7 +248,40 @@ def solve_clue():
   ok = _norm(data.get('answer')) in answers
   if ok:
     _run("UPDATE HuntTeamStop SET revealed_at = NOW() WHERE team_id = %s AND pub_id = %s", [team, nxt['pub_id']])
+  else:
+    _run("UPDATE HuntTeamStop SET wrong_guesses = wrong_guesses + 1 WHERE team_id = %s AND pub_id = %s", [team, nxt['pub_id']])
   return jsonify({"status": "success", "received": {"correct": ok, "pub": nxt['name'] if ok else None}})
+
+
+def _penalise(event_id, team, pts, reason):
+  """Take pts from the team once per reason."""
+  if pts and not _run("SELECT 1 FROM TeamPoint WHERE reason = %s", [reason]):
+    _run("INSERT INTO TeamPoint (id, event_id, team_id, ref_id, point_number, reason) VALUES (%s,%s,%s,NULL,%s,%s)",
+         [str(uuid.uuid4()), event_id, team, -int(pts), reason])
+
+
+@hunt_routes.route('/api/hunt/clue-help', methods=['POST'])
+def clue_help():
+  """A stuck team: 'hint' shows the clue's hint, 'give_up' shows the pub. Each costs points (settings), once per stop."""
+  data = request.get_json(silent=True) or {}
+  event_id, what = data.get('event_id'), data.get('what')
+  if not _can_view(event_id) or game_type(event_id) != 'hunt' or what not in ('hint', 'give_up'):
+    return jsonify({"status": "failed", "received": "Forbidden"}), 403
+  from .hunt import _team_of
+  team = _team_of(event_id, session['user_id'])
+  nxt = next((x for x in team_stops(event_id, team) if not x['arrived_at']), None) if team else None
+  if not nxt or nxt['revealed_at']:
+    return jsonify({"status": "failed", "received": "No clue to solve"}), 409
+  s = settings(event_id)
+  if what == 'hint':
+    if not nxt['clue_hint']:
+      return jsonify({"status": "failed", "received": "This clue has no hint"}), 409
+    _run("UPDATE HuntTeamStop SET hint_at = COALESCE(hint_at, NOW()) WHERE team_id = %s AND pub_id = %s", [team, nxt['pub_id']])
+    _penalise(event_id, team, s.get('hint_penalty') or 0, f"hunt-hint:{team}:{nxt['pub_id']}")
+    return jsonify({"status": "success", "received": {"hint": nxt['clue_hint']}})
+  _run("UPDATE HuntTeamStop SET gave_up_at = NOW(), revealed_at = NOW() WHERE team_id = %s AND pub_id = %s", [team, nxt['pub_id']])
+  _penalise(event_id, team, s.get('giveup_penalty') or 0, f"hunt-giveup:{team}:{nxt['pub_id']}")
+  return jsonify({"status": "success", "received": {"pub": nxt['name']}})
 
 
 @hunt_routes.route('/api/hunt/reveal', methods=['POST'])
@@ -259,7 +312,7 @@ def route_settings():
     s['stagger'] = v['stagger']
   if v.get('reveal') in ('show', 'clue'):
     s['reveal'] = v['reveal']
-  for k, lo, hi in (('stop_minutes', 10, 180), ('late_penalty', 0, 50)):
+  for k, lo, hi in (('stop_minutes', 10, 180), ('late_penalty', 0, 50), ('hint_penalty', 0, 20), ('giveup_penalty', 0, 50)):
     if k in v:
       try:
         s[k] = max(lo, min(hi, int(v[k])))
@@ -282,21 +335,25 @@ def set_clue():
     return jsonify({"status": "failed", "received": "Forbidden"}), 403
   clue = ' '.join(str(data.get('clue') or '').split())[:300] or None
   answers = '|'.join(a.strip() for a in str(data.get('answers') or '').replace(',', '|').split('|') if a.strip())[:300] or None
-  _run("UPDATE Pub SET clue = %s, clue_answers = %s WHERE id = %s AND eventID = %s", [clue, answers, data.get('pub_id'), event_id])
+  hint = ' '.join(str(data.get('hint') or '').split())[:300] or None
+  _run("UPDATE Pub SET clue = %s, clue_answers = %s, clue_hint = %s WHERE id = %s AND eventID = %s",
+       [clue, answers, hint, data.get('pub_id'), event_id])
   return jsonify({"status": "success", "received": True})
 
 
 def apply_game_type(event_id, g):
   """Set the game type and the matching feature switches."""
   from .setup_wizard import set_features
+  # Each type owns its scoring switch; leaving the hunt gives pub rules back (the hunt turns them off).
+  prev = game_type(event_id)
   _run("UPDATE Event SET game_type = %s WHERE id = %s", [g, event_id])
   if g == 'golf':
-    set_features(event_id, {'pub_golf': True, 'hunt': False})
+    set_features(event_id, {'pub_golf': True, 'hunt': False, **({'pub_rules': True} if prev == 'hunt' else {})})
   elif g == 'hunt':
-    set_features(event_id, {'hunt': True, 'pub_golf': False, 'pub_rules': False})
+    set_features(event_id, {'hunt': True, 'teams': True, 'pub_golf': False, 'pub_rules': False})
     build_routes(event_id, keep_progress=True)
   else:
-    set_features(event_id, {'pub_golf': False, 'hunt': False})
+    set_features(event_id, {'pub_golf': False, 'hunt': False, **({'pub_rules': True} if prev == 'hunt' else {})})
 
 
 @hunt_routes.route('/api/set-game-type', methods=['POST'])

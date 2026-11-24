@@ -62,6 +62,9 @@ export class RefMiniEventsComponent implements OnChanges {
   @Input() awardsVotes: any = { my_votes: {}, tally: {}, votes_by_voter: {} };
   @Input() liveStateError = '';
   @Input() selectedPlayer: any | null = null;
+  @Input() showTeams = true;
+  @Input() showWheel = true;
+  @Input() showAwards = true;
 
   @Output() closePlayerModal = new EventEmitter<void>();
   @Output() stateChanged = new EventEmitter<void>();
@@ -127,6 +130,7 @@ export class RefMiniEventsComponent implements OnChanges {
       this.customPrefillKey = '';
       this.customWheelId = '';
       this.customWheelItemId = '';
+      if (!this.showWheel) { this.modalTab = 'custom'; if (this.customRewardType === 'spin_wheel') this.customRewardType = 'add_points'; }
     }
   }
 

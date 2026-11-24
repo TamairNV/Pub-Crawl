@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -15,7 +15,7 @@ import { IdeasComponent } from '../shared/ideas';
   templateUrl: './wizard.html',
   styleUrls: ['./wizard.css'],
 })
-export class NewCrawlWizardComponent implements OnInit {
+export class NewCrawlWizardComponent implements OnInit, OnDestroy {
   private http = inject(HttpClient);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -59,7 +59,24 @@ export class NewCrawlWizardComponent implements OnInit {
   photosLocked = false;
   get maxTeams() { return this.freeTeams ?? 8; }
 
+  /** Height of the on-screen keyboard. iPad/iPhone Safari draws it over position:fixed bars, so the Next bar sits this far up. */
+  kb = 0;
+  private onViewport = () => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    if (kb !== this.kb) { this.kb = kb; this.cdr.detectChanges(); }
+  };
+  ngOnDestroy() {
+    window.visualViewport?.removeEventListener('resize', this.onViewport);
+    window.visualViewport?.removeEventListener('scroll', this.onViewport);
+  }
+  /** Extras that apply to this kind of crawl (a hunt always has teams). */
+  get shownFeatures() { return this.featureList.filter(f => !(this.gameType === 'hunt' && f.key === 'teams')); }
+
   ngOnInit() {
+    window.visualViewport?.addEventListener('resize', this.onViewport);
+    window.visualViewport?.addEventListener('scroll', this.onViewport);
     this.name = this.route.snapshot.queryParamMap.get('name') || '';
     this.http.get('/api/plans').subscribe({
       next: (res: any) => {
