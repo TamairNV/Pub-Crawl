@@ -6,12 +6,13 @@ import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../auth';
 import { PlayerMiniEventsComponent } from './player-mini-events';
 import { EventAward, MiniWheel, PlayerTask } from '../shared/mini-events.types';
+import { IconComponent } from '../shared/icon';
 
 
 @Component({
   selector: 'app-ref',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PlayerMiniEventsComponent],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink, PlayerMiniEventsComponent],
   templateUrl: './eventPlay.html',
   styleUrl: './eventPlay.css'
 })
@@ -47,6 +48,7 @@ export class EventPlay implements OnInit, OnDestroy {
 
       // Now that we HAVE the ID, fetch the data!
       this.getEventDetails();
+      this.loadFeatures();
       this.getPoints();
       this.getBaseRules();
       this.getLocationRules();
@@ -62,6 +64,16 @@ export class EventPlay implements OnInit, OnDestroy {
 
   userDetails : any = []
   teams : any = []
+  societyName = '';
+  photosOn = true;
+
+  loadFeatures() {
+    this.http.post('/api/event-features', { event_id: this.currentEventID }).subscribe({
+      next: (res: any) => { if (res.status === 'success') { this.photosOn = !!res.received?.photos; this.cdr.detectChanges(); } },
+      error: () => {}
+    });
+  }
+
   getEventDetails(){
     console.log(this.currentEventID)
     const event = {event_id : this.currentEventID}
@@ -72,6 +84,7 @@ export class EventPlay implements OnInit, OnDestroy {
         }else{
           this.userDetails = response.received.users
           this.teams = response.received.teams
+          this.societyName = response.received.event?.society_name || '';
           this.eventLoaded = true;
           this.syncPointsToUsers();
           console.log("Event got",response.received)}

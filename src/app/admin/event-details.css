@@ -408,3 +408,23 @@ textarea.form-control {
   font-weight: 800; font-size: 1rem; font-family: inherit; color: #6b7280; cursor: pointer; }
 .feature-chip.on { background: #fbbf24; color: #111827; box-shadow: 2px 2px 0 #111827; }
 .quick-players { display: flex; flex-direction: column; gap: .6rem; margin-bottom: 1rem; }
+
+/* Header and big action buttons (2026-11-24): one chunky style instead of thin outline links */
+.header-actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .55rem; width: 100%; }
+.hdr-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 50px; padding: .5rem .9rem;
+  border: 3px solid #111827; border-radius: 12px; background: #fff; color: #111827; font-weight: 900; font-size: 1.05rem;
+  font-family: inherit; text-decoration: none; box-shadow: 3px 3px 0 #000; cursor: pointer; box-sizing: border-box; touch-action: manipulation; }
+.hdr-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
+.hdr-btn.go { background: #fbbf24; }
+.hdr-btn.danger { background: #fecaca; }
+.hdr-btn.locked { background: #e5e7eb; color: #4b5563; }
+.hdr-btn.big { min-height: 58px; font-size: 1.2rem; padding: .6rem 1.2rem; }
+.ready-banner .hdr-btn { flex: 1 1 12rem; }
+
+/* Plan limits next to each section */
+.plan-note { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin: -.25rem 0 .9rem; padding: .5rem .7rem;
+  background: #fff; border: 2px dashed #111827; border-radius: 10px; font-weight: 800; font-size: .95rem; }
+.plan-note.full { background: #fef3c7; border-style: solid; }
+.plan-note .link-btn { margin-left: auto; font-weight: 900; }
+.feature-chip { display: inline-flex; align-items: center; gap: .35rem; }
+.feature-chip.locked { background: #e5e7eb; color: #4b5563; border-style: dashed; }

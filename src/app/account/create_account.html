@@ -4,18 +4,29 @@
   <h2>Create Your Account</h2>
 
   <div class="auth-notice" role="note">
-    <strong>Heads up:</strong> Forget your passkey mid-crawl? Your ref can give you a new one. Use something simple, and don't reuse a personal password.
+    <strong>Heads up:</strong> Forget your password mid-crawl? Your ref can give you a new one. Don't reuse a password from anywhere else.
   </div>
 
+  <form (ngSubmit)="createUser()">
   <div class="form-group">
-    <input type="text" class="form-control" [(ngModel)]="userName" placeholder="Username">
+    <input type="text" class="form-control" name="username" [(ngModel)]="userName" placeholder="Username"
+           autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60">
   </div>
 
-  <div class="form-group">
-    <input type="text" class="form-control" [(ngModel)]="userPasskey" placeholder="Passkey (e.g., 1234)">
+  <div class="form-group pw-group">
+    <input [type]="showPw ? 'text' : 'password'" class="form-control" name="password" [(ngModel)]="userPasskey"
+           placeholder="Password" autocomplete="new-password">
+    <button type="button" class="pw-toggle" (click)="showPw = !showPw" [attr.aria-label]="showPw ? 'Hide password' : 'Show password'">
+      <app-icon [name]="showPw ? 'eyeOff' : 'eye'"></app-icon>
+    </button>
   </div>
+  <ul class="pw-rules" aria-live="polite">
+    <li [class.ok]="userPasskey.length >= 8"><app-icon [name]="userPasskey.length >= 8 ? 'check' : 'cross'"></app-icon> At least 8 characters</li>
+    <li [class.ok]="hasNumber()"><app-icon [name]="hasNumber() ? 'check' : 'cross'"></app-icon> At least one number</li>
+  </ul>
 
-  <button class="btn-primary" (click)="createUser()">Create Account</button>
+  <button type="submit" class="btn-primary" [disabled]="isLoading">{{ isLoading ? 'Creating…' : 'Create Account' }}</button>
+  </form>
 
   <div class="error-message">{{ userNameTaken() }}</div>
 

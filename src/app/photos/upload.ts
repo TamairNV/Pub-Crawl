@@ -17,10 +17,11 @@ import { firstValueFrom } from 'rxjs';
 import { AppComponent } from '../app';
 import exifr from 'exifr';
 import { OfflineService, QueuedMedia } from '../offline/offline.service';
+import { IconComponent } from '../shared/icon';
 @Component({
   selector: 'app-map-view',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink],
   templateUrl: './upload.html',
   styleUrl: './upload.css'
 })
@@ -205,7 +206,7 @@ export class UploadComponent implements OnInit {
           );
         } catch (err) {
           console.error(`Chunk failed: ${my.file.name} #${my.idx}`, err);
-          this.uploadStatusText = `Upload failed on ${my.file.name} ❌`;
+          this.uploadStatusText = `Upload failed on ${my.file.name}`;
           this.isUploading = false;
           this.cdr.detectChanges();
           return false;
@@ -222,7 +223,7 @@ export class UploadComponent implements OnInit {
     if (!results.every(Boolean)) return false; // a worker bailed out
 
     // All chunks delivered — now wait for each file's server-side transcoding
-    this.uploadStatusText = 'Server is stitching & transcoding media… ⏳';
+    this.uploadStatusText = 'Server is stitching & transcoding media…';
     this.cdr.detectChanges();
     for (const [uuid] of byFile) {
       await this.pollStatus(uuid);

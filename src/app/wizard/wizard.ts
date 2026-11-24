@@ -4,12 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { IconComponent } from '../shared/icon';
+import { IdeasComponent } from '../shared/ideas';
 
 // New crawl in a few taps: name → what you want → teams + pubs → rule pack → go.
 @Component({
   selector: 'app-new-crawl',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [IconComponent, IdeasComponent, CommonModule, FormsModule, RouterLink],
   templateUrl: './wizard.html',
   styleUrls: ['./wizard.css'],
 })
@@ -38,8 +40,28 @@ export class NewCrawlWizardComponent implements OnInit {
   busy = false;
   error = '';
 
+  // Free-plan limits (only when payments are switched on); a new crawl always starts free
+  freeTeams: number | null = null;
+  freePlayers: number | null = null;
+  photosLocked = false;
+  get maxTeams() { return this.freeTeams ?? 8; }
+
   ngOnInit() {
     this.name = this.route.snapshot.queryParamMap.get('name') || '';
+    this.http.get('/api/plans').subscribe({
+      next: (res: any) => {
+        const r = res?.received;
+        if (r?.enforced && r.plans?.free) {
+          this.freeTeams = r.plans.free.teams;
+          this.freePlayers = r.plans.free.players;
+          this.photosLocked = !r.plans.free.media;
+          if (this.photosLocked) this.features['photos'] = false;
+          this.teamCount = Math.min(this.teamCount, this.maxTeams);
+        }
+        this.cdr.detectChanges();
+      },
+      error: () => {},
+    });
     this.http.post('/api/rule-packs', {}).subscribe({
       next: (res: any) => { this.packs = res.received || []; this.cdr.detectChanges(); },
       error: () => {},
@@ -56,6 +78,20 @@ export class NewCrawlWizardComponent implements OnInit {
     if (this.step < this.lastStep) { this.step++; window.scrollTo({ top: 0 }); } else { this.create(); }
   }
   back() { if (this.step > 1) this.step--; }
+
+  moreTeams() {
+    if (this.teamCount < this.maxTeams) { this.teamCount++; this.error = ''; return; }
+    this.error = `Free crawls have up to ${this.maxTeams} teams. Unlock the crawl after you create it for more.`;
+  }
+
+  toggle(key: string) {
+    if (key === 'photos' && this.photosLocked) {
+      this.error = 'Photos come with a Group or Society crawl. You can unlock this crawl after you create it.';
+      return;
+    }
+    this.error = '';
+    this.features[key] = !this.features[key];
+  }
 
   async create() {
     if (this.busy) return;

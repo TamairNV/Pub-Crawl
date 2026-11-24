@@ -1,22 +1,72 @@
-<div class="reveal">
+<div class="reveal" [style.--c]="current?.colour || '#fbbf24'">
   <div class="reveal-top">
-    <a [routerLink]="['/event-details', eventId]" class="r-btn light">← Setup</a>
-    <button type="button" class="r-btn" (click)="share()" [disabled]="sharing || !teams.length">📤 Share image</button>
+    <a [routerLink]="['/event-details', eventId]" class="r-btn light small" aria-label="Back to setup"><app-icon name="arrowLeft"></app-icon> Setup</a>
+    <span class="counter" *ngIf="teams.length">{{ shown }} / {{ teams.length }}</span>
+    <button type="button" class="r-btn small" (click)="share()" [disabled]="sharing || !teams.length" aria-label="Share the line-up as an image">
+      <app-icon name="share"></app-icon> Share
+    </button>
   </div>
-  <h2 class="reveal-title">{{ crawlName }}</h2>
 
-  <div class="team-grid">
-    <div *ngFor="let t of teams; let i = index" class="team-block" [class.hidden]="i >= shown" [style.--c]="t.colour"
-         (click)="i === shown && revealNext()">
-      <div class="team-name">{{ i < shown ? t.name : '?' }}</div>
-      <ul *ngIf="i < shown"><li *ngFor="let m of t.members">{{ m }}</li><li *ngIf="!t.members.length" class="empty">No one yet</li></ul>
-      <div class="tap" *ngIf="i === shown">Tap to reveal</div>
+  <header class="reveal-head">
+    <p class="kicker" *ngIf="societyName">{{ societyName }}</p>
+    <h1 class="reveal-title">{{ crawlName }}</h1>
+    <p class="sub">{{ phase === 'done' ? 'The line-up' : 'The teams are…' }}</p>
+  </header>
+
+  <p class="empty-note" *ngIf="loaded && !teams.length">No teams yet. Add some on the setup page first.</p>
+
+  <!-- The stage: one team at a time, big enough to read across a pub -->
+  <section class="stage" *ngIf="teams.length && phase !== 'done'" (click)="advance()" role="button" tabindex="0"
+           (keydown.enter)="advance()" (keydown.space)="advance(); $event.preventDefault()">
+    <div class="spot"></div>
+
+    <div class="card waiting" *ngIf="phase === 'idle'">
+      <span class="q">?</span>
+      <strong>Team {{ shown + 1 }}</strong>
+      <small>Tap to reveal</small>
     </div>
+
+    <div class="card counting" *ngIf="phase === 'count'">
+      <span class="count" [attr.data-n]="count">{{ count }}</span>
+    </div>
+
+    <div class="card shown" *ngIf="phase === 'show' && current" [class.flip]="true">
+      <div class="team-banner"><span class="team-name">{{ current.name }}</span></div>
+      <ol class="members">
+        <li *ngFor="let m of current.members; let j = index" [style.animation-delay]="(0.25 + j * 0.18) + 's'">{{ m }}</li>
+        <li *ngIf="!current.members.length" class="none">No one yet</li>
+      </ol>
+      <small class="next-hint">{{ shown < teams.length ? 'Tap for the next team' : 'Tap to see everyone' }}</small>
+    </div>
+  </section>
+
+  <div class="reveal-actions" *ngIf="teams.length && phase !== 'done'">
+    <button type="button" class="r-btn big" (click)="advance()" [disabled]="phase === 'count'">
+      <ng-container *ngIf="phase !== 'show'"><app-icon name="megaphone"></app-icon> Reveal team {{ shown + 1 }}</ng-container>
+      <ng-container *ngIf="phase === 'show' && shown < teams.length">Next team <app-icon name="arrowRight"></app-icon></ng-container>
+      <ng-container *ngIf="phase === 'show' && shown >= teams.length">Show the line-up <app-icon name="users"></app-icon></ng-container>
+    </button>
+    <button type="button" class="r-btn light" (click)="revealAll()">Skip to the line-up</button>
   </div>
 
-  <div class="reveal-actions" *ngIf="shown < teams.length">
-    <button type="button" class="r-btn big" (click)="revealNext()">Reveal next team 🥁</button>
-    <button type="button" class="r-btn light" (click)="revealAll()">Show all</button>
+  <!-- Already revealed, small, so the room can glance back -->
+  <div class="so-far" *ngIf="phase !== 'done' && earlier.length">
+    <span *ngFor="let t of earlier" class="chip" [style.--c]="t.colour">
+      <i></i>{{ t.name }} <small>{{ t.members.length }}</small>
+    </span>
   </div>
+
+  <!-- The final line-up -->
+  <section class="lineup" *ngIf="phase === 'done'">
+    <article *ngFor="let t of teams; let i = index" class="team-block" [style.--c]="t.colour" [style.animation-delay]="(i * 0.08) + 's'">
+      <h2 class="team-name">{{ t.name }}</h2>
+      <ul><li *ngFor="let m of t.members">{{ m }}</li><li *ngIf="!t.members.length" class="none">No one yet</li></ul>
+    </article>
+    <div class="reveal-actions">
+      <button type="button" class="r-btn big" (click)="share()" [disabled]="sharing"><app-icon name="share"></app-icon> Share the line-up</button>
+      <button type="button" class="r-btn light" (click)="restart()">Do the reveal again</button>
+    </div>
+  </section>
+
   <p class="note" *ngIf="note">{{ note }}</p>
 </div>

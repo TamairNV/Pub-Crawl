@@ -131,3 +131,14 @@
 }
 
 .legal-note { font-size: .9rem; font-weight: 700; color: #4b5563; margin: .8rem 0 0; }
+
+/* Password field with a show/hide eye, and the live password rules */
+.pw-group { position: relative; }
+.pw-group .form-control { padding-right: 3.6rem; }
+.pw-toggle { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; border: 0; border-radius: 10px;
+  background: transparent; color: #111827; cursor: pointer; --icon-size: 1.5rem; display: grid; place-items: center; }
+.pw-toggle:active { background: #e5e7eb; }
+.pw-rules { list-style: none; margin: -.4rem 0 1.1rem; padding: 0; text-align: left; display: flex; flex-direction: column; gap: .2rem; }
+.pw-rules li { font-weight: 800; color: #b91c1c; display: flex; align-items: center; gap: .4rem; }
+.pw-rules li.ok { color: #15803d; }
+.btn-primary:disabled { opacity: .6; }

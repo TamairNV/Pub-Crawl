@@ -1,17 +1,18 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { IconComponent, drawIcon } from '../shared/icon';
 
 // Big-screen team reveal for announcing teams in person, plus a shareable PNG of the line-up.
 @Component({
   selector: 'app-team-reveal',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [IconComponent, CommonModule, RouterLink],
   templateUrl: './reveal.html',
   styleUrls: ['./reveal.css'],
 })
-export class TeamRevealComponent implements OnInit {
+export class TeamRevealComponent implements OnInit, OnDestroy {
   private http = inject(HttpClient);
   private route = inject(ActivatedRoute);
   private cdr = inject(ChangeDetectorRef);
@@ -19,9 +20,19 @@ export class TeamRevealComponent implements OnInit {
   eventId = '';
   crawlName = '';
   teams: { id: string; name: string; colour: string; members: string[] }[] = [];
-  shown = 0;          // teams revealed so far (tap to reveal the next)
+  societyName = '';
+  shown = 0;          // teams revealed so far
+  phase: 'idle' | 'count' | 'show' | 'done' = 'idle';
+  count = 3;
+  loaded = false;
   sharing = false;
   note = '';
+  private timer: any = null;
+
+  /** The team on the stage right now (the last one revealed). */
+  get current() { return this.shown ? this.teams[this.shown - 1] : null; }
+  /** Teams revealed before the one on stage. */
+  get earlier() { return this.teams.slice(0, this.phase === 'show' ? this.shown - 1 : this.shown); }
 
   ngOnInit() {
     this.eventId = this.route.snapshot.paramMap.get('id') || '';
@@ -29,17 +40,40 @@ export class TeamRevealComponent implements OnInit {
       next: (res: any) => {
         const users = res.received?.users || [];
         this.crawlName = res.received?.event?.name || '';
+        this.societyName = res.received?.event?.society_name || '';
         this.teams = (res.received?.teams || []).map((t: any) => ({
           id: t.id, name: t.name, colour: t.colour || '#fbbf24',
           members: users.filter((u: any) => u.teamID === t.id).map((u: any) => u.name),
         }));
+        this.loaded = true;
         this.cdr.detectChanges();
       },
+      error: () => { this.loaded = true; this.cdr.detectChanges(); },
     });
   }
 
-  revealNext() { if (this.shown < this.teams.length) this.shown++; }
-  revealAll() { this.shown = this.teams.length; }
+  ngOnDestroy() { clearInterval(this.timer); }
+
+  /** Tap: idle -> 3,2,1 countdown -> show the team; show -> next team's countdown, or the line-up after the last. */
+  advance() {
+    if (this.phase === 'count' || !this.teams.length) return;
+    if (this.phase === 'show' && this.shown >= this.teams.length) { this.phase = 'done'; return; }
+    this.phase = 'count'; this.count = 3;
+    this.buzz(20);
+    this.timer = setInterval(() => {
+      this.count--;
+      if (this.count <= 0) {
+        clearInterval(this.timer);
+        this.shown++; this.phase = 'show'; this.buzz([40, 60, 80]);
+      } else { this.buzz(20); }
+      this.cdr.detectChanges();
+    }, 650);
+  }
+
+  revealAll() { clearInterval(this.timer); this.shown = this.teams.length; this.phase = 'done'; }
+  restart() { this.shown = 0; this.phase = 'idle'; window.scrollTo({ top: 0 }); }
+
+  private buzz(p: number | number[]) { try { navigator.vibrate?.(p); } catch { /* not supported */ } }
 
   private draw(): HTMLCanvasElement {
     const W = 1080, pad = 60, colW = (W - pad * 3) / 2;
@@ -57,6 +91,8 @@ export class TeamRevealComponent implements OnInit {
     g.strokeText('TEAMS', W / 2, 170); g.fillText('TEAMS', W / 2, 170);
     g.font = '800 48px Nunito, Arial, sans-serif'; g.fillStyle = '#fbbf24';
     g.fillText(this.crawlName.slice(0, 40), W / 2, 250);
+    if (this.societyName) { g.font = '900 30px Nunito, Arial, sans-serif'; g.fillStyle = '#bfdbfe';
+      g.fillText(this.societyName.toUpperCase().slice(0, 44), W / 2, 60); }
     this.teams.forEach((t, i) => {
       const x = pad + (i % 2) * (colW + pad), y = 310 + Math.floor(i / 2) * (blockH + 40);
       g.fillStyle = '#fbbf24'; this.round(g, x + 12, y + 12, colW, blockH, 28); g.fill();
@@ -68,8 +104,9 @@ export class TeamRevealComponent implements OnInit {
       g.fillStyle = '#111827'; g.font = '800 40px Nunito, Arial, sans-serif';
       t.members.forEach((m, j) => g.fillText(m.slice(0, 22), x + colW / 2, y + 160 + j * 52));
     });
+    drawIcon(g, 'cheers', W / 2 - 110, H - 52, 40, '#bfdbfe');
     g.font = '900 36px Nunito, Arial, sans-serif'; g.fillStyle = '#bfdbfe';
-    g.fillText('CRAWLR', W / 2, H - 40);
+    g.fillText('CRAWLR', W / 2 + 10, H - 40);
     return c;
   }
 

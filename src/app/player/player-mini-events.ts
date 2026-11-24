@@ -19,6 +19,7 @@ import {
   formatRewardBadge,
 } from '../shared/mini-events.types';
 import { SpinCommand, SpinWheelComponent } from '../shared/spin-wheel/spin-wheel';
+import { IconComponent } from '../shared/icon';
 
 interface ActiveSpinState {
   taskId: string;
@@ -35,7 +36,7 @@ interface ActiveSpinState {
 @Component({
   selector: 'app-player-mini-events',
   standalone: true,
-  imports: [CommonModule, FormsModule, SpinWheelComponent],
+  imports: [IconComponent, CommonModule, FormsModule, SpinWheelComponent],
   templateUrl: './player-mini-events.html',
   styleUrl: './player-mini-events.css',
 })

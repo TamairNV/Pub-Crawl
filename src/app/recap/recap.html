@@ -1,11 +1,12 @@
 <div class="recap">
   <div class="recap-top">
     <a [routerLink]="['/event-play', eventId]" class="r-btn light">← Crawl</a>
-    <button type="button" class="r-btn" (click)="share()" [disabled]="!r || sharing">🏆 Winners poster</button>
+    <button type="button" class="r-btn" (click)="share()" [disabled]="!r || sharing"><app-icon name="trophy"></app-icon> Winners poster</button>
   </div>
   <p class="err" *ngIf="error">{{ error }}</p>
 
   <ng-container *ngIf="r">
+    <p class="society-kicker" *ngIf="r.event.society_name">{{ r.event.society_name }}</p>
     <h2 class="recap-title">{{ r.event.name }}</h2>
     <p class="recap-date" *ngIf="r.event.date">{{ r.event.date | date:'EEEE d MMMM yyyy' }}</p>
 
@@ -18,7 +19,7 @@
     <section class="card">
       <h3>Final standings</h3>
       <div class="row" *ngFor="let t of r.teams; let i = index">
-        <span class="pos">{{ medal(i) }}</span>
+        <span class="pos"><app-icon *ngIf="i < 3" name="medal" [rank]="i + 1"></app-icon><ng-container *ngIf="i >= 3">#{{ i + 1 }}</ng-container></span>
         <span class="dot" [style.background]="t.colour"></span>
         <span class="name">{{ t.name }}</span>
         <span class="pts">{{ t.points }}</span>
@@ -28,15 +29,15 @@
     <section class="card" *ngIf="r.top_players.length">
       <h3>Top players</h3>
       <div class="row" *ngFor="let p of r.top_players; let i = index">
-        <span class="pos">{{ medal(i) }}</span><span class="name">{{ p.name }} <small>{{ p.team }}</small></span><span class="pts">{{ p.points }}</span>
+        <span class="pos"><app-icon *ngIf="i < 3" name="medal" [rank]="i + 1"></app-icon><ng-container *ngIf="i >= 3">#{{ i + 1 }}</ng-container></span><span class="name">{{ p.name }} <small>{{ p.team }}</small></span><span class="pts">{{ p.points }}</span>
       </div>
     </section>
 
     <section class="card" *ngIf="r.awards.length">
       <h3>Awards</h3>
       <div class="row" *ngFor="let a of r.awards">
-        <span class="pos">🏅</span><span class="name">{{ a.name }}</span>
-        <span class="pts small">{{ a.winner ? a.winner.name : 'secret 🤫' }}</span>
+        <span class="pos"><app-icon name="trophy"></app-icon></span><span class="name">{{ a.name }}</span>
+        <span class="pts small"><ng-container *ngIf="a.winner">{{ a.winner.name }}</ng-container><ng-container *ngIf="!a.winner">secret <app-icon name="shush"></app-icon></ng-container></span>
       </div>
     </section>
 
@@ -50,7 +51,7 @@
     <section class="card" *ngIf="r.pubs.length">
       <h3>The route</h3>
       <ol class="route"><li *ngFor="let p of r.pubs">{{ p }}</li></ol>
-      <a class="r-btn light wide" *ngIf="r.stats.photos" [routerLink]="['/map-view', eventId]">📸 See the photos</a>
+      <a class="r-btn light wide" *ngIf="r.stats.photos" [routerLink]="['/map-view', eventId]"><app-icon name="camera"></app-icon> See the photos</a>
     </section>
     <p class="note" *ngIf="note">{{ note }}</p>
   </ng-container>

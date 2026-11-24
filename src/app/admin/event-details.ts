@@ -1,4 +1,4 @@
-import {Component, inject, OnInit, ChangeDetectorRef} from '@angular/core';
+import {Component, inject, OnInit, ChangeDetectorRef, ViewChild} from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -7,7 +7,9 @@ import { ActivatedRoute } from '@angular/router';
 import { MiniEventsSetupComponent } from './mini-events-setup';
 import { AuthService } from '../auth';
 import { PasswordRevealComponent } from '../shared/password-reveal';
-import { UnlockCrawlComponent } from '../shared/unlock-crawl';
+import { UnlockCrawlComponent, PaymentState } from '../shared/unlock-crawl';
+import { IdeasComponent } from '../shared/ideas';
+import { IconComponent } from '../shared/icon';
 
 // Colours offered for new teams, in order
 const TEAM_COLOURS = ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6', '#f97316'];
@@ -16,7 +18,7 @@ const TEAM_NAMES = ['Red', 'Blue', 'Green', 'Yellow', 'Purple', 'Pink', 'Teal', 
 @Component({
   selector: 'app-event-details',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MiniEventsSetupComponent, PasswordRevealComponent, UnlockCrawlComponent],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink, MiniEventsSetupComponent, PasswordRevealComponent, UnlockCrawlComponent, IdeasComponent],
   templateUrl: './event-details.html',
   styleUrl: './event-details.css'
 })
@@ -91,6 +93,43 @@ export class EventDetailsComponent implements OnInit {
     { key: 'qr_join', label: 'QR join' },
   ];
   noPhoneName = '';
+  lockedFeatures: string[] = [];
+  @ViewChild(UnlockCrawlComponent) unlockCard?: UnlockCrawlComponent;
+
+  // Plan (free / group / society) from the unlock card; null until loaded or when payments are off
+  plan: PaymentState | null = null;
+  private lastPlanKey = '';
+
+  onPlanState(s: PaymentState) {
+    const key = `${s.plan}:${s.tier}`;
+    const changed = this.lastPlanKey !== key;  // first load too: features may have been read before a payment was confirmed
+    this.lastPlanKey = key;
+    this.plan = s.available && s.enforced ? s : null;
+    if (changed) { this.loadFeatures(); this.loadJoinInfo(); this.loadRefs(); }
+    this.cdr.detectChanges();
+  }
+
+  /** Limit for teams/players/refs on this crawl's plan, or null for unlimited. */
+  planMax(what: 'teams' | 'players' | 'refs'): number | null {
+    if (!this.plan?.plans || !this.plan.plan) return null;
+    return this.plan.plans[this.plan.plan][what];
+  }
+
+  atLimit(what: 'teams' | 'players' | 'refs'): boolean {
+    const max = this.planMax(what);
+    if (max === null) return false;
+    const used = what === 'teams' ? this.teams.length : what === 'players' ? this.userDetails.length : Math.max(1, this.refs.length);
+    return used >= max;
+  }
+
+  planName() { return this.plan?.plans?.[this.plan.plan || 'free']?.label || 'Free'; }
+
+  showPlans() { document.getElementById('unlock')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+
+  teamNames() { return this.teams.map(t => t.name); }
+  ruleNames() { return this.baseRules.map(r => r.name).concat(this.pubsWithRules().map(p => p.ruleName)); }
+
+  isLocked(key: string) { return this.lockedFeatures.includes(key); }
 
   // QR / link invites
   joinUrl = '';
@@ -128,7 +167,13 @@ export class EventDetailsComponent implements OnInit {
 
   loadFeatures() {
     this.http.post('/api/event-features', { event_id: this.currentEventID }).subscribe({
-      next: (res: any) => { if (res.status === 'success') { this.features = res.received; this.cdr.detectChanges(); } },
+      next: (res: any) => {
+        if (res.status === 'success') {
+          const { _locked, ...f } = res.received || {};
+          this.features = f; this.lockedFeatures = _locked || [];
+          this.cdr.detectChanges();
+        }
+      },
       error: () => {}
     });
   }
@@ -137,7 +182,10 @@ export class EventDetailsComponent implements OnInit {
     const next = { ...this.features, [key]: !this.features[key] };
     this.features = next;
     this.http.post('/api/set-event-features', { event_id: this.currentEventID, features: { [key]: next[key] } }).subscribe({
-      next: (res: any) => { if (res.status === 'success') this.features = res.received; this.cdr.detectChanges(); },
+      next: (res: any) => {
+        if (res.status === 'success') { const { _locked, ...f } = res.received || {}; this.features = f; this.lockedFeatures = _locked || []; }
+        this.cdr.detectChanges();
+      },
       error: () => { this.loadFeatures(); }
     });
   }
@@ -219,7 +267,7 @@ export class EventDetailsComponent implements OnInit {
     this.refMessage = '';
     this.http.post('/api/add-event-ref', { event_id: this.currentEventID, name }).subscribe({
       next: (res: any) => {
-        if (res.status === 'success') { this.refs = res.received; this.newRefName = ''; }
+        if (res.status === 'success') { this.refs = res.received; this.newRefName = ''; this.unlockCard?.load(); }
         else { this.refMessage = res.received; }
         this.cdr.detectChanges();
       },
@@ -325,6 +373,7 @@ export class EventDetailsComponent implements OnInit {
 
   // ---------- loading ----------
   getEventDetails() {
+    this.unlockCard?.load();  // keep the plan meters current after every change
     this.http.post('/api/get-event-details', { event_id: this.currentEventID }).subscribe({
       next: (response: any) => {
         if (response.status == 'success') {
@@ -384,7 +433,8 @@ export class EventDetailsComponent implements OnInit {
           this.newTeamName = '';
           if (after) { after(); } else { this.getEventDetails(); this.flash(`Team ${name} added`); }
         }
-      }
+      },
+      error: (err) => { if (err?.status !== 402) this.flash(err?.error?.received || 'Could not add that team'); }
     });
   }
 
@@ -448,7 +498,7 @@ export class EventDetailsComponent implements OnInit {
           this.flash('Could not add those players');
         }
       },
-      error: () => { this.busy = false; this.flash('Could not add those players'); }
+      error: (err) => { this.busy = false; if (err?.status !== 402) this.flash(err?.error?.received || 'Could not add those players'); }
     });
   }
 

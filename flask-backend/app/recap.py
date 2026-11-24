@@ -3,6 +3,7 @@ The frontend (/recap/:id) also draws the shareable winners poster from this data
 """
 from flask import Blueprint, request, jsonify
 
+from .plans import society_name
 from .SQL_manager import _run
 
 recap = Blueprint('recap', __name__)
@@ -49,7 +50,8 @@ def build_recap(event_id):
     awards.append({"name": a['name'], "winner": winner})
 
   return {
-    "event": {"id": ev['id'], "name": ev['name'], "date": ev['created_at'].isoformat() if ev['created_at'] else None},
+    "event": {"id": ev['id'], "name": ev['name'], "date": ev['created_at'].isoformat() if ev['created_at'] else None,
+              "society_name": society_name(ev['id'])},
     "teams": [{k: t[k] for k in ('name', 'colour', 'points', 'adjustment', 'members')} for t in teams],
     "top_players": top_players,
     "awards": awards,

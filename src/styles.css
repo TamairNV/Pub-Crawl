@@ -137,3 +137,13 @@ body {
 
 /* Routed pages fill the screen width instead of growing to their widest child (stops sideways scroll on phones) */
 .main-container > *:not(.separator):not(h1):not(router-outlet) { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+
+/* An input with a lightbulb ideas button beside it */
+.with-idea { display: flex; gap: .5rem; align-items: center; width: 100%; }
+.with-idea > input, .with-idea > .form-control, .with-idea > .wiz-input { flex: 1; min-width: 0; }
+.inline-form app-ideas { flex: none; }
+
+/* Buttons and fields don't inherit the page font by default, which left some buttons (Login, Create Account,
+   Next…) in the browser's Arial. Make every control use the app's Nunito. */
+button, input, select, textarea { font-family: inherit; }
+.btn > app-icon:first-child, .back-button > app-icon:first-child { margin-right: .35em; }

@@ -30,9 +30,18 @@ payments = Blueprint('payments', __name__)
 TIERS = {
   'group': {'amount': 999, 'label': 'Group crawl'},
   'society': {'amount': 1500, 'label': 'Society crawl'},
+  # A Group crawl that outgrows 15 players / 2 refs pays the difference to become Society.
+  'upgrade': {'amount': 501, 'label': 'Upgrade to Society'},
 }
+TIER_BLURB = {
+  'group': 'Unlimited teams, up to 15 players, 2 refs, photos',
+  'society': 'Unlimited teams, players and refs, photos, your society name on everything',
+  'upgrade': 'Upgrade from Group to Society',
+}
+TIER_GIVES = {'group': 'group', 'society': 'society', 'upgrade': 'society'}
 CURRENCY = 'gbp'
-FREE_TEAM_LIMIT = 3
+from .plans import PLANS
+FREE_TEAM_LIMIT = PLANS['free']['teams']
 # Stripe product tax code. Required when Managed Payments (Stripe as merchant of record) is on for the
 # account, and used by Stripe Tax otherwise. Default: General - Electronically Supplied Services.
 TAX_CODE = os.getenv("STRIPE_TAX_CODE", "txcd_10000000")
@@ -85,14 +94,13 @@ def get_payment_state(event_id):
 
 
 def team_limit_reached(event_id):
-  """True if adding a team should be refused: only when PAYMENTS_ENFORCE=1 and the event is free and full."""
-  if os.getenv('PAYMENTS_ENFORCE') != '1':
-    return False
+  """True if adding a team should be refused (plan limit, only when PAYMENTS_ENFORCE=1)."""
+  from .plans import room_for
   try:
-    state = get_payment_state(event_id)
+    room = room_for(event_id, 'teams')
   except pymysql.MySQLError:
     return False  # migration not run: never block
-  return bool(state) and not state['paid'] and state['team_count'] >= FREE_TEAM_LIMIT
+  return room is not None and room <= 0
 
 
 @payments.route('/api/payments/status', methods=['POST'])
@@ -109,11 +117,26 @@ def payment_status():
   if state is None:
     return jsonify({"status": "failed", "received": "No such crawl"}), 404
   state.pop('event_name')
+  from .plans import plan_key, PLANS, usage, enforced
+  key = plan_key(event_id)
+  sn = _query("SELECT society_name FROM Event WHERE id = %s", [event_id], one=True) if _has_society_col() else None
+  # What can still be bought: nothing when paid Society or code; only the upgrade when paid Group
+  if not state['paid']:
+    buyable = ['group', 'society']
+  elif state['tier'] == 'group':
+    buyable = ['upgrade']
+  else:
+    buyable = []
   state.update({
+    'plan': key,
+    'plans': PLANS,
+    'usage': usage(event_id),
+    'buyable': buyable,
+    'society_name': (sn or {}).get('society_name'),
     'available': _stripe_ready() or os.getenv('PAYMENTS_ENFORCE') == '1',
     'stripe': _stripe_ready(),
     'free_team_limit': FREE_TEAM_LIMIT,
-    'enforced': os.getenv('PAYMENTS_ENFORCE') == '1',
+    'enforced': enforced(),
     'tiers': {k: {'amount': v['amount'], 'label': v['label']} for k, v in TIERS.items()},
     'currency': CURRENCY,
   })
@@ -136,7 +159,10 @@ def create_checkout():
     return jsonify({"status": "failed", "received": "Payments are not set up"}), 503
   if state is None:
     return jsonify({"status": "failed", "received": "No such crawl"}), 404
-  if state['paid']:
+  if tier == 'upgrade':
+    if not (state['paid'] and state['tier'] == 'group'):
+      return jsonify({"status": "failed", "received": "Only a Group crawl can be upgraded"}), 409
+  elif state['paid']:
     return jsonify({"status": "failed", "received": "This crawl is already unlocked"}), 409
 
   # Reuse a still-open session for the same event and tier instead of making a new one.
@@ -163,9 +189,11 @@ def create_checkout():
         'price_data': {
           'currency': CURRENCY,
           'unit_amount': price['amount'],
+          # The advertised price is what people pay: VAT (if any) is inside it, not added on top
+          'tax_behavior': 'inclusive',
           'product_data': {
             'name': f"Pub Crawl: {price['label']}",
-            'description': f"Unlimited teams for \"{state['event_name']}\""[:250],
+            'description': f"{TIER_BLURB[tier]} for \"{state['event_name']}\""[:250],
             'tax_code': TAX_CODE,
           },
         },
@@ -173,7 +201,7 @@ def create_checkout():
       client_reference_id=event_id,
       metadata=meta,
       payment_intent_data={'metadata': meta},
-      success_url=f"{base}/event-details/{event_id}?paid=1",
+      success_url=f"{base}/event-details/{event_id}?paid=1&session_id={{CHECKOUT_SESSION_ID}}",
       cancel_url=f"{base}/event-details/{event_id}?paid=0",
     )
   except stripe.StripeError as e:
@@ -227,9 +255,13 @@ def mark_paid(stripe_event_id, event_type, obj):
           "INSERT INTO EventPayment (id, event_id, stripe_session_id, stripe_payment_intent, tier, amount_total, "
           "currency, status, paid_at) VALUES (%s, %s, %s, %s, %s, %s, %s, 'paid', NOW())",
           [str(uuid.uuid4()), event_id, session_id, obj.get('payment_intent'), tier, amount, currency])
-      cur.execute(
-        "UPDATE Event SET paid_at = COALESCE(paid_at, NOW()), paid_tier = COALESCE(paid_tier, %s) WHERE id = %s",
-        [tier, event_id])
+      if tier == 'upgrade':
+        cur.execute("UPDATE Event SET paid_at = COALESCE(paid_at, NOW()), paid_tier = 'society' WHERE id = %s",
+                    [event_id])
+      else:
+        cur.execute(
+          "UPDATE Event SET paid_at = COALESCE(paid_at, NOW()), paid_tier = COALESCE(paid_tier, %s) WHERE id = %s",
+          [tier, event_id])
     connection.commit()
     return 'paid'
   except Exception:
@@ -237,6 +269,77 @@ def mark_paid(stripe_event_id, event_type, obj):
     raise
   finally:
     _close_conn(connection)
+
+
+def _has_society_col():
+  try:
+    _query("SELECT society_name FROM Event LIMIT 1")
+    return True
+  except pymysql.MySQLError:
+    return False
+
+
+@payments.route('/api/payments/confirm', methods=['POST'])
+@login_required
+def confirm_payment():
+  """Back from Stripe with ?session_id=: ask Stripe directly whether that session is paid, so the crawl
+  unlocks straight away even if the webhook is late or blocked. Same checks as the webhook (metadata,
+  amount, currency); safe to call any number of times."""
+  data = request.get_json(silent=True) or {}
+  event_id = str(data.get('event_id', ''))
+  session_id = str(data.get('session_id', ''))
+  if not event_id or not can_view_event(event_id):
+    return jsonify({"status": "failed", "received": "Forbidden"}), 403
+  if not session_id.startswith('cs_') or len(session_id) > 255:
+    return jsonify({"status": "failed", "received": "Bad session"}), 400
+  if not _stripe_ready():
+    return jsonify({"status": "failed", "received": "Payments are not set up"}), 503
+  try:
+    obj = stripe.checkout.Session.retrieve(session_id).to_dict()  # to_dict() is recursive in stripe 16
+  except stripe.StripeError as e:
+    print(f"payments: confirm retrieve failed: {e}")
+    return jsonify({"status": "failed", "received": "Could not check the payment"}), 502
+  if not obj:
+    return jsonify({"status": "failed", "received": "Could not check the payment"}), 502
+  meta_event = (obj.get('metadata') or {}).get('event_id') or obj.get('client_reference_id')
+  if meta_event != event_id:
+    return jsonify({"status": "failed", "received": "That payment is for a different crawl"}), 409
+  if obj.get('payment_status') != 'paid':
+    return jsonify({"status": "success", "received": {"paid": False}})
+  try:
+    result = mark_paid('confirm:' + session_id, 'checkout.session.confirmed', obj)
+  except pymysql.MySQLError as e:
+    print(f"payments: confirm DB error: {e}")
+    return jsonify({"status": "failed", "received": "Try again"}), 500
+  print(f"payments: confirm {session_id[:12]}…: {result}")
+  return jsonify({"status": "success", "received": {"paid": result in ('paid', 'duplicate'), "result": result}})
+
+
+@payments.route('/api/set-society-name', methods=['POST'])
+@event_manager_required
+def set_society_name():
+  data = request.get_json(silent=True) or {}
+  event_id = str(data.get('event_id', ''))
+  name = ' '.join(str(data.get('name') or '').split())[:80]
+  from .plans import plan_key
+  if plan_key(event_id) != 'society':
+    return jsonify({"status": "failed", "received": "Society name comes with a Society crawl"}), 402
+  connection = get_db()
+  try:
+    with connection.cursor() as cur:
+      cur.execute("UPDATE Event SET society_name = %s WHERE id = %s", [name or None, event_id])
+    connection.commit()
+  finally:
+    _close_conn(connection)
+  return jsonify({"status": "success", "received": {"society_name": name or None}})
+
+
+@payments.route('/api/plans', methods=['GET'])
+def list_plans():
+  from .plans import PLANS, enforced
+  return jsonify({"status": "success", "received": {
+    "enforced": enforced(), "plans": PLANS,
+    "tiers": {k: {'amount': v['amount'], 'label': v['label']} for k, v in TIERS.items()}}})
 
 
 def mark_expired(obj):

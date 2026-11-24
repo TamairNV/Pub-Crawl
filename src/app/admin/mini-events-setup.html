@@ -40,8 +40,11 @@
       </div>
 
       <form class="slice-form" (ngSubmit)="addWheelItem(wheel)">
-        <input type="text" class="form-control" [name]="'label-' + wheel.id" [(ngModel)]="draftFor(wheel).label"
-               placeholder="Task or outcome (e.g. Swap hats with a stranger)" autocomplete="off">
+        <div class="with-idea">
+          <input type="text" class="form-control" [name]="'label-' + wheel.id" [(ngModel)]="draftFor(wheel).label"
+                 placeholder="Task or outcome (e.g. Swap hats with a stranger)" autocomplete="off">
+          <app-ideas kind="wheel" [exclude]="itemLabels(wheel)" (pick)="useWheelIdea(wheel, $event)"></app-ideas>
+        </div>
         <input type="text" class="form-control" [name]="'desc-' + wheel.id" [(ngModel)]="draftFor(wheel).description"
                placeholder="Extra details (optional)" autocomplete="off">
         <div class="form-row">
@@ -108,7 +111,10 @@
 
   <form class="form-group" (ngSubmit)="createAward()">
     <div class="form-row">
-      <input type="text" class="form-control" name="awardName" [(ngModel)]="newAwardName" placeholder="Award name (e.g. Best Handshake)" autocomplete="off">
+      <div class="with-idea">
+        <input type="text" class="form-control" name="awardName" [(ngModel)]="newAwardName" placeholder="Award name (e.g. Best Handshake)" autocomplete="off">
+        <app-ideas kind="award" [exclude]="awardNames()" (pick)="newAwardName = $event.name; newAwardDesc = $event.detail || ''"></app-ideas>
+      </div>
       <select class="form-control target-select" name="awardTarget" [(ngModel)]="newAwardTarget">
         <option value="player">Vote for: Players</option>
         <option value="team">Vote for: Teams</option>

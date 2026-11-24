@@ -8,12 +8,13 @@
 
   <!-- Sticky: where we are now, with one-thumb prev/next -->
   <div class="pub-bar" *ngIf="locationsRules?.length">
-    <button type="button" class="pub-bar-btn" (click)="movePub(-1)" [disabled]="currentPubIndex === 0" aria-label="Previous pub">&larr;</button>
+    <button type="button" class="pub-bar-btn" (click)="movePub(-1)" [disabled]="currentPubIndex === 0" aria-label="Previous pub"><app-icon name="arrowLeft"></app-icon></button>
     <div class="pub-bar-name">
       <small>Pub {{ currentPubIndex + 1 }} of {{ locationsRules.length }}</small>
       <strong>{{ locationsRules[currentPubIndex]?.pubName }}</strong>
     </div>
-    <button type="button" class="pub-bar-btn next" (click)="movePub(1)" [disabled]="currentPubIndex === locationsRules.length - 1" aria-label="Next pub">&rarr;</button>
+    <button type="button" class="pub-bar-btn next" *ngIf="currentPubIndex < locationsRules.length - 1" (click)="movePub(1)" aria-label="Next pub"><app-icon name="arrowRight"></app-icon></button>
+    <a class="pub-bar-btn finish" *ngIf="currentPubIndex === locationsRules.length - 1" [routerLink]="['/recap', currentEventID]" aria-label="Last pub: see the recap" title="Last pub: see the recap"><app-icon name="flag"></app-icon></a>
   </div>
 
   <!-- Location & Rules Card -->
@@ -47,7 +48,7 @@
   <!-- Player Points Card -->
   <section class="fun-card">
     <h2>Player Points</h2>
-    <p class="grid-hint">Tap a name for tasks, wheels and passkeys.</p>
+    <p class="grid-hint">Tap a name for tasks, wheels and passwords.</p>
     <div class="team-filter" *ngIf="teams.length > 1">
       <button type="button" class="team-chip" [class.on]="teamFilter === ''" (click)="teamFilter = ''">All</button>
       <button type="button" class="team-chip" *ngFor="let t of teams" [class.on]="teamFilter === t.id" (click)="teamFilter = t.id">
@@ -73,7 +74,7 @@
             *ngIf="playerStatusBadge(user.userID) as badge"
             [class.urgent]="badge.urgent"
           >
-            {{ badge.label }}
+            <app-icon [name]="badge.icon"></app-icon> {{ badge.label }}
           </span>
         </button>
         <div class="points-control">

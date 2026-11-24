@@ -55,7 +55,11 @@ def _player_count(event_id):
 
 
 def _cap(ev):
-  return int(ev.get('max_players') or DEFAULT_MAX_PLAYERS)
+  """The organiser's player cap, never above what the crawl's plan allows."""
+  from .plans import limits
+  cap = int(ev.get('max_players') or DEFAULT_MAX_PLAYERS)
+  plan_cap = limits(ev['id'])[1]['players'] if ev.get('id') else None
+  return min(cap, plan_cap) if plan_cap is not None else cap
 
 
 def _teams(event_id):
@@ -79,7 +83,7 @@ def join_info():
   token = _ensure_token(event_id)
   if not token:
     return jsonify({"status": "failed", "received": "Event not found"}), 404
-  ev = _run("SELECT max_players FROM Event WHERE id = %s", [event_id])[0]
+  ev = _run("SELECT id, max_players FROM Event WHERE id = %s", [event_id])[0]
   return jsonify({"status": "success", "received": {
     "url": _join_url(token), "token": token, "players": _player_count(event_id),
     "max_players": _cap(ev), "hard_max": HARD_MAX_PLAYERS}})
@@ -105,6 +109,10 @@ def set_player_cap():
     return jsonify({"status": "failed", "received": "Enter a number"}), 400
   if cap < 1 or cap > HARD_MAX_PLAYERS:
     return jsonify({"status": "failed", "received": f"Pick between 1 and {HARD_MAX_PLAYERS}"}), 400
+  from .plans import limits, upgrade_response
+  key, plan = limits(data.get('event_id'))
+  if plan['players'] is not None and cap > plan['players']:
+    return upgrade_response(key, 'players', f"{plan['label']} crawls can have up to {plan['players']} players.")
   _run("UPDATE Event SET max_players = %s WHERE id = %s", [cap, data.get('event_id')])
   return jsonify({"status": "success", "received": cap})
 

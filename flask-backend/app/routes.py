@@ -20,7 +20,7 @@ UPLOAD_FOLDER = '/app/static/uploads'
 main = Blueprint('main', __name__)
 from .SQL_manager import *
 from .SQL_manager import _run
-from .security import (hash_password, verify_and_upgrade, new_passkey, login_blocked, record_login,
+from .security import (password_problem, hash_password, verify_and_upgrade, new_passkey, login_blocked, record_login,
                        too_many_tries, client_ip, MAX_SIGNUPS_PER_IP)
 from .cache import cached
 LIVE_CACHE_SECONDS = 3
@@ -246,6 +246,9 @@ def create_user():
   passkey = str(user_data.get('passkey') or '')
   if not name or not passkey or len(name) > 60:
     return jsonify({"status": "failed", "received": "Bad request"})
+  weak = password_problem(passkey)
+  if weak:
+    return jsonify({"status": "failed", "received": weak}), 400
   if login_blocked('create:' + client_ip(), MAX_SIGNUPS_PER_IP):
     return too_many_tries()
   record_login('create:' + client_ip(), False)  # counts sign-ups per IP against the same limit
@@ -318,9 +321,10 @@ def save_new_team():
   if not data:
     return jsonify({"status": "failed", "received": data})
 
-  from .payments import team_limit_reached, FREE_TEAM_LIMIT
-  if team_limit_reached(data.get('event_id')):
-    return jsonify({"status": "failed", "received": f"Free crawls have up to {FREE_TEAM_LIMIT} teams. Unlock this crawl to add more."}), 402
+  from .plans import blocked
+  limit = blocked(data.get('event_id'), 'teams')
+  if limit:
+    return limit
 
   teams = create_new_team_sql(data['name'],data['colour'],data['event_id'])
   return jsonify({"status": "success", "received": teams})
@@ -333,6 +337,14 @@ def save_people_to_event():
   if not data:
     return jsonify({"status": "failed", "received": data})
 
+  from .plans import blocked
+  per_event = {}
+  for p in (data if isinstance(data, list) else []):
+    per_event[p.get('eventId')] = per_event.get(p.get('eventId'), 0) + 1
+  for ev_id, n in per_event.items():
+    limit = blocked(ev_id, 'players', n)
+    if limit:
+      return limit
   out = create_participants(data)
   if out:
     return jsonify({"status": "success", "received": out})
@@ -491,9 +503,11 @@ def get_event_details():
 
   people = get_users_in_event_sql(event_id)
   teams = get_teams_in_event_sql(event_id)
-  print(people,teams)
   if people is not False and teams is not False:
     event = get_event_sql(event_id)
+    if isinstance(event, dict):
+      from .plans import society_name
+      event['society_name'] = society_name(event_id)
     response = {'users' : people, "teams" : teams, "event": event}
     return jsonify({"status": "success", "received": response})
   else:
@@ -777,6 +791,10 @@ def upload_media():
   event_id = metadata.get('event_id')
   if not event_id or not can_view_event(event_id):
     return jsonify({"status": "failed", "received": "Forbidden"}), 403
+  from .plans import media_blocked
+  limit = media_blocked(event_id)
+  if limit:
+    return limit
   file_meta_list = metadata.get('files_data', [])
 
   os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -1397,6 +1415,11 @@ def add_event_ref():
   user = get_user_data_from_name_sql(name) if name else None
   if not user:
     return jsonify({"status": "failed", "received": "No account with that name. They need to sign up first."}), 404
+  if not any(r['id'] == user[0]['id'] for r in list_refs_sql(event_id)):
+    from .plans import blocked
+    limit = blocked(event_id, 'refs')
+    if limit:
+      return limit
   add_ref_sql(event_id, user[0]['id'], session['user_id'])
   return jsonify({"status": "success", "received": list_refs_sql(event_id)})
 

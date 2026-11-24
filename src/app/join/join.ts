@@ -4,12 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth';
+import { IconComponent } from '../shared/icon';
 
 // /join/:token, opened from the organiser's QR code. Guests just type a name; no account needed.
 @Component({
   selector: 'app-join',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink],
   templateUrl: './join.html',
   styleUrls: ['../account/login.css', './join.css'],
 })

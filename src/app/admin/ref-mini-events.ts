@@ -20,6 +20,7 @@ import {
 } from '../shared/mini-events.types';
 import { SpinCommand, SpinWheelComponent } from '../shared/spin-wheel/spin-wheel';
 import { PasswordRevealComponent } from '../shared/password-reveal';
+import { IconComponent } from '../shared/icon';
 
 interface SpinModalState {
   mode: 'task' | 'direct';
@@ -40,7 +41,7 @@ interface SpinModalState {
 @Component({
   selector: 'app-ref-mini-events',
   standalone: true,
-  imports: [CommonModule, FormsModule, SpinWheelComponent, PasswordRevealComponent],
+  imports: [IconComponent, CommonModule, FormsModule, SpinWheelComponent, PasswordRevealComponent],
   templateUrl: './ref-mini-events.html',
   styleUrl: './ref-mini-events.css',
 })

@@ -21,7 +21,7 @@
       </div>
 
       <button class="btn-primary join-go" (click)="joinCrawl()" [disabled]="joining">
-        {{ joining ? 'Joining…' : "Let's go 🍻" }}
+        <ng-container *ngIf="joining">Joining…</ng-container><ng-container *ngIf="!joining">Let's go <app-icon name="cheers"></app-icon></ng-container>
       </button>
       <p class="join-small">No account needed. Stay on this phone and you stay in.<br>18+ only · <a routerLink="/terms">Terms</a> · <a routerLink="/privacy">Privacy</a></p>
     </ng-container>

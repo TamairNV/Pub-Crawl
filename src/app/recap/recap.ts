@@ -2,12 +2,13 @@ import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { IconComponent, drawIcon } from '../shared/icon';
 
 // End-of-crawl recap + a shareable winners poster (PNG drawn in the browser).
 @Component({
   selector: 'app-recap',
   standalone: true,
-  imports: [CommonModule, RouterLink, DatePipe],
+  imports: [IconComponent, CommonModule, RouterLink, DatePipe],
   templateUrl: './recap.html',
   styleUrls: ['./recap.css'],
 })
@@ -29,7 +30,6 @@ export class RecapComponent implements OnInit {
     });
   }
 
-  medal(i: number) { return ['🥇', '🥈', '🥉'][i] || `#${i + 1}`; }
 
   private poster(): HTMLCanvasElement {
     const r = this.r, W = 1080, H = 1350;
@@ -44,12 +44,13 @@ export class RecapComponent implements OnInit {
     g.textAlign = 'center';
     text('CHAMPIONS', W / 2, 150, '900 110px Nunito, Arial Black, sans-serif', '#fbbf24', 12);
     text((r.event.name || '').slice(0, 38), W / 2, 225, '800 46px Nunito, Arial, sans-serif', '#f0f8ff');
+    if (r.event.society_name) text(String(r.event.society_name).toUpperCase().slice(0, 44), W / 2, 60, '900 30px Nunito, Arial, sans-serif', '#bfdbfe');
     const win = r.teams[0];
     if (win) {
       g.fillStyle = '#fbbf24'; this.round(g, 112, 292, 856, 300, 36); g.fill();
       g.fillStyle = win.colour || '#ef4444'; this.round(g, 100, 280, 856, 300, 36); g.fill();
       g.lineWidth = 8; g.strokeStyle = '#111827'; g.stroke();
-      text('🏆', W / 2, 390, '90px sans-serif', '#fff');
+      drawIcon(g, 'trophy', W / 2, 360, 84, '#ffffff', 2.6);
       text(win.name.slice(0, 20).toUpperCase(), W / 2, 485, '900 84px Nunito, Arial Black, sans-serif', '#ffffff', 10);
       text(`${win.points} points`, W / 2, 550, '900 44px Nunito, Arial, sans-serif', '#111827');
     }
@@ -59,7 +60,7 @@ export class RecapComponent implements OnInit {
     });
     y += 20;
     const mvp = r.top_players[0];
-    if (mvp) { text('⭐ MVP', W / 2, y, '900 44px Nunito, Arial, sans-serif', '#fbbf24'); y += 60;
+    if (mvp) { drawIcon(g, 'star', W / 2 - 80, y - 15, 40, '#fbbf24', 2.6); text('MVP', W / 2 + 20, y, '900 44px Nunito, Arial, sans-serif', '#fbbf24'); y += 60;
       text(`${mvp.name.slice(0, 24)} (${mvp.points})`, W / 2, y, '800 50px Nunito, Arial, sans-serif', '#ffffff'); y += 80; }
     (r.awards || []).filter((a: any) => a.winner).slice(0, 3).forEach((a: any) => {
       text(`${a.name}: ${a.winner.name}`.slice(0, 40), W / 2, y, '800 40px Nunito, Arial, sans-serif', '#bfdbfe'); y += 58;

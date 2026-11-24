@@ -54,9 +54,28 @@ def verify_and_upgrade(user_row, given):
   return False
 
 
+PASSKEY_WORDS = ('lager', 'cider', 'stout', 'porter', 'shandy', 'bitter', 'pints', 'barrel', 'tankard',
+                 'cheers', 'round', 'tipple', 'hoppy', 'malty', 'foamy', 'crisps', 'peanut', 'jukebox')
+
+
 def new_passkey():
-  """Short, easy-to-type passkey a ref can read out to a player."""
-  return f"{secrets.randbelow(10**6):06d}"
+  """Easy to read out in a noisy pub and still passes password_problem(): a word plus 4 digits, e.g. stout4821."""
+  return f"{secrets.choice(PASSKEY_WORDS)}{secrets.randbelow(10**4):04d}"
+
+
+MIN_PASSWORD = 8
+
+
+def password_problem(pw):
+  """None if the password is OK, else a short reason. Basic on purpose: 8+ characters with a number."""
+  pw = str(pw or '')
+  if len(pw) < MIN_PASSWORD:
+    return f"Password needs at least {MIN_PASSWORD} characters"
+  if len(pw) > 200:
+    return "Password is too long"
+  if not any(ch.isdigit() for ch in pw):
+    return "Password needs at least one number"
+  return None
 
 
 # ---- login throttling ----

@@ -1,14 +1,14 @@
 <div class="timeline-page">
   <div class="top-nav">
-    <a *ngIf="currentUser.role == 'ADMIN' || currentUser.role == 'OWNER'" [routerLink]="['/event-details', currentEventID]" class="btn btn-secondary">⬅ Back</a>
-    <a *ngIf="currentUser.role != 'ADMIN' && currentUser.role != 'OWNER'" [routerLink]="['/event-play', currentEventID]" class="btn btn-secondary">⬅ Back</a>
+    <a *ngIf="currentUser.role == 'ADMIN' || currentUser.role == 'OWNER'" [routerLink]="['/event-details', currentEventID]" class="btn btn-secondary"><app-icon name="arrowLeft"></app-icon> Back</a>
+    <a *ngIf="currentUser.role != 'ADMIN' && currentUser.role != 'OWNER'" [routerLink]="['/event-play', currentEventID]" class="btn btn-secondary"><app-icon name="arrowLeft"></app-icon> Back</a>
   </div>
 
   <div class="share-card fun-card" *ngIf="shareUrl">
-    <div class="share-emoji">📸</div>
+    <div class="share-emoji"><app-icon name="camera"></app-icon></div>
     <h2>Photos &amp; videos</h2>
     <p>This crawl's media lives on our share site, where you can browse, view and download everything.</p>
-    <a [href]="shareUrl" target="_blank" rel="noopener" class="btn btn-primary share-btn">Open the gallery ➜</a>
+    <a [href]="shareUrl" target="_blank" rel="noopener" class="btn btn-primary share-btn">Open the gallery <app-icon name="arrowRight"></app-icon></a>
   </div>
 
   <div class="timeline-container" *ngIf="!shareUrl">

@@ -225,3 +225,4 @@
 }
 .event-play-container { width: 100%; box-sizing: border-box; }
 .event-play-container > * { min-width: 0; }
+.society-kicker { margin: .4rem 0 0; text-align: center; color: #fbbf24; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }

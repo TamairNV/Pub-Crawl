@@ -35,9 +35,9 @@
           <span class="team-tag" *ngIf="task.user_team_name">{{ task.user_team_name }}</span>
         </div>
         <div class="badges">
-          <span class="pill pill-claim" *ngIf="task.player_claimed_done && task.status === 'pending'">✋ Player says Done!</span>
-          <span class="pill" *ngIf="task.status === 'ready_to_spin'">🎡 Ready to Spin</span>
-          <span class="pill pill-target" *ngIf="task.status === 'awaiting_target'">🎯 Pick Target Team</span>
+          <span class="pill pill-claim" *ngIf="task.player_claimed_done && task.status === 'pending'"><app-icon name="hand"></app-icon> Player says Done!</span>
+          <span class="pill" *ngIf="task.status === 'ready_to_spin'"><app-icon name="wheel"></app-icon> Ready to Spin</span>
+          <span class="pill pill-target" *ngIf="task.status === 'awaiting_target'"><app-icon name="target"></app-icon> Pick Target Team</span>
           <span class="pill pill-reward">{{ rewardBadge(task) }}</span>
         </div>
       </div>
@@ -61,7 +61,7 @@
       <!-- Ready to Spin -> Ref spins or player spins -->
       <div class="task-actions" *ngIf="task.status === 'ready_to_spin'">
         <button class="btn btn-primary btn-sm" (click)="openTaskSpinModal(task)" [disabled]="busy">
-          🎡 Spin Wheel for {{ task.user_name }}
+          <app-icon name="wheel"></app-icon> Spin Wheel for {{ task.user_name }}
         </button>
         <span class="mini-note">Or player can spin on their page</span>
         <button class="btn btn-danger btn-sm" (click)="cancelTask(task)" [disabled]="busy">✕</button>
@@ -134,7 +134,7 @@
   <div *ngIf="awards.length === 0" class="empty-awards">
     <p class="hint">No award categories set up yet.</p>
     <button class="btn btn-secondary btn-sm" (click)="seedDefaultAwards()" [disabled]="busy">
-      ✨ Add Starter Awards (Best Dressed, Best Handshake, ...)
+      <app-icon name="sparkle"></app-icon> Add Starter Awards (Best Dressed, Best Handshake, ...)
     </button>
   </div>
 
@@ -154,7 +154,7 @@
     <div class="awards-grid">
       <div *ngFor="let award of awards" class="award-card">
         <div class="award-head">
-          <strong>🏆 {{ award.name }}</strong>
+          <strong><app-icon name="trophy"></app-icon> {{ award.name }}</strong>
           <span class="pill">{{ award.target_type === 'team' ? 'Team' : award.target_type === 'either' ? 'Player or Team' : 'Player' }}</span>
         </div>
         <p class="award-desc" *ngIf="award.description">{{ award.description }}</p>
@@ -180,7 +180,7 @@
         <!-- Live Ref Tally -->
         <div class="tally" *ngIf="awardsVotes?.tally?.[award.id]?.length">
           <div *ngFor="let entry of awardsVotes.tally[award.id].slice(0, 3); let idx = index" class="tally-row">
-            <span>{{ idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉' }} {{ entry.nominee_name }}</span>
+            <span><app-icon name="medal" [rank]="idx + 1"></app-icon> {{ entry.nominee_name }}</span>
             <strong>{{ entry.votes }} vote{{ entry.votes === 1 ? '' : 's' }}</strong>
           </div>
         </div>
@@ -215,12 +215,12 @@
       <div *ngFor="let t of selectedPlayerTasks" class="mini-task">
         <div>
           <strong>{{ t.title }}</strong>
-          <span class="pill pill-claim" *ngIf="t.player_claimed_done && t.status === 'pending'">✋ Done!</span>
+          <span class="pill pill-claim" *ngIf="t.player_claimed_done && t.status === 'pending'"><app-icon name="hand"></app-icon> Done!</span>
           <div class="mini-note">{{ rewardBadge(t) }}</div>
         </div>
         <div class="task-actions">
           <button *ngIf="t.status === 'pending'" class="btn btn-success btn-sm" (click)="confirmTask(t)" [disabled]="busy">✓ Confirm</button>
-          <button *ngIf="t.status === 'ready_to_spin'" class="btn btn-primary btn-sm" (click)="openTaskSpinModal(t)" [disabled]="busy">🎡 Spin</button>
+          <button *ngIf="t.status === 'ready_to_spin'" class="btn btn-primary btn-sm" (click)="openTaskSpinModal(t)" [disabled]="busy"><app-icon name="wheel"></app-icon> Spin</button>
           <ng-container *ngIf="t.status === 'awaiting_target'">
             <button *ngFor="let tm of otherTeamsFor(t.user_team_id)" class="btn btn-target btn-sm" (click)="applyTargetTeam(t, tm.id)" [disabled]="busy">
               -{{ t.spun_points || t.reward_points }} {{ tm.name }}
@@ -233,9 +233,9 @@
 
     <!-- Mode tabs -->
     <div class="tabs">
-      <button type="button" class="tab" [class.active]="modalTab === 'random'" (click)="modalTab = 'random'">🎲 Random Task</button>
-      <button type="button" class="tab" [class.active]="modalTab === 'spin'" (click)="modalTab = 'spin'">🎡 Spin Wheel</button>
-      <button type="button" class="tab" [class.active]="modalTab === 'custom'" (click)="modalTab = 'custom'">📝 Specific / Custom</button>
+      <button type="button" class="tab" [class.active]="modalTab === 'random'" (click)="modalTab = 'random'"><app-icon name="dice"></app-icon> Random Task</button>
+      <button type="button" class="tab" [class.active]="modalTab === 'spin'" (click)="modalTab = 'spin'"><app-icon name="wheel"></app-icon> Spin Wheel</button>
+      <button type="button" class="tab" [class.active]="modalTab === 'custom'" (click)="modalTab = 'custom'"><app-icon name="note"></app-icon> Specific / Custom</button>
     </div>
 
     <!-- Tab 1: Random Task -->
@@ -270,7 +270,7 @@
         </label>
 
         <button class="btn btn-primary" (click)="assignRandomTask()" [disabled]="busy">
-          🎲 Send Random Task to {{ selectedPlayer.name }}
+          <app-icon name="dice"></app-icon> Send Random Task to {{ selectedPlayer.name }}
         </button>
       </ng-container>
     </div>
@@ -290,7 +290,7 @@
           </select>
         </label>
         <button class="btn btn-primary" (click)="openDirectSpinModal(selectedPlayer, directSpinWheelId)" [disabled]="busy || !directSpinWheelId">
-          🎡 Open &amp; Spin Wheel for {{ selectedPlayer.name }}
+          <app-icon name="wheel"></app-icon> Open &amp; Spin Wheel for {{ selectedPlayer.name }}
         </button>
       </ng-container>
     </div>
@@ -349,7 +349,7 @@
 
     <div class="modal-footer">
       <button type="button" class="btn btn-secondary btn-sm" (click)="jumpToProxyVote(selectedPlayer)">
-        🏆 Vote Awards as {{ selectedPlayer.name }}
+        <app-icon name="trophy"></app-icon> Vote Awards as {{ selectedPlayer.name }}
       </button>
     </div>
   </div>

@@ -7,12 +7,13 @@ import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../auth';
 import { RefMiniEventsComponent } from './ref-mini-events';
 import { EventAward, MiniWheel, PlayerTask } from '../shared/mini-events.types';
+import { IconComponent } from '../shared/icon';
 
 
 @Component({
   selector: 'app-ref',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, RefMiniEventsComponent],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink, RefMiniEventsComponent],
   templateUrl: './ref.html',
   styleUrl: './ref.css'
 })
@@ -231,21 +232,21 @@ export class RefComponent implements OnInit, OnDestroy {
     return t?.colour || '#fbbf24';
   }
 
-  playerStatusBadge(userId: string): { label: string; urgent: boolean } | null {
+  playerStatusBadge(userId: string): { label: string; icon: string; urgent: boolean } | null {
     const mine = (this.tasks || []).filter(
       (t) => t.user_id === userId && (t.status === 'pending' || t.status === 'ready_to_spin' || t.status === 'awaiting_target')
     );
     if (!mine.length) return null;
     if (mine.some((t) => t.player_claimed_done && t.status === 'pending')) {
-      return { label: '✋ Done!', urgent: true };
+      return { label: 'Done!', icon: 'hand', urgent: true };
     }
     if (mine.some((t) => t.status === 'ready_to_spin')) {
-      return { label: '🎡 Spin Ready', urgent: true };
+      return { label: 'Spin Ready', icon: 'wheel', urgent: true };
     }
     if (mine.some((t) => t.status === 'awaiting_target')) {
-      return { label: '🎯 Pick Team', urgent: true };
+      return { label: 'Pick Team', icon: 'target', urgent: true };
     }
-    return { label: `⏳ ${mine.length} task`, urgent: false };
+    return { label: `${mine.length} task`, icon: 'hourglass', urgent: false };
   }
 
 

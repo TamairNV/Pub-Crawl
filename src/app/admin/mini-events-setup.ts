@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { EventAward, MiniWheel, WheelItem, formatRewardBadge } from '../shared/mini-events.types';
+import { IdeasComponent, Idea } from '../shared/ideas';
 
 const PALETTE = ['#fbbf24', '#60a5fa', '#34d399', '#f87171', '#c084fc', '#fb923c', '#2dd4bf', '#f472b6'];
 
@@ -18,7 +19,7 @@ interface ItemDraft {
 @Component({
   selector: 'app-mini-events-setup',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, IdeasComponent],
   templateUrl: './mini-events-setup.html',
   styleUrl: './mini-events-setup.css',
 })
@@ -152,6 +153,19 @@ export class MiniEventsSetupComponent implements OnChanges {
       },
       error: () => { this.busy = false; },
     });
+  }
+
+  itemLabels(wheel: MiniWheel) { return (wheel.items || []).map((i: any) => i.label); }
+  awardNames() { return (this.awards || []).map((a: any) => a.name); }
+
+  useWheelIdea(wheel: MiniWheel, idea: Idea) {
+    const d = this.draftFor(wheel);
+    d.label = idea.name;
+    d.description = idea.detail || '';
+    const p = idea.points ?? 0;
+    d.effect_choice = p > 0 ? 'add_points' : p < 0 ? 'deduct_player' : 'none';
+    d.points = Math.abs(p);
+    d.requires_completion = !/points?$|spin again|lucky/i.test(idea.detail || '');
   }
 
   addWheelItem(wheel: MiniWheel) {

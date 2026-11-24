@@ -1,10 +1,11 @@
 <div class="event-play-container">
   <div class="header">
     <div class="header-row">
-      <a [routerLink]="['/player-dashboard']" class="back-button">&larr; Events</a>
-      <a [routerLink]="['/map-view', currentEventID]" class="back-button">📸 Media</a>
-      <a [routerLink]="['/recap', currentEventID]" class="back-button">🏆 Recap</a>
+      <a [routerLink]="['/player-dashboard']" class="back-button"><app-icon name="arrowLeft"></app-icon> Events</a>
+      <a *ngIf="photosOn" [routerLink]="['/map-view', currentEventID]" class="back-button"><app-icon name="camera"></app-icon> Media</a>
+      <a [routerLink]="['/recap', currentEventID]" class="back-button"><app-icon name="trophy"></app-icon> Recap</a>
     </div>
+    <p class="society-kicker" *ngIf="societyName">{{ societyName }}</p>
     <h2>Live Leaderboard</h2>
   </div>
 

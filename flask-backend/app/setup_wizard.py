@@ -145,7 +145,7 @@ def quick_setup():
   existing_teams = int((_run("SELECT COUNT(*) AS n FROM Team WHERE eventID = %s", [event_id]) or [{'n': 0}])[0]['n'])
   if existing_teams + len(names) > MAX_TEAMS:
     names = names[:max(0, MAX_TEAMS - existing_teams)]
-  from .payments import team_limit_reached, FREE_TEAM_LIMIT
+  from .payments import team_limit_reached
   made_teams = 0
   for i, name in enumerate(names):
     if team_limit_reached(event_id):
@@ -176,7 +176,7 @@ def quick_setup():
 
   note = None
   if made_teams < len(names):
-    note = f"Free crawls have up to {FREE_TEAM_LIMIT} teams. Unlock this crawl to add more."
+    note = f"Free crawls have up to {made_teams + existing_teams} teams. Unlock this crawl on the setup page to add more."
   return jsonify({"status": "success", "received": {
     "teams": made_teams, "pubs": len(pubs), "pack": pack["id"] if pack else None, "extras": extras, "note": note}})
 
@@ -201,7 +201,14 @@ def get_features(event_id):
       out.update({k: bool(v) for k, v in json.loads(raw).items() if k in FEATURES})
     except ValueError:
       pass
+  if 'photos' in _locked(event_id):
+    out['photos'] = False  # free crawls get no photos/videos (only when payments are enforced)
   return out
+
+
+def _locked(event_id):
+  from .plans import limits
+  return [] if limits(event_id)[1]['media'] else ['photos']
 
 
 def set_features(event_id, values):
@@ -217,14 +224,21 @@ def event_features():
   event_id = (request.get_json(silent=True) or {}).get('event_id')
   if not event_id or not can_view_event(event_id):
     return jsonify({"status": "failed", "received": "Forbidden"}), 403
-  return jsonify({"status": "success", "received": get_features(event_id)})
+  out = get_features(event_id)
+  out['_locked'] = _locked(event_id)
+  return jsonify({"status": "success", "received": out})
 
 
 @wizard.route('/api/set-event-features', methods=['POST'])
 @event_manager_required
 def set_event_features():
   data = request.get_json(silent=True) or {}
-  return jsonify({"status": "success", "received": set_features(data.get('event_id'), data.get('features'))})
+  if (data.get('features') or {}).get('photos') and 'photos' in _locked(data.get('event_id')):
+    from .plans import media_blocked
+    return media_blocked(data.get('event_id'))
+  out = set_features(data.get('event_id'), data.get('features'))
+  out['_locked'] = _locked(data.get('event_id'))
+  return jsonify({"status": "success", "received": out})
 
 
 # ---- teams ----
@@ -276,6 +290,10 @@ def add_guest_player():
   ev = (_run("SELECT id, max_players FROM Event WHERE id = %s", [event_id]) or [None])[0]
   if not ev:
     return jsonify({"status": "failed", "received": "Event not found"}), 404
+  from .plans import blocked
+  limit = blocked(event_id, 'players')
+  if limit:
+    return limit
   if _player_count(event_id) >= _cap(ev):
     return jsonify({"status": "failed", "received": "This crawl is full. Raise the player limit first."}), 409
   teams = _teams(event_id)

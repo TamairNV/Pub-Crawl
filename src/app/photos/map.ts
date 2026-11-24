@@ -15,6 +15,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, UserProfile } from '../auth';
 import { firstValueFrom } from 'rxjs';
 import { AppComponent } from '../app';
+import { IconComponent } from '../shared/icon';
 
 declare var mapkit: any;
 
@@ -30,7 +31,7 @@ const SHARE_GALLERIES: Record<string, string> = {
 @Component({
   selector: 'app-map-view',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink],
   templateUrl: './map.html',
   styleUrl: './map.css'
 })

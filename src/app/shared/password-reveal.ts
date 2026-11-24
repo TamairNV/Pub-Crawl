@@ -8,11 +8,12 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
+import { IconComponent } from './icon';
 
 @Component({
   selector: 'app-password-reveal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [IconComponent, CommonModule],
   template: `
     <div class="pw-reveal-bar">
       <button
@@ -21,9 +22,9 @@ import { HttpClient } from '@angular/common/http';
         (click)="toggleReveal()"
         [disabled]="loading || !userId"
       >
-        {{ loading ? 'Resetting...' : (revealedPassword !== null ? 'Hide new passkey' : '🔑 Reset passkey') }}
+        <app-icon *ngIf="!loading && revealedPassword === null" name="key"></app-icon> {{ loading ? 'Resetting...' : (revealedPassword !== null ? 'Hide new password' : 'Reset password') }}
       </button>
-      <span class="pw-secret" *ngIf="revealedPassword !== null">New passkey: {{ revealedPassword }}</span>
+      <span class="pw-secret" *ngIf="revealedPassword !== null">New password: {{ revealedPassword }}</span>
       <span class="pw-error" *ngIf="errorMsg">{{ errorMsg }}</span>
     </div>
   `,
@@ -55,7 +56,7 @@ export class PasswordRevealComponent implements OnChanges {
       this.errorMsg = '';
       return;
     }
-    if (!confirm('Give this player a new 6-digit passkey? Their old one stops working.')) return;
+    if (!confirm('Give this player a new password (like stout4821)? Their old one stops working.')) return;
     this.loading = true;
     this.errorMsg = '';
     this.http
@@ -69,13 +70,13 @@ export class PasswordRevealComponent implements OnChanges {
           if (res.status === 'success' && res.received) {
             this.revealedPassword = String(res.received.password ?? '');
           } else {
-            this.errorMsg = res.received || 'Could not reset passkey';
+            this.errorMsg = res.received || 'Could not reset the password';
           }
           this.cdr.detectChanges();
         },
         error: (err) => {
           this.loading = false;
-          this.errorMsg = err?.error?.received || 'Could not reset passkey';
+          this.errorMsg = err?.error?.received || 'Could not reset the password';
           this.cdr.detectChanges();
         },
       });

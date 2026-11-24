@@ -3,12 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {Router, RouterLink} from '@angular/router';
+import { IconComponent } from '../shared/icon';
 import {AuthService, UserProfile} from '../auth';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, IconComponent],
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
@@ -19,6 +20,7 @@ export class LoginComponent {
 
   userName = '';
   userPasskey = '';
+  showPw = false;
   incorrect_login = signal('');
   isLoading = false;
 

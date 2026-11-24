@@ -3,27 +3,28 @@
   <header class="admin-header">
     <h1>Crawl Setup</h1>
     <div class="header-actions">
-      <a [routerLink]="['/ref', currentEventID]" class="btn btn-outline">Ref Mode</a>
-      <a [routerLink]="['/map-view', currentEventID]" class="btn btn-outline">Media</a>
-      <a [routerLink]="['/recap', currentEventID]" class="btn btn-outline">Recap</a>
-      <button *ngIf="canChangeRefs" type="button" class="btn btn-danger" (click)="openResetModal()">Reset Scores</button>
-      <a [routerLink]="['/admin-dashboard']" class="btn btn-outline">Back</a>
+      <a [routerLink]="['/admin-dashboard']" class="hdr-btn"><app-icon name="arrowLeft"></app-icon> Crawls</a>
+      <a [routerLink]="['/ref', currentEventID]" class="hdr-btn go"><app-icon name="whistle"></app-icon> Ref Mode</a>
+      <a *ngIf="features['photos']" [routerLink]="['/map-view', currentEventID]" class="hdr-btn"><app-icon name="camera"></app-icon> Media</a>
+      <button *ngIf="!features['photos'] && isLocked('photos')" type="button" class="hdr-btn locked" (click)="toggleFeature('photos')"><app-icon name="lock"></app-icon> Media</button>
+      <a [routerLink]="['/recap', currentEventID]" class="hdr-btn"><app-icon name="trophy"></app-icon> Recap</a>
+      <button *ngIf="canChangeRefs" type="button" class="hdr-btn danger" (click)="openResetModal()">Reset scores</button>
     </div>
   </header>
 
   <h2 class="crawl-name" *ngIf="eventName">{{ eventName }}</h2>
 
-  <app-unlock-crawl *ngIf="currentEventID" [eventId]="currentEventID"></app-unlock-crawl>
+  <app-unlock-crawl *ngIf="currentEventID" [eventId]="currentEventID" (stateChange)="onPlanState($event)"></app-unlock-crawl>
 
   <!-- What this crawl uses: switched-off features disappear from this page and from the players' screens -->
   <section class="admin-card features-card">
     <h2>This crawl has</h2>
     <div class="feature-chips">
-      <button type="button" *ngFor="let f of featureList" class="feature-chip" [class.on]="features[f.key]" (click)="toggleFeature(f.key)">
-        <span>{{ features[f.key] ? '✓' : '+' }}</span> {{ f.label }}
+      <button type="button" *ngFor="let f of featureList" class="feature-chip" [class.on]="features[f.key]" [class.locked]="isLocked(f.key)" (click)="toggleFeature(f.key)">
+        <app-icon [name]="isLocked(f.key) ? 'lock' : (features[f.key] ? 'check' : 'plus')"></app-icon> {{ f.label }}
       </button>
     </div>
-    <a class="link-btn" *ngIf="features['teams'] && teams.length" [routerLink]="['/reveal', currentEventID]">📣 Team reveal screen</a>
+    <a class="link-btn" *ngIf="features['teams'] && teams.length" [routerLink]="['/reveal', currentEventID]"><app-icon name="megaphone"></app-icon> Team reveal screen</a>
   </section>
 
   <!-- Progress -->
@@ -56,12 +57,17 @@
 
   <div class="ready-banner" *ngIf="isReady()">
     <span>All set: {{ teams.length }} teams, {{ userDetails.length }} players, {{ pubs.length }} pubs.</span>
-    <a [routerLink]="['/ref', currentEventID]" class="btn btn-primary">Start reffing &rarr;</a>
+    <a [routerLink]="['/ref', currentEventID]" class="hdr-btn go big">Start reffing <app-icon name="arrowRight"></app-icon></a>
   </div>
 
   <!-- 1. Teams -->
   <section class="admin-card" id="teams" *ngIf="features['teams']">
     <h2><span class="num">1</span> Teams</h2>
+    <p class="plan-note" *ngIf="planMax('teams') !== null" [class.full]="atLimit('teams')">
+      <app-icon [name]="atLimit('teams') ? 'lock' : 'flag'"></app-icon>
+      <span>{{ teams.length }} of {{ planMax('teams') }} teams on the {{ planName() }} plan.</span>
+      <button type="button" class="link-btn" *ngIf="atLimit('teams')" (click)="showPlans()">Get more</button>
+    </p>
 
     <div class="team-chips" *ngIf="teams.length">
       <span *ngFor="let team of teams" class="team-chip">
@@ -81,6 +87,7 @@
     <form class="inline-form" (ngSubmit)="addTeam()">
       <input type="color" class="color-picker" name="teamColour" [(ngModel)]="newTeamColor" title="Team colour">
       <input type="text" class="form-control" name="teamName" [(ngModel)]="newTeamName" placeholder="Team name" autocomplete="off">
+      <app-ideas kind="team" [exclude]="teamNames()" (pick)="newTeamName = $event.name"></app-ideas>
       <button type="submit" class="btn btn-primary" [disabled]="!newTeamName.trim()">Add team</button>
     </form>
   </section>
@@ -88,6 +95,11 @@
   <!-- 2. Players -->
   <section class="admin-card" id="players">
     <h2><span class="num">2</span> Players</h2>
+    <p class="plan-note" *ngIf="planMax('players') !== null" [class.full]="atLimit('players')">
+      <app-icon [name]="atLimit('players') ? 'lock' : 'users'"></app-icon>
+      <span>{{ userDetails.length }} of {{ planMax('players') }} players on the {{ planName() }} plan.</span>
+      <button type="button" class="link-btn" (click)="showPlans()">{{ atLimit('players') ? 'Get more' : 'See plans' }}</button>
+    </p>
 
     <div class="invite-box" *ngIf="joinUrl && features['qr_join']">
       <h3>Invite with a QR code</h3>
@@ -98,7 +110,7 @@
         <button type="button" class="btn btn-secondary btn-small" (click)="copyJoinUrl()">{{ copied ? 'Copied ✓' : 'Copy link' }}</button>
       </div>
       <div class="inline-form invite-cap">
-        <label>Max players <small>({{ joinPlayers }} in now)</small></label>
+        <label>Max players <small>({{ joinPlayers }} in now{{ planMax('players') !== null ? ', plan allows ' + planMax('players') : '' }})</small></label>
         <input type="number" class="form-control compact" min="1" [max]="joinHardMax" [(ngModel)]="maxPlayers" name="maxPlayers">
         <button type="button" class="btn btn-small btn-secondary" (click)="savePlayerCap()">Save</button>
       </div>
@@ -108,7 +120,7 @@
 
     <div class="quick-players">
       <div class="inline-form" *ngIf="features['teams'] && teams.length">
-        <button type="button" class="btn btn-primary" (click)="randomiseTeams(false)" [disabled]="busy">🎲 Random teams</button>
+        <button type="button" class="btn btn-primary" (click)="randomiseTeams(false)" [disabled]="busy"><app-icon name="dice"></app-icon> Random teams</button>
         <button type="button" class="btn btn-secondary" (click)="randomiseTeams(true)" [disabled]="busy">Place new players only</button>
       </div>
       <form class="inline-form" (ngSubmit)="addNoPhonePlayer()">
@@ -173,6 +185,12 @@
   <!-- Refs -->
   <section class="admin-card" id="refs">
     <h2>Refs <small class="optional">who can run this crawl</small></h2>
+    <p class="plan-note" *ngIf="planMax('refs') !== null" [class.full]="atLimit('refs')">
+      <app-icon [name]="atLimit('refs') ? 'lock' : 'whistle'"></app-icon>
+      <span *ngIf="planMax('refs') === 1">Free crawls have one ref: you. Unlock to add co-refs.</span>
+      <span *ngIf="planMax('refs')! > 1">{{ planName() }} crawls get {{ planMax('refs') }} refs: you and {{ planMax('refs')! - 1 }} more.</span>
+      <button type="button" class="link-btn" *ngIf="atLimit('refs')" (click)="showPlans()">Get more</button>
+    </p>
     <div class="list-container" *ngIf="refs.length">
       <div *ngFor="let r of refs" class="list-item pub-item">
         <div class="pub-row-main">
@@ -218,8 +236,11 @@
         </div>
 
         <form class="pub-rule-editor" *ngIf="editingPubId === pub.id" (ngSubmit)="savePubRule(pub)">
-          <input type="text" class="form-control" [name]="'editPubRule-' + pub.id" [(ngModel)]="editPubRuleName"
-                 [placeholder]="'Rule / challenge for ' + pub.pubName + ' (e.g. Drink with your left hand)'" autocomplete="off">
+          <div class="with-idea">
+            <input type="text" class="form-control" [name]="'editPubRule-' + pub.id" [(ngModel)]="editPubRuleName"
+                   [placeholder]="'Challenge for ' + pub.pubName" autocomplete="off">
+            <app-ideas kind="challenge" (pick)="editPubRuleName = $event.name; editPubRuleDescription = $event.detail || ''"></app-ideas>
+          </div>
           <textarea class="form-control" [name]="'editPubRuleDesc-' + pub.id" [(ngModel)]="editPubRuleDescription"
                     rows="2" placeholder="Details (optional)"></textarea>
           <div class="editor-actions">
@@ -239,7 +260,10 @@
       </div>
       <button type="button" class="link-btn" *ngIf="!showPubRule" (click)="showPubRule = true">+ Add a challenge for this pub (optional)</button>
       <ng-container *ngIf="showPubRule">
-        <input type="text" class="form-control" name="pubRule" [(ngModel)]="newLocationRule" placeholder="Challenge (e.g. Drink with your left hand)">
+        <div class="with-idea">
+          <input type="text" class="form-control" name="pubRule" [(ngModel)]="newLocationRule" placeholder="Challenge (e.g. Silent order)">
+          <app-ideas kind="challenge" (pick)="newLocationRule = $event.name; newLocationRuleDescription = $event.detail || ''"></app-ideas>
+        </div>
         <textarea class="form-control" name="pubRuleDesc" [(ngModel)]="newLocationRuleDescription" rows="2" placeholder="Details (optional)"></textarea>
       </ng-container>
     </form>
@@ -282,8 +306,11 @@
           </option>
         </select>
       </label>
-      <input type="text" class="form-control" name="baseRule" [(ngModel)]="newBaseRule"
-             [placeholder]="newRulePubId ? 'Rule / challenge for this pub (e.g. Drink with your left hand)' : 'Rule for the whole crawl (e.g. No phones at the table)'" autocomplete="off">
+      <div class="with-idea">
+        <input type="text" class="form-control" name="baseRule" [(ngModel)]="newBaseRule"
+               [placeholder]="newRulePubId ? 'Challenge for this pub (e.g. Silent order)' : 'Rule for the whole crawl (e.g. No phones at the bar)'" autocomplete="off">
+        <app-ideas [kind]="newRulePubId ? 'challenge' : 'rule'" [exclude]="ruleNames()" (pick)="newBaseRule = $event.name; newBaseRuleDescription = $event.detail || ''"></app-ideas>
+      </div>
       <textarea class="form-control" name="baseRuleDesc" [(ngModel)]="newBaseRuleDescription" rows="2" placeholder="Details (optional)"></textarea>
       <button type="submit" class="btn btn-primary" [disabled]="!newBaseRule.trim() || busy">
         {{ newRulePubId ? 'Save pub rule' : 'Add rule' }}
