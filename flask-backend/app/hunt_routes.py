@@ -21,7 +21,7 @@ from .SQL_manager import _run
 hunt_routes = Blueprint('hunt_routes', __name__)
 
 GAME_TYPES = ('rules', 'golf', 'hunt')
-DEFAULTS = {'stagger': 'rotate', 'reveal': 'show', 'stop_minutes': 40, 'cutoff': '', 'late_penalty': 5,
+DEFAULTS = {'stagger': 'rotate', 'reveal': 'clue', 'stop_minutes': 40, 'cutoff': '', 'late_penalty': 5,
             'hint_penalty': 1, 'giveup_penalty': 3}
 
 
@@ -236,6 +236,24 @@ def checkin():
         late = True
   n_tasks = (_run("SELECT COUNT(*) AS n FROM HuntMission WHERE event_id = %s AND pub_id = %s", [event_id, nxt['pub_id']]) or [{'n': 0}])[0]['n']
   return jsonify({"status": "success", "received": {"pub": nxt['name'], "late": late, "tasks": int(n_tasks)}})
+
+
+@hunt_routes.route('/api/hunt/undo-checkin', methods=['POST'])
+def undo_checkin():
+  """'Wrong pub, go back': the team's latest check-in is undone. The pub stays revealed (they already solved it)."""
+  event_id = (request.get_json(silent=True) or {}).get('event_id')
+  if not _can_view(event_id) or game_type(event_id) != 'hunt':
+    return jsonify({"status": "failed", "received": "Forbidden"}), 403
+  from .hunt import _team_of
+  team = _team_of(event_id, session['user_id'])
+  stops = team_stops(event_id, team) if team else []
+  here = max((x for x in stops if x['arrived_at']), key=lambda x: x['seq'], default=None)
+  if not here:
+    return jsonify({"status": "failed", "received": "Nothing to undo"}), 409
+  _run("UPDATE HuntTeamStop SET arrived_at = NULL WHERE team_id = %s AND pub_id = %s", [team, here['pub_id']])
+  if here['seq'] == len(stops):
+    _run("DELETE FROM TeamPoint WHERE reason = %s", [f'hunt-late:{team}'])
+  return jsonify({"status": "success", "received": {"pub": here['name']}})
 
 
 @hunt_routes.route('/api/hunt/solve-clue', methods=['POST'])

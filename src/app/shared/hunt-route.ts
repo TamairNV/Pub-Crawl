@@ -27,6 +27,7 @@ interface Route { stops: Stop[]; next_seq: number | null; here_seq: number | nul
       <ng-container *ngIf="d.route as r">
         <div class="dots"><span *ngFor="let s of r.stops" [class.done]="s.arrived" [class.here]="s.seq === r.here_seq" [class.final]="s.final">{{ s.seq }}</span></div>
         <div class="here" *ngIf="hereStop as h"><small>You're at</small><strong>{{ h.name }}</strong>
+          <button type="button" class="back" (click)="undoCheckin(h)" [disabled]="busy">Wrong pub? Go back</button>
           <span class="mo" *ngIf="r.move_on" [class.over]="moveLeft <= 0">{{ moveLeft > 0 ? 'Move on by ' + r.move_on.at + ' (' + mins(moveLeft) + ' left)' : 'Time to move on!' }}</span>
         </div>
         <div class="next" *ngIf="nextStop as n">
@@ -85,10 +86,10 @@ interface Route { stops: Stop[]; next_seq: number | null; here_seq: number | nul
             <option value="reverse">Every other team does the route backwards</option>
             <option value="same">Everyone in the same order</option>
           </select></label>
-        <label>Next pub
+        <label>Riddles
           <select [(ngModel)]="d.settings.reveal" (ngModelChange)="save({ reveal: $event })">
-            <option value="show">Shown straight away</option>
-            <option value="clue">Hidden until the team solves a clue</option>
+            <option value="clue">On: teams solve a riddle to find each pub</option>
+            <option value="show">Off: teams see each pub's name</option>
           </select></label>
         <label>Minutes per pub <input type="number" min="10" max="180" [(ngModel)]="d.settings.stop_minutes" (change)="save({ stop_minutes: d.settings.stop_minutes })"></label>
         <label>Finale cutoff <input type="time" [(ngModel)]="d.settings.cutoff" (change)="save({ cutoff: d.settings.cutoff })"></label>
@@ -99,15 +100,17 @@ interface Route { stops: Stop[]; next_seq: number | null; here_seq: number | nul
         </ng-container>
       </div>
       <div class="clues" *ngIf="d.settings.reveal === 'clue' && d.pubs">
-        <h3>Clues</h3>
-        <p class="hint">A riddle for each pub. Teams type the answer (the pub's name works by default, with or without "The").
+        <h3>Riddles</h3>
+        <p class="warn" *ngIf="noClue.length">{{ noClue.length === d.pubs.length ? 'No riddles written yet' : noClue.length + ' of ' + d.pubs.length + ' pubs have no riddle' }}: teams just see {{ noClue.length === 1 ? 'that pub' : 'those pubs' }} by name and tap "We're here". Write one below.</p>
+        <p class="hint">A riddle for each pub. Teams type the pub's name to unlock it (with or without "The").
           Every team gets the riddle for its first stop when you press Start in Ref Mode. A pub with no clue is just shown. Stuck teams can take the hint or give up for a points cost, or you reveal it free from Ref Mode.</p>
         <p class="hint" *ngIf="!d.pubs.length">Add pubs above and they appear here.</p>
         <div class="clue-row" *ngFor="let p of d.pubs; let i = index">
           <span class="num">{{ i + 1 }}</span>
           <div class="cl">
             <strong>{{ p.name }}</strong>
-            <input [(ngModel)]="p.clue" (blur)="saveClue(p)" placeholder="e.g. Where a ship's front meets a royal head" maxlength="300">
+            <label class="lbl">Riddle</label>
+            <input [(ngModel)]="p.clue" (blur)="saveClue(p)" [class.empty]="!p.clue?.trim()" placeholder="e.g. Where a ship's front meets a royal head" maxlength="300">
             <input [(ngModel)]="p.clue_hint" (blur)="saveClue(p)" placeholder="Hint if they're stuck (optional), e.g. Opposite the station" maxlength="300">
             <input [(ngModel)]="p.clue_answers" (blur)="saveClue(p)" placeholder="Extra accepted answers, comma separated (optional)" maxlength="300">
           </div>
@@ -134,6 +137,8 @@ interface Route { stops: Stop[]; next_seq: number | null; here_seq: number | nul
     .here small, .next small { font-weight: 900; text-transform: uppercase; font-size: .75rem; letter-spacing: .05em; color: #c2410c; }
     .here strong, .next strong { font-size: 1.35rem; font-weight: 900; }
     .mo { font-weight: 800; color: #4b5563; } .mo.over, .over { color: #b91c1c; font-weight: 900; }
+    .back { align-self: flex-start; min-height: 36px; padding: 0 .7rem; border: 2px solid #111827; border-radius: 10px; background: #fff; font-weight: 800; font-family: inherit; color: #111827; cursor: pointer; font-size: .85rem; }
+    .back:active { transform: translate(1px, 1px); }
     .go { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 54px; border: 3px solid #111827; border-radius: 12px; background: #fbbf24;
       font-weight: 900; font-size: 1.15rem; font-family: inherit; color: #111827; box-shadow: 3px 3px 0 #111827; cursor: pointer; }
     .go.small { min-height: 46px; font-size: 1rem; padding: 0 .9rem; }
@@ -156,6 +161,9 @@ interface Route { stops: Stop[]; next_seq: number | null; here_seq: number | nul
     .stuck.nudge { background: #ffedd5; border-radius: 10px; padding: .4rem; }
     .opts label:nth-child(-n+2) { grid-column: 1 / -1; }
     .clue-row { display: flex; gap: .6rem; margin-bottom: .6rem; }
+    .warn { margin: .2rem 0 .5rem; padding: .45rem .6rem; background: #fef3c7; border: 2px solid #111827; border-radius: 10px; font-weight: 800; }
+    .lbl { font-weight: 900; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: #c2410c; }
+    input.empty { border-color: #f59e0b; background: #fffbeb; }
     .num { width: 28px; height: 28px; border-radius: 50%; background: #fb923c; border: 2px solid #111827; display: grid; place-items: center; font-weight: 900; flex: none; }
     .cl { flex: 1; display: flex; flex-direction: column; gap: .3rem; }
     /* Press-in like every other chunky button */
@@ -178,6 +186,7 @@ export class HuntRouteComponent implements OnInit, OnChanges, OnDestroy {
   private timer: any;
   private tick: any;
 
+  get noClue(): any[] { return (this.d?.pubs || []).filter((p: any) => !(p.clue || '').trim()); }
   get hereStop(): Stop | null { const r: Route = this.d?.route; return r?.stops.find(s => s.seq === r.here_seq) || null; }
   get nextStop(): Stop | null { const r: Route = this.d?.route; return r?.stops.find(s => s.seq === r.next_seq) || null; }
   get moveLeft() { const mo = this.d?.route?.move_on; return mo ? mo.seconds - Math.floor((Date.now() - this.loadedAt) / 1000) : 0; }
@@ -210,6 +219,15 @@ export class HuntRouteComponent implements OnInit, OnChanges, OnDestroy {
         this.load();
       },
       error: (e) => { this.busy = false; this.msg = e?.error?.received || "Couldn't check in."; this.cdr.detectChanges(); },
+    });
+  }
+
+  undoCheckin(h: Stop) {
+    if (!confirm(`Undo checking in at ${h.name}? You go back to heading there.`)) return;
+    this.busy = true; this.msg = '';
+    this.http.post<any>('/api/hunt/undo-checkin', { event_id: this.eventId }).subscribe({
+      next: () => { this.busy = false; this.msg = 'Check-in undone.'; this.load(); },
+      error: (e) => { this.busy = false; this.msg = e?.error?.received || "Couldn't undo."; this.cdr.detectChanges(); },
     });
   }
 

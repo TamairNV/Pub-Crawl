@@ -22,13 +22,16 @@ with sync_playwright() as p:
     for n in ('The Crown', 'The Ship', 'The Anchor'):
         api('/api/add-new-location', {'event_id': ev, 'name': n})
     api('/api/set-game-type', {'event_id': ev, 'game_type': 'hunt'})
-    api('/api/hunt/route-settings', {'event_id': ev, 'settings': {'reveal': 'clue', 'stagger': 'rotate'}})
+    st = api('/api/hunt/route', {'event_id': ev})['body']['received']['settings']
+    check('new hunt has riddles on by default', st['reveal'] == 'clue', st)
+    api('/api/hunt/route-settings', {'event_id': ev, 'settings': {'stagger': 'rotate'}})
     pubs = api('/api/hunt/route', {'event_id': ev})['body']['received']['pubs']
     clue_to_pub = {}
     for pb, clue in zip(pubs, ('Royal headwear', 'Floats on water', 'Keeps a boat still')):
         clue_to_pub[clue] = pb['name']
         api('/api/hunt/set-clue', {'event_id': ev, 'pub_id': pb['id'], 'clue': clue, 'answers': '', 'hint': ''})
     lob = api('/api/lobby', {'event_id': ev})['body']['received']
+    check('ref lobby: no pubs missing a riddle', lob['manage']['riddles'] and lob['manage']['no_clue'] == [], lob['manage'])
     check('new crawl waits in the lobby', lob['started'] is False and lob['starts_in_ms'] == 0, lob)
     r = api('/api/start-crawl', {'event_id': ev}); check('hunt with no teams: Start refused', r['status'] == 409, r)
     token = api('/api/join-info', {'event_id': ev})['body']['received']['token']
@@ -87,6 +90,13 @@ with sync_playwright() as p:
     pubname = clue_to_pub[first['clue']]
     check('solve the first riddle', aa('/api/hunt/solve-clue', {'event_id': ev, 'answer': pubname})['body']['received']['correct'])
     check('check in at the first stop', aa('/api/hunt/checkin', {'event_id': ev})['body']['status'] == 'success')
+    r = aa('/api/hunt/undo-checkin', {'event_id': ev})
+    check('wrong pub: undo the check-in', r['body']['status'] == 'success' and r['body']['received']['pub'] == pubname, r)
+    rt = aa('/api/hunt/route', {'event_id': ev})['body']['received']['route']
+    check('after undo: heading there again, name still shown (no re-solve)', rt['here_seq'] is None and rt['stops'][0]['name'] == pubname, rt['stops'][0])
+    aa('/api/hunt/checkin', {'event_id': ev})
+    pa.goto(BASE + f'/event-play/{ev}'); pa.wait_for_timeout(2500)
+    check('player sees "Wrong pub? Go back"', pa.locator('app-hunt-route button.back').count() == 1)
     check('undo refused once a team has checked in', api('/api/unstart-crawl', {'event_id': ev})['status'] == 409)
 
     # ---- rules crawl: no Start pressed, the ref's first point starts it ----

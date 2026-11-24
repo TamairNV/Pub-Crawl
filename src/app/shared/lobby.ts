@@ -9,7 +9,7 @@ import { IconComponent } from './icon';
 interface LobbyState {
   started: boolean; starts_in_ms: number; started_at: string | null; game_type: string;
   me: { name: string; guest: boolean; team: string | null; colour: string | null; push: boolean } | null;
-  manage?: { players: number; guests: number; no_team: string[]; no_push: number; pubs: number; can_undo: boolean;
+  manage?: { players: number; guests: number; no_team: string[]; no_push: number; pubs: number; riddles?: boolean; no_clue?: string[]; can_undo: boolean;
     teams: { name: string; colour: string; players: number }[] };
 }
 
@@ -59,7 +59,7 @@ interface LobbyState {
           <div><strong>{{ m.players }}</strong><small>players in</small></div>
           <div><strong>{{ m.guests }}</strong><small>guests</small></div>
           <div [class.bad]="m.no_team.length"><strong>{{ m.no_team.length }}</strong><small>no team</small></div>
-          <div [class.bad]="m.no_push > 0"><strong>{{ m.no_push }}</strong><small>no notifications</small></div>
+          <div [class.bad]="m.no_push > 0"><strong>{{ m.no_push }}</strong><small>no alerts</small></div>
         </div>
         <div class="teams" *ngIf="m.teams.length">
           <span class="tm" *ngFor="let t of m.teams" [class.empty]="!t.players"><i class="dot" [style.background]="t.colour"></i>{{ t.name }} <b>{{ t.players }}</b></span>
@@ -68,6 +68,7 @@ interface LobbyState {
           <li *ngIf="m.no_team.length">No team yet: {{ names(m.no_team) }}. They go into the smallest teams when you start.</li>
           <li *ngIf="emptyTeams.length">{{ names(emptyTeams) }} {{ emptyTeams.length === 1 ? 'has' : 'have' }} nobody yet.</li>
           <li *ngIf="m.no_push">{{ m.no_push }} {{ m.no_push === 1 ? "phone won't" : "phones won't" }} buzz. Tell people to tap "Turn on notifications" or just shout.</li>
+          <li *ngIf="isHunt && m.riddles && m.no_clue?.length">{{ m.no_clue!.length === m.pubs ? 'No riddles written' : 'No riddle for ' + names(m.no_clue!) }}: teams will see {{ m.no_clue!.length === 1 ? 'that pub' : 'those pubs' }} by name. Write riddles in Crawl Setup.</li>
           <li *ngIf="isHunt && !m.teams.length" class="stop">A scavenger hunt needs teams. Add them in Crawl Setup.</li>
           <li *ngIf="!m.pubs" class="stop">Add at least one pub in Crawl Setup.</li>
           <li class="calm">People can still join after the start: they land in the smallest team with its current riddle.</li>
@@ -104,9 +105,10 @@ interface LobbyState {
     .go strong { font-size: 4rem; font-weight: 900; color: #4ade80; line-height: 1; animation: pop .6s ease-out; }
     @keyframes pop { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
     .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; margin: .4rem 0 .6rem; }
+    @media (max-width: 480px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .stats div { background: #fff; border: 2px solid #111827; border-radius: 12px; padding: .4rem; text-align: center; }
     .stats strong { display: block; font-size: 1.7rem; font-weight: 900; line-height: 1.1; }
-    .stats small { font-weight: 800; color: #4b5563; font-size: .78rem; }
+    .stats small { display: block; font-weight: 800; color: #4b5563; font-size: .78rem; line-height: 1.15; overflow-wrap: anywhere; }
     .stats .bad { background: #fef3c7; }
     .teams { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .5rem; }
     .tm { display: inline-flex; align-items: center; gap: .2rem; background: #fff; border: 2px solid #111827; border-radius: 999px; padding: .2rem .7rem; font-weight: 800; }

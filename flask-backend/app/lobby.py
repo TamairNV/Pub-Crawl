@@ -112,6 +112,11 @@ def _state(event_id):
       'pubs': int((_run("SELECT COUNT(*) AS n FROM Pub WHERE eventID = %s", [event_id]) or [{'n': 0}])[0]['n']),
       'can_undo': s is not None and not _has_progress(event_id),
     }
+    if out['game_type'] == 'hunt':
+      from .hunt_routes import settings as hunt_settings, _pubs
+      pubs = _pubs(event_id)
+      out['manage']['riddles'] = hunt_settings(event_id)['reveal'] == 'clue'
+      out['manage']['no_clue'] = [p['name'] for p in pubs if not (p['clue'] or '').strip()]
   return out
 
 
