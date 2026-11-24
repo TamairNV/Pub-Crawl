@@ -12,7 +12,8 @@ const P: Record<string, string> = {
   trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/><path d="M12 14v3M8 21h8M9 21l1-4h4l1 4"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
   hand: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4a1.5 1.5 0 0 1 3 0v7M14 10.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.8-2.4L3 15.5a1.6 1.6 0 0 1 2.5-2L8 16"/>',
-  dice: '<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/>',
+  // Dice and rules are filled orange (3/4-view die; clipboard with ticks). Override with --icon-orange[-light|-dark].
+  dice: '<g stroke-width="1.8"><path d="M2.8 8.6 8.2 3.2h12.6l-5.4 5.4z" style="fill:var(--icon-orange-light,#fdba74)"/><path d="M15.4 8.6l5.4-5.4v12.6l-5.4 5.4z" style="fill:var(--icon-orange-dark,#ea580c)"/><rect x="2.8" y="8.6" width="12.6" height="12.6" rx="2.2" style="fill:var(--icon-orange,#fb923c)"/><circle cx="6.2" cy="12" r="1.35" style="fill:#111827;stroke:none"/><circle cx="9.1" cy="14.9" r="1.35" style="fill:#111827;stroke:none"/><circle cx="12" cy="17.8" r="1.35" style="fill:#111827;stroke:none"/><ellipse cx="11.8" cy="5.9" rx="1.6" ry=".8" style="fill:#111827;stroke:none"/><ellipse cx="17.3" cy="9.6" rx=".75" ry="1.2" style="fill:#111827;stroke:none"/><ellipse cx="18.9" cy="14.2" rx=".75" ry="1.2" style="fill:#111827;stroke:none"/></g>',
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
   party: '<path d="M4 20l4-12 8 8z"/><path d="M8 8l8 8"/><path d="M14 4v2M19 9h2M17.5 5.5 16 7M20 13l-1.5.5M11 3l.5 1.5"/>',
   hourglass: '<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',
@@ -22,7 +23,7 @@ const P: Record<string, string> = {
   share: '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
   megaphone: '<path d="M3 10v4a1 1 0 0 0 1 1h3l8 5V4L7 9H4a1 1 0 0 0-1 1z"/><path d="M7 15l1.5 5h2.5l-1-4.5M19 9a4 4 0 0 1 0 6"/>',
   note: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/>',
-  scroll: '<path d="M7 4h11a2 2 0 0 1 2 2v1h-4"/><path d="M16 7v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-1h10v1a3 3 0 0 0 3 3"/><path d="M7 4a2 2 0 0 0-2 2v11M9 9h4M9 13h4"/>',
+  scroll: '<g stroke-width="1.9"><rect x="4" y="4.2" width="16" height="17.6" rx="2.4" style="fill:var(--icon-orange,#fb923c)"/><rect x="8.3" y="2.2" width="7.4" height="4.2" rx="1.4" style="fill:var(--icon-orange-light,#fdba74)"/><path d="M7.4 11.6l1.3 1.3 2.2-2.4M13.2 11.8h3.6M7.4 16.4l1.3 1.3 2.2-2.4M13.2 16.6h3.6" stroke="#111827" stroke-width="2.1"/></g>',
   star: '<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>',
   sparkle: '<path d="M12 3c.8 4.2 2.8 6.2 7 7-4.2.8-6.2 2.8-7 7-.8-4.2-2.8-6.2-7-7 4.2-.8 6.2-2.8 7-7z"/><path d="M19 15c.3 1.6 1 2.3 2.5 2.5-1.5.3-2.2 1-2.5 2.5-.3-1.5-1-2.2-2.5-2.5 1.5-.2 2.2-.9 2.5-2.5z"/>',
   bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
