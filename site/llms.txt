@@ -1,0 +1,14 @@
+# CRAWLR
+
+> CRAWLR (pub-crawler.uk) is a web app for running pub crawls in the UK: teams, a rule or challenge for every pub, a live leaderboard, a ref mode with big buttons that works without signal, spin-the-wheel dares, secret missions, optional pub golf scoring, awards, shared photos, a team reveal and a winners poster. Players join by scanning a QR code and typing their name; nothing to download.
+
+Made by Isotopic Studios in Newcastle upon Tyne. 18+ only; soft drinks count for every challenge.
+
+## Plans (one-off payment per crawl, no subscription)
+- Free: up to 3 teams, 8 players, 1 ref, no photos.
+- Group (£9.99): unlimited teams, up to 10 players, 2 refs, photos. For stag and hen dos, birthdays, mates.
+- Society (£15): unlimited teams, players and refs, photos, the society's name on the reveal, recap and poster. For university societies.
+- A paid crawl stays open for 20 days.
+
+## Pages
+- [Home](https://pub-crawler.uk/): what it does, how it works, pricing and FAQ

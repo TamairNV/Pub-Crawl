@@ -33,12 +33,23 @@ def icon(m):
           f'stroke-linecap="round" stroke-linejoin="round">{body}</svg></span>')
 
 
-html = open(os.path.join(HERE, 'index.src.html')).read()
-html = re.sub(r'\{\{icon:(\w+)(?::(\w+))?\}\}', icon, html)
-html = html.replace('{{APP}}', APP_URL)
 out = os.path.join(HERE, 'public')
 os.makedirs(out, exist_ok=True)
-open(os.path.join(out, 'index.html'), 'w').write(html)
+for src, dst in (('index.src.html', 'index.html'), ('404.src.html', '404.html')):
+  html = open(os.path.join(HERE, src)).read()
+  html = re.sub(r'\{\{icon:(\w+)(?::(\w+))?\}\}', icon, html)
+  html = html.replace('{{APP}}', APP_URL)
+  open(os.path.join(out, dst), 'w').write(html)
+for f in ('robots.txt', 'llms.txt', 'og-image.png'):
+  if os.path.exists(os.path.join(HERE, f)):
+    shutil.copy(os.path.join(HERE, f), os.path.join(out, f))
+import datetime
+today = datetime.date.today().isoformat()
+open(os.path.join(out, 'sitemap.xml'), 'w').write(
+  '<?xml version="1.0" encoding="UTF-8"?>\n'
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+  f'  <url><loc>https://pub-crawler.uk/</loc><lastmod>{today}</lastmod></url>\n'
+  '</urlset>\n')
 shutil.copy(os.path.join(HERE, 'site.css'), os.path.join(out, 'site.css'))
 for f in ('favicon.ico', 'icon.svg', 'apple-touch-icon.png'):  # same icons as the app
   shutil.copy(os.path.join(HERE, '..', 'public', f), os.path.join(out, f))

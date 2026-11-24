@@ -157,3 +157,7 @@ details p { padding: 0 .2rem 1rem; color: #374151; font-size: 1.08rem; }
   .cta-row .btn { flex: 1 1 100%; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .ph-pop { animation: none; } .btn { transition: none; } }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.err-page { min-height: 70vh; display: grid; place-items: center; text-align: center; padding: 2rem 16px; }
+.err-page h1 { font-size: clamp(3rem, 14vw, 6rem); text-transform: uppercase; -webkit-text-stroke: 2px var(--ink); text-shadow: 4px 4px 0 var(--yellow); }
+.err-page p { font-size: 1.2rem; color: #d1d5db; margin: .8rem 0 1.6rem; }

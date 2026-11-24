@@ -1,0 +1,5 @@
+# CRAWLR marketing site. Everyone welcome, including AI search crawlers.
+User-agent: *
+Allow: /
+
+Sitemap: https://pub-crawler.uk/sitemap.xml

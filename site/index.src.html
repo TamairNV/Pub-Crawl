@@ -8,6 +8,18 @@
 <meta property="og:title" content="CRAWLR · Run the pub crawl everyone talks about">
 <meta property="og:description" content="Teams, rules for every pub, a live leaderboard and a ref with big buttons. Players just scan a QR code.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://pub-crawler.uk/">
+<meta property="og:site_name" content="CRAWLR">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://pub-crawler.uk/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CRAWLR: a live pub crawl leaderboard on a phone">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CRAWLR · Run the pub crawl everyone talks about">
+<meta name="twitter:description" content="Teams, rules for every pub, a live leaderboard and a ref with big buttons. Players just scan a QR code.">
+<meta name="twitter:image" content="https://pub-crawler.uk/og-image.png">
+<link rel="canonical" href="https://pub-crawler.uk/">
 <meta name="theme-color" content="#1f2937">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -16,6 +28,45 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://pub-crawler.uk/#org",
+      "name": "Isotopic Studios",
+      "url": "https://pub-crawler.uk/",
+      "logo": "https://pub-crawler.uk/apple-touch-icon.png",
+      "brand": { "@type": "Brand", "name": "CRAWLR" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://pub-crawler.uk/#website",
+      "url": "https://pub-crawler.uk/",
+      "name": "CRAWLR",
+      "inLanguage": "en-GB",
+      "publisher": { "@id": "https://pub-crawler.uk/#org" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://pub-crawler.uk/#app",
+      "name": "CRAWLR",
+      "description": "Pub crawl app: teams, a rule for every pub, a live leaderboard, a ref mode with big buttons, spin-the-wheel dares, awards and shared photos. Players join by scanning a QR code; no download.",
+      "applicationCategory": "EntertainmentApplication",
+      "operatingSystem": "Any (web browser)",
+      "url": "https://pub-crawler.uk/",
+      "image": "https://pub-crawler.uk/og-image.png",
+      "publisher": { "@id": "https://pub-crawler.uk/#org" },
+      "offers": [
+        { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "GBP", "description": "Up to 3 teams, 8 players and 1 ref" },
+        { "@type": "Offer", "name": "Group", "price": "9.99", "priceCurrency": "GBP", "description": "One crawl: unlimited teams, up to 10 players, 2 refs, photos" },
+        { "@type": "Offer", "name": "Society", "price": "15.00", "priceCurrency": "GBP", "description": "One crawl: unlimited teams, players and refs, photos, your society's name on the posters" }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -62,7 +113,8 @@
   </div>
 </section>
 
-<section class="who">
+<section class="who" aria-labelledby="who-title">
+  <h2 id="who-title" class="sr-only">Who it's for</h2>
   <div class="who-card">{{icon:users}}<h3>Uni societies</h3><p>Freshers, socials and end-of-term crawls with 60 people, five refs and your society's name on the posters.</p></div>
   <div class="who-card">{{icon:party:orange}}<h3>Stags and hens</h3><p>Dares on the wheel, forfeits at every pub and a winners poster for the group chat.</p></div>
   <div class="who-card">{{icon:cheers:orange}}<h3>Birthdays and mates</h3><p>A night out with a bit of structure. Free for small groups.</p></div>
@@ -152,6 +204,7 @@
 
 <footer class="foot">
   <div class="logo small-logo">CRAWLR</div>
+  <p>CRAWLR is made in Newcastle upon Tyne by Isotopic Studios.</p>
   <p>18+ only. Please drink responsibly. <a href="https://www.drinkaware.co.uk/" rel="noopener">drinkaware.co.uk</a></p>
   <p><a data-app="/terms" href="{{APP}}/terms">Terms</a> · <a data-app="/privacy" href="{{APP}}/privacy">Privacy</a> · © 2026 Isotopic Studios</p>
 </footer>
