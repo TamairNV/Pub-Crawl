@@ -74,6 +74,8 @@ def create_app():
   app.register_blueprint(missions)
   from .route import route
   app.register_blueprint(route)
+  from .hunt import hunt
+  app.register_blueprint(hunt)
 
   @app.after_request
   def set_security_headers(response):

@@ -226,9 +226,9 @@ import json
 import random
 import uuid as _uuid
 
-FEATURES = ('teams', 'general_rules', 'pub_rules', 'wheel', 'awards', 'photos', 'qr_join', 'pub_golf', 'welfare')
+FEATURES = ('teams', 'general_rules', 'pub_rules', 'wheel', 'awards', 'photos', 'qr_join', 'pub_golf', 'welfare', 'hunt')
 # Crawls made before switches existed keep everything on, except modes added later that change how a crawl plays
-OFF_BY_DEFAULT = ('pub_golf',)
+OFF_BY_DEFAULT = ('pub_golf', 'hunt')
 LEGACY_FEATURES = {f: f not in OFF_BY_DEFAULT for f in FEATURES}
 
 

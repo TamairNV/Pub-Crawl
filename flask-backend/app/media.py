@@ -156,6 +156,12 @@ def _finish(file_uuid, src_path, ext, user_id, event_id, meta):
     lng = lng if lng is not None else meta.get('longitude')
     _run("INSERT INTO Photo (id, user_id, event_id, time_taken, latitude, longitude) VALUES (%s,%s,%s,%s,%s,%s)",
          [rel, user_id, event_id, taken, lat, lng])
+    if meta.get('hunt_mission_id'):
+      try:
+        from .hunt import submit_photo
+        submit_photo(event_id, meta['hunt_mission_id'], user_id, rel)
+      except Exception as e:
+        print(f"media: hunt submission failed: {e}")
     _set_status(file_uuid, 'done')
   except Exception as e:
     print(f"media: processing {file_uuid} failed: {e}")
@@ -237,7 +243,7 @@ def upload_chunk():
     _set_status(file_uuid, 'error', 'File too big')
     return jsonify({"status": "failed", "received": "File too big"}), 400
   _set_status(file_uuid, 'processing')
-  meta = {'time_taken': f.get('time_taken') or None,
+  meta = {'hunt_mission_id': f.get('hunt_mission_id') or None, 'time_taken': f.get('time_taken') or None,
           'latitude': _float_or_none(f.get('latitude')), 'longitude': _float_or_none(f.get('longitude'))}
   threading.Thread(target=_finish, args=(file_uuid, src, ext, session['user_id'], event_id, meta), daemon=True).start()
   return jsonify({"status": "success", "received": {"processing": True}})

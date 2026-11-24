@@ -11,12 +11,13 @@ import { ClaimAccountComponent } from '../shared/claim-account';
 import { PubGolfComponent } from '../shared/pub-golf';
 import { WelfareComponent } from '../shared/welfare';
 import { RouteMakerComponent } from '../shared/route-maker';
+import { HuntComponent } from '../shared/hunt';
 
 
 @Component({
   selector: 'app-ref',
   standalone: true,
-  imports: [IconComponent, CommonModule, FormsModule, RouterLink, PlayerMiniEventsComponent, ClaimAccountComponent, PubGolfComponent, WelfareComponent, RouteMakerComponent],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink, PlayerMiniEventsComponent, ClaimAccountComponent, PubGolfComponent, WelfareComponent, RouteMakerComponent, HuntComponent],
   templateUrl: './eventPlay.html',
   styleUrl: './eventPlay.css'
 })
@@ -72,10 +73,11 @@ export class EventPlay implements OnInit, OnDestroy {
   photosOn = true;
   golfOn = false;
   welfareOn = false;
+  huntOn = false;
 
   loadFeatures() {
     this.http.post('/api/event-features', { event_id: this.currentEventID }).subscribe({
-      next: (res: any) => { if (res.status === 'success') { this.photosOn = !!res.received?.photos; this.golfOn = !!res.received?.pub_golf; this.welfareOn = !!res.received?.welfare; this.cdr.detectChanges(); } },
+      next: (res: any) => { if (res.status === 'success') { this.photosOn = !!res.received?.photos; this.golfOn = !!res.received?.pub_golf; this.welfareOn = !!res.received?.welfare; this.huntOn = !!res.received?.hunt; this.cdr.detectChanges(); } },
       error: () => {}
     });
   }

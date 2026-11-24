@@ -49,6 +49,8 @@
 
   <app-welfare *ngIf="welfareOn && currentEventID" mode="player" [eventId]="currentEventID"></app-welfare>
 
+  <app-hunt *ngIf="huntOn && currentEventID" mode="player" [eventId]="currentEventID"></app-hunt>
+
   <app-pub-golf *ngIf="golfOn && currentEventID" mode="player" [eventId]="currentEventID"></app-pub-golf>
 
   <app-player-mini-events
