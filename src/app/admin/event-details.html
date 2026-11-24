@@ -18,7 +18,13 @@
 
   <!-- What this crawl uses: switched-off features disappear from this page and from the players' screens -->
   <section class="admin-card features-card">
-    <h2>This crawl has</h2>
+    <h2>Type of crawl</h2>
+    <div class="game-types">
+      <button type="button" *ngFor="let g of gameTypes" class="game-type" [class.on]="gameType === g.key" (click)="setGameType(g.key)">
+        <app-icon [name]="g.icon" tone="orange"></app-icon> {{ g.label }}
+      </button>
+    </div>
+    <h2>Extras</h2>
     <div class="feature-chips">
       <button type="button" *ngFor="let f of featureList" class="feature-chip" [class.on]="features[f.key]" [class.locked]="isLocked(f.key)" (click)="toggleFeature(f.key)">
         <app-icon [name]="isLocked(f.key) ? 'lock' : (features[f.key] ? 'check' : 'plus')"></app-icon> {{ f.label }}
@@ -349,6 +355,7 @@
     </form>
   </section>
 
+  <app-hunt-route *ngIf="gameType === 'hunt' && currentEventID" mode="setup" [eventId]="currentEventID"></app-hunt-route>
   <app-hunt *ngIf="features['hunt'] && currentEventID" mode="setup" [eventId]="currentEventID"></app-hunt>
 
   <app-welfare *ngIf="features['welfare'] && currentEventID" mode="setup" [eventId]="currentEventID"></app-welfare>

@@ -444,3 +444,8 @@ textarea.form-control {
 .acct-legend { display: flex; flex-direction: column; gap: .35rem; font-size: .9rem; font-weight: 700; color: #4b5563; margin: 0 0 .7rem; }
 .item-info { flex-wrap: wrap; }
 .make-ref { white-space: nowrap; }
+
+.game-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-bottom: 1rem; }
+.game-type { display: flex; flex-direction: column; align-items: center; gap: .3rem; min-height: 72px; padding: .5rem; border: 3px solid #111827; border-radius: 12px;
+  background: #fff; font-weight: 900; font-family: inherit; color: #111827; cursor: pointer; --icon-size: 1.6rem; text-align: center; }
+.game-type.on { background: #fef3c7; box-shadow: 3px 3px 0 #111827; }

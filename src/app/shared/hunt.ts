@@ -8,10 +8,10 @@ import { uploadOne } from './upload-one';
 // Hunt mode. 'setup': missions + packs. 'player': missions for my team (photo / answer / show the ref) and the
 // hunt table. 'ref': judging queue, flash missions, hunt table.
 interface Mission { id: string; title: string; description: string | null; kind: 'photo' | 'text' | 'ref'; points: number;
-  answers?: string | null; flash_until?: string; flash_open?: boolean; flash_seconds?: number; unlocked?: boolean; pub_id?: string | null; pub?: string | null }
+  answers?: string | null; flash_until?: string; flash_open?: boolean; flash_seconds?: number; unlocked?: boolean; pub_id?: string | null; pub?: string | null; scope?: 'flash' | 'bounty' | 'location' | 'side'; claimed_by?: string | null }
 interface Sub { id: string; mission_id: string; team: string | null; colour: string | null; by: string; status: string; bonus: number;
   answer: string | null; photo: string | null; thumb: string | null; mine: boolean }
-interface HState { missions: Mission[]; rollout: 'start' | 'pub' | 'manual'; locked_count: number; pubs: { id: string; name: string }[]; my_team: string | null; my_status: Record<string, string>; board: any[]; can_manage: boolean; feed: Sub[]; queue?: Sub[] }
+interface HState { game_type?: string; missions: Mission[]; rollout: 'start' | 'pub' | 'manual'; locked_count: number; pubs: { id: string; name: string }[]; my_team: string | null; my_status: Record<string, string>; board: any[]; can_manage: boolean; feed: Sub[]; queue?: Sub[] }
 
 @Component({
   selector: 'app-hunt',
@@ -24,7 +24,7 @@ interface HState { missions: Mission[]; rollout: 'start' | 'pub' | 'manual'; loc
       <h2><span class="badge"><app-icon name="target"></app-icon></span> Hunt missions</h2>
       <p class="hint">Teams complete these during the crawl: a photo, a quiz answer, or something the ref sees. Points go to the team.</p>
 
-    <div class="rollout">
+    <div class="rollout" *ngIf="s.game_type !== 'hunt'">
       <span class="r-lbl">Missions appear</span>
       <div class="seg">
         <button type="button" [class.on]="s.rollout === 'start'" (click)="setRollout('start')">All at the start</button>
@@ -41,9 +41,10 @@ interface HState { missions: Mission[]; rollout: 'start' | 'pub' | 'manual'; loc
         <div class="m" *ngFor="let m of s.missions">
           <span class="kind" [class]="m.kind"><app-icon [name]="kindIcon(m.kind)"></app-icon></span>
           <div class="m-txt"><strong>{{ m.title }}</strong><small>{{ kindLabel(m.kind) }} · {{ m.points }} pts<ng-container *ngIf="m.answers"> · answer: {{ m.answers.split('|').join(' / ') }}</ng-container></small></div>
-          <select class="pub-sel" *ngIf="s.rollout === 'pub' && !m.flash_until" [ngModel]="m.pub_id || ''" (ngModelChange)="setPub(m, $event)" [name]="'pub-' + m.id" aria-label="Unlocks at">
-            <option value="">From the start</option>
-            <option *ngFor="let p of s.pubs; let i = index" [value]="p.id">At pub {{ i + 1 }}: {{ p.name }}</option>
+          <span class="tag" *ngIf="s.game_type === 'hunt' && m.scope === 'bounty'">Bounty: first team only</span>
+          <select class="pub-sel" *ngIf="(s.rollout === 'pub' || s.game_type === 'hunt') && !m.flash_until && m.scope !== 'bounty'" [ngModel]="m.pub_id || ''" (ngModelChange)="setPub(m, $event)" [name]="'pub-' + m.id" aria-label="Unlocks at">
+            <option value="">{{ s.game_type === 'hunt' ? 'Side quest: anywhere, all night' : 'From the start' }}</option>
+            <option *ngFor="let p of s.pubs; let i = index" [value]="p.id">{{ s.game_type === 'hunt' ? 'Location task at ' + p.name : 'At pub ' + (i + 1) + ': ' + p.name }}</option>
           </select>
           <span class="tag" *ngIf="s.rollout === 'manual' && !m.unlocked">Hidden until released</span>
           <button type="button" class="x" (click)="del(m)" aria-label="Remove mission"><app-icon name="cross"></app-icon></button>
@@ -56,6 +57,11 @@ interface HState { missions: Mission[]; rollout: 'start' | 'pub' | 'manual'; loc
         </div>
         <input name="t" [(ngModel)]="draft.title" placeholder="Mission (e.g. Team photo with a stranger in a hat)" maxlength="120">
         <input name="a" *ngIf="draft.kind === 'text'" [(ngModel)]="draft.answers" placeholder="Accepted answers, separated by commas" maxlength="400">
+        <select name="scope" *ngIf="s.game_type === 'hunt'" [(ngModel)]="draft.scope" aria-label="Where">
+          <option value="side">Side quest: anywhere, all night</option>
+          <option value="bounty">Bounty: only the first team to do it scores</option>
+          <option *ngFor="let p of s.pubs" [value]="p.id">Location task at {{ p.name }}</option>
+        </select>
         <div class="add-row">
           <label>Points <input name="p" type="number" min="0" max="50" [(ngModel)]="draft.points"></label>
           <button type="submit" class="btn-go" [disabled]="!draft.title.trim()">Add mission</button>
@@ -78,14 +84,16 @@ interface HState { missions: Mission[]; rollout: 'start' | 'pub' | 'manual'; loc
     <ng-container *ngIf="mode === 'player'">
       <h2><span class="badge"><app-icon name="target"></app-icon></span> Hunt <small class="score" *ngIf="myScore !== null">your team: {{ myScore }} pts</small></h2>
       <p class="hint" *ngIf="!s.my_team">Join a team to take part.</p>
-      <p class="locked-hint" *ngIf="s.locked_count"><app-icon name="lock"></app-icon> {{ s.locked_count }} more mission{{ s.locked_count === 1 ? '' : 's' }} {{ s.rollout === 'pub' ? 'unlock at later pubs' : 'to come tonight' }}.</p>
+      <p class="locked-hint" *ngIf="s.locked_count"><app-icon name="lock"></app-icon> {{ s.locked_count }} more mission{{ s.locked_count === 1 ? '' : 's' }} {{ s.game_type === 'hunt' ? 'unlock as your team checks in at each pub' : (s.rollout === 'pub' ? 'unlock at later pubs' : 'to come tonight') }}.</p>
       <div class="pop" *ngIf="popMsg" (click)="popMsg = ''"><app-icon name="bolt"></app-icon> {{ popMsg }}</div>
       <div class="m-list">
         <div class="m" *ngFor="let m of regular" [class.done]="done(m)">
           <span class="kind" [class]="m.kind"><app-icon [name]="kindIcon(m.kind)"></app-icon></span>
-          <div class="m-txt"><strong>{{ m.title }}</strong><small>{{ m.description }}</small><small class="pts">{{ m.points }} pts</small></div>
+          <div class="m-txt"><strong>{{ m.title }}</strong><small>{{ m.description }}</small>
+            <small class="pts">{{ m.points }} pts<ng-container *ngIf="s.game_type === 'hunt'"> · {{ scopeLabel(m) }}</ng-container></small></div>
           <span class="ok" *ngIf="done(m)">{{ statusText(m) }}</span>
-          <ng-container *ngIf="!done(m) && s.my_team"><ng-container *ngTemplateOutlet="act; context: { $implicit: m }"></ng-container></ng-container>
+          <span class="claimed" *ngIf="!done(m) && m.claimed_by">Claimed by {{ m.claimed_by }}</span>
+          <ng-container *ngIf="!done(m) && !m.claimed_by && s.my_team"><ng-container *ngTemplateOutlet="act; context: { $implicit: m }"></ng-container></ng-container>
         </div>
       </div>
       <p class="note" *ngIf="note">{{ note }}</p>
@@ -94,7 +102,7 @@ interface HState { missions: Mission[]; rollout: 'start' | 'pub' | 'manual'; loc
     <!-- REF -->
     <ng-container *ngIf="mode === 'ref'">
       <h2><span class="badge"><app-icon name="target"></app-icon></span> Hunt</h2>
-    <div class="rollout">
+    <div class="rollout" *ngIf="s.game_type !== 'hunt'">
       <span class="r-lbl">Missions appear</span>
       <div class="seg">
         <button type="button" [class.on]="s.rollout === 'start'" (click)="setRollout('start')">All at the start</button>
@@ -217,6 +225,7 @@ interface HState { missions: Mission[]; rollout: 'start' | 'pub' | 'manual'; loc
     .seg button.on { background: #e9d5ff; box-shadow: 2px 2px 0 #111827; }
     .r-hint { display: block; margin-top: .3rem; color: #4b5563; font-weight: 700; }
     .pub-sel { min-height: 40px; font-size: .9rem; max-width: 100%; flex: 1 1 100%; }
+    .claimed { font-weight: 900; color: #6b7280; font-size: .9rem; }
     .tag { font-size: .8rem; font-weight: 900; color: #6b21a8; background: #f3e8ff; border: 2px dashed #6b21a8; border-radius: 999px; padding: .1rem .55rem; }
     .release { background: #fff; border: 2px solid #111827; border-radius: 12px; padding: .6rem; margin-bottom: .8rem; }
     .rel-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .4rem; }
@@ -240,7 +249,7 @@ export class HuntComponent implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
   s: HState | null = null;
   kinds: Mission['kind'][] = ['photo', 'text', 'ref'];
-  draft = { kind: 'photo' as Mission['kind'], title: '', answers: '', points: 2 };
+  draft = { kind: 'photo' as Mission['kind'], title: '', answers: '', points: 2, scope: 'side' };
   flashDraft = { title: '', minutes: 10, points: 5 };
   answers: Record<string, string> = {};
   busyId: string | null = null;
@@ -315,6 +324,10 @@ export class HuntComponent implements OnInit, OnDestroy {
     this.http.post('/api/hunt/release', { event_id: this.eventId, mission_id: m.id }).subscribe({ next: () => this.load() });
   }
 
+  scopeLabel(m: Mission) {
+    return m.scope === 'bounty' ? 'Bounty: first team only' : m.scope === 'location' ? `At ${m.pub}` : m.scope === 'flash' ? 'Flash' : 'Anywhere';
+  }
+
   kindIcon(k: string) { return k === 'photo' ? 'camera' : k === 'text' ? 'note' : 'whistle'; }
   kindLabel(k: string) { return k === 'photo' ? 'Photo' : k === 'text' ? 'Answer' : 'Show the ref'; }
   missionTitle(id: string) { return this.s?.missions.find(m => m.id === id)?.title || 'Mission'; }
@@ -329,7 +342,9 @@ export class HuntComponent implements OnInit, OnDestroy {
   }
   addMission() {
     this.error = '';
-    this.http.post<any>('/api/hunt/mission', { event_id: this.eventId, ...this.draft }).subscribe({
+    const { scope, ...d } = this.draft;
+    const extra = this.s?.game_type === 'hunt' ? { first_only: scope === 'bounty', pub_id: scope !== 'side' && scope !== 'bounty' ? scope : null } : {};
+    this.http.post<any>('/api/hunt/mission', { event_id: this.eventId, ...d, ...extra }).subscribe({
       next: () => { this.draft = { ...this.draft, title: '', answers: '' }; this.load(); },
       error: (e) => { this.error = e?.error?.received || "Couldn't add that mission."; this.cdr.detectChanges(); },
     });

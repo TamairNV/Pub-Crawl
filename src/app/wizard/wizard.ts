@@ -32,9 +32,20 @@ export class NewCrawlWizardComponent implements OnInit {
     { key: 'awards', label: 'Awards', hint: 'Vote for "Legend of the night"' },
     { key: 'photos', label: 'Photos', hint: 'Everyone shares pics on a map' },
     { key: 'qr_join', label: 'QR join', hint: 'Scan, type a name, play' },
-    { key: 'pub_golf', label: 'Pub golf scoring', hint: 'Each pub is a hole with a par. Fewest sips wins' },
-    { key: 'hunt', label: 'Hunt missions', hint: 'Photo and quiz missions teams race to complete' },
   ];
+  gameType: 'rules' | 'golf' | 'hunt' = 'rules';
+  gameTypes = [
+    { key: 'rules' as const, icon: 'scroll', label: 'Rules crawl', hint: 'The classic: crawl rules, a challenge at every pub, the ref scores it live. Add the wheel, missions and awards.' },
+    { key: 'golf' as const, icon: 'flag', label: 'Pub golf', hint: 'Every pub is a hole with a par. Sips plus penalties, lowest score wins.' },
+    { key: 'hunt' as const, icon: 'target', label: 'Scavenger hunt', hint: 'Teams race their own routes with staggered starts: location tasks, side quests, bounties and clue unlocks, then a finale.' },
+  ];
+
+  pickGame(g: 'rules' | 'golf' | 'hunt') {
+    this.gameType = g;
+    if (g === 'hunt') { this.features['teams'] = true; this.features['pub_rules'] = false; }
+    if (g === 'rules') { this.features['pub_rules'] = true; }
+  }
+
   teamCount = 4;
   pubsText = '';
   packs: any[] = [];
@@ -82,7 +93,7 @@ export class NewCrawlWizardComponent implements OnInit {
 
   get wantsRules() { return this.features['general_rules'] || this.features['pub_rules']; }
   get pubs() { return this.pubsText.split('\n').map(p => p.trim()).filter(Boolean); }
-  get lastStep() { return this.wantsRules ? 4 : 3; }
+  get lastStep() { return this.wantsRules ? 5 : 4; }
 
   next() {
     this.error = '';
@@ -121,6 +132,7 @@ export class NewCrawlWizardComponent implements OnInit {
         wheel: this.features['wheel'],
         awards: this.features['awards'],
         features: this.features,
+        game_type: this.gameType,
       }));
       this.router.navigate(['/event-details', eventId]);
     } catch (err: any) {

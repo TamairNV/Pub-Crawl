@@ -50,6 +50,7 @@
   <app-welfare *ngIf="features['welfare'] && currentEventID" mode="ref" [eventId]="currentEventID"
                [pubId]="locationsRules[currentPubIndex]?.id || null"></app-welfare>
 
+  <app-hunt-route *ngIf="features['_game_type'] === $any('hunt') && currentEventID" mode="ref" [eventId]="currentEventID"></app-hunt-route>
   <app-hunt *ngIf="features['hunt'] && currentEventID" mode="ref" [eventId]="currentEventID"></app-hunt>
 
   <app-pub-golf *ngIf="features['pub_golf'] && currentEventID" mode="ref" [eventId]="currentEventID"

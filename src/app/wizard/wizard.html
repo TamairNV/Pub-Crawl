@@ -13,7 +13,15 @@
   </section>
 
   <section class="wiz-card" *ngIf="step === 2">
-    <h2>What do you want?</h2>
+    <h2>What kind of crawl?</h2>
+    <button type="button" *ngFor="let g of gameTypes" class="wiz-option game" [class.on]="gameType === g.key" (click)="pickGame(g.key)">
+      <span class="tick big"><app-icon [name]="g.icon" tone="orange"></app-icon></span>
+      <span class="opt-text"><strong>{{ g.label }}</strong><small>{{ g.hint }}</small></span>
+    </button>
+  </section>
+
+  <section class="wiz-card" *ngIf="step === 3">
+    <h2>Extras</h2>
     <p class="wiz-hint">Tap to switch on or off. You can change this later.</p>
     <button type="button" *ngFor="let f of featureList" class="wiz-option" [class.on]="features[f.key]"
             [class.locked]="f.key === 'photos' && photosLocked" (click)="toggle(f.key)">
@@ -22,7 +30,7 @@
     </button>
   </section>
 
-  <section class="wiz-card" *ngIf="step === 3">
+  <section class="wiz-card" *ngIf="step === 4">
     <ng-container *ngIf="features['teams']">
       <h2>How many teams?</h2>
       <div class="stepper">
@@ -34,11 +42,12 @@
       <p class="wiz-hint" *ngIf="freeTeams !== null">Free crawls have up to {{ freeTeams }} teams and {{ freePlayers }} players. Unlock for more once it's made.</p>
     </ng-container>
     <h2>Which pubs, in order?</h2>
+    <p class="wiz-hint" *ngIf="gameType === 'hunt'">The last pub is everyone's final venue. Teams start at different pubs and meet there at the end.</p>
     <textarea class="wiz-input wiz-area" [(ngModel)]="pubsText" rows="6" placeholder="One per line, e.g.&#10;The Red Lion&#10;The Crown&#10;The Ship"></textarea>
     <p class="wiz-hint">{{ pubs.length ? pubs.length + ' pubs' : 'Optional: you can add pubs later.' }}</p>
   </section>
 
-  <section class="wiz-card" *ngIf="step === 4">
+  <section class="wiz-card" *ngIf="step === 5">
     <h2>Pick a rule pack</h2>
     <button type="button" *ngFor="let p of packs" class="wiz-option pack" [class.on]="packId === p.id" (click)="packId = p.id">
       <span class="tick"><app-icon *ngIf="packId === p.id" name="check"></app-icon></span>

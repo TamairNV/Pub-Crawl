@@ -12,12 +12,13 @@ import { PubGolfComponent } from '../shared/pub-golf';
 import { WelfareComponent } from '../shared/welfare';
 import { RouteMakerComponent } from '../shared/route-maker';
 import { HuntComponent } from '../shared/hunt';
+import { HuntRouteComponent } from '../shared/hunt-route';
 
 
 @Component({
   selector: 'app-ref',
   standalone: true,
-  imports: [IconComponent, CommonModule, FormsModule, RouterLink, RefMiniEventsComponent, PubGolfComponent, WelfareComponent, RouteMakerComponent, HuntComponent],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink, RefMiniEventsComponent, PubGolfComponent, WelfareComponent, RouteMakerComponent, HuntComponent, HuntRouteComponent],
   templateUrl: './ref.html',
   styleUrl: './ref.css'
 })

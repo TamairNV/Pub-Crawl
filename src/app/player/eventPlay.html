@@ -10,7 +10,7 @@
   </div>
 
   <!-- Sticky: the pub we're at now -->
-  <button type="button" class="pub-bar" *ngIf="currentStop" (click)="scrollToStop()">
+  <button type="button" class="pub-bar" *ngIf="currentStop && !isHuntGame" (click)="scrollToStop()">
     <span class="pub-bar-num">{{ currentStop.order_index }}</span>
     <span class="pub-bar-name"><small>Now at</small><strong>{{ currentStop.pubName }}</strong></span>
     <span class="pub-bar-more" *ngIf="currentStop.rules?.[0]?.ruleName">Rule ▾</span>
@@ -28,8 +28,11 @@
   <app-claim-account></app-claim-account>
   <app-notify></app-notify>
 
+  <!-- Scavenger hunt: each team's own route replaces "where the crawl is now" -->
+  <app-hunt-route *ngIf="isHuntGame && currentEventID" mode="player" [eventId]="currentEventID"></app-hunt-route>
+
   <!-- Where the crawl is now (the ref moves this on) -->
-  <div class="dashboard-card" id="current-stop">
+  <div class="dashboard-card" id="current-stop" *ngIf="!isHuntGame">
     <h3>Current Location</h3>
     <div *ngIf="currentStop; else noStop">
       <div class="pub-title">
@@ -46,7 +49,7 @@
     </ng-template>
   </div>
 
-  <app-route-maker *ngIf="currentEventID" mode="next" [eventId]="currentEventID"></app-route-maker>
+  <app-route-maker *ngIf="currentEventID && !isHuntGame" mode="next" [eventId]="currentEventID"></app-route-maker>
 
   <app-welfare *ngIf="welfareOn && currentEventID" mode="player" [eventId]="currentEventID"></app-welfare>
 

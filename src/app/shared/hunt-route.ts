@@ -1,0 +1,204 @@
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
+import { IconComponent } from './icon';
+
+// Scavenger-hunt crawls: each team's own route. 'player': your next stop (or its clue), "We're here", the
+// move-on countdown and the final venue cutoff. 'ref': where every team is, reveal a stuck team's next pub.
+// 'setup': staggered start, clues, minutes per stop, finale cutoff and late penalty, clue per pub.
+interface Stop { pub_id: string; seq: number; name: string | null; clue: string | null; arrived: boolean; arrived_at: string | null; final: boolean }
+interface Route { stops: Stop[]; next_seq: number | null; here_seq: number | null; move_on: { at: string; seconds: number } | null; done: boolean }
+
+@Component({
+  selector: 'app-hunt-route',
+  standalone: true,
+  imports: [CommonModule, FormsModule, IconComponent],
+  template: `
+  <ng-container *ngIf="d?.active">
+    <!-- PLAYER -->
+    <section class="hr" *ngIf="mode === 'player'">
+      <div class="finale" *ngIf="d.final">
+        <app-icon name="flag"></app-icon>
+        <span>Finale at <b>{{ d.final.name }}</b><ng-container *ngIf="d.final.cutoff"> by <b>{{ d.final.cutoff }}</b>. Late teams lose {{ d.settings.late_penalty }} pts</ng-container></span>
+      </div>
+      <p class="hint" *ngIf="!d.route">Join a team to get your route.</p>
+      <ng-container *ngIf="d.route as r">
+        <div class="dots"><span *ngFor="let s of r.stops" [class.done]="s.arrived" [class.here]="s.seq === r.here_seq" [class.final]="s.final">{{ s.seq }}</span></div>
+        <div class="here" *ngIf="hereStop as h"><small>You're at</small><strong>{{ h.name }}</strong>
+          <span class="mo" *ngIf="r.move_on" [class.over]="moveLeft <= 0">{{ moveLeft > 0 ? 'Move on by ' + r.move_on.at + ' (' + mins(moveLeft) + ' left)' : 'Time to move on!' }}</span>
+        </div>
+        <div class="next" *ngIf="nextStop as n">
+          <small>{{ n.final ? 'Final venue' : (r.here_seq ? 'Next stop' : 'First stop') }}</small>
+          <ng-container *ngIf="n.name; else clue">
+            <strong>{{ n.name }}</strong>
+            <button type="button" class="go" (click)="checkin()" [disabled]="busy"><app-icon name="pin"></app-icon> We're here</button>
+          </ng-container>
+          <ng-template #clue>
+            <p class="clue"><app-icon name="note"></app-icon> {{ n.clue }}</p>
+            <form class="ans" (ngSubmit)="solve()">
+              <input name="a" [(ngModel)]="answer" placeholder="Which pub is it?" autocomplete="off">
+              <button type="submit" class="go small" [disabled]="!answer.trim() || busy">Solve</button>
+            </form>
+          </ng-template>
+        </div>
+        <p class="done" *ngIf="r.done"><app-icon name="trophy"></app-icon> Route done! Stay at the final venue for the results.</p>
+      </ng-container>
+      <p class="msg" *ngIf="msg">{{ msg }}</p>
+    </section>
+
+    <!-- REF -->
+    <section class="hr" *ngIf="mode === 'ref'">
+      <h2><span class="badge"><app-icon name="map"></app-icon></span> Teams on the route</h2>
+      <div class="finale" *ngIf="d.final"><app-icon name="flag"></app-icon><span>Finale: <b>{{ d.final.name }}</b><ng-container *ngIf="d.final.cutoff"> by <b>{{ d.final.cutoff }}</b></ng-container></span></div>
+      <div class="team" *ngFor="let t of d.board" [style.--c]="t.colour">
+        <div class="t-main">
+          <strong>{{ t.team }}</strong>
+          <small *ngIf="t.done">Finished{{ t.late ? ' (late)' : '' }}</small>
+          <small *ngIf="!t.done">{{ t.here ? 'At ' + t.here + ' since ' + t.since : 'Not started' }} · next: {{ t.next }} ({{ t.next_seq }}/{{ t.total }})</small>
+          <small class="over" *ngIf="t.move_on && t.move_on.seconds < 0">Overstaying by {{ mins(-t.move_on.seconds) }}</small>
+        </div>
+        <button type="button" class="ghost" *ngIf="t.needs_reveal && !t.done" (click)="reveal(t)">Reveal next pub</button>
+      </div>
+    </section>
+
+    <!-- SETUP -->
+    <section class="hr" *ngIf="mode === 'setup'">
+      <h2><span class="badge"><app-icon name="map"></app-icon></span> Hunt routes</h2>
+      <p class="hint">Teams go at their own pace. The last pub is everyone's final venue.</p>
+      <div class="opts">
+        <label>Start
+          <select [(ngModel)]="d.settings.stagger" (ngModelChange)="save({ stagger: $event })">
+            <option value="rotate">Staggered: each team starts at a different pub</option>
+            <option value="reverse">Every other team does the route backwards</option>
+            <option value="same">Everyone in the same order</option>
+          </select></label>
+        <label>Next pub
+          <select [(ngModel)]="d.settings.reveal" (ngModelChange)="save({ reveal: $event })">
+            <option value="show">Shown straight away</option>
+            <option value="clue">Hidden until the team solves a clue</option>
+          </select></label>
+        <label>Minutes per pub <input type="number" min="10" max="180" [(ngModel)]="d.settings.stop_minutes" (change)="save({ stop_minutes: d.settings.stop_minutes })"></label>
+        <label>Finale cutoff <input type="time" [(ngModel)]="d.settings.cutoff" (change)="save({ cutoff: d.settings.cutoff })"></label>
+        <label>Late penalty (pts) <input type="number" min="0" max="50" [(ngModel)]="d.settings.late_penalty" (change)="save({ late_penalty: d.settings.late_penalty })"></label>
+      </div>
+      <div class="clues" *ngIf="d.settings.reveal === 'clue' && d.pubs">
+        <h3>Clues</h3>
+        <p class="hint">A riddle for each pub. Teams type the answer (the pub's name works by default). The first pub is always shown.</p>
+        <div class="clue-row" *ngFor="let p of d.pubs; let i = index">
+          <span class="num">{{ i + 1 }}</span>
+          <div class="cl">
+            <strong>{{ p.name }}</strong>
+            <input [(ngModel)]="p.clue" (blur)="saveClue(p)" placeholder="e.g. Where a ship's front meets a royal head" maxlength="300">
+            <input [(ngModel)]="p.clue_answers" (blur)="saveClue(p)" placeholder="Extra accepted answers, comma separated (optional)" maxlength="300">
+          </div>
+        </div>
+      </div>
+      <button type="button" class="ghost" (click)="rebuild()">Reshuffle team routes</button>
+      <p class="msg" *ngIf="msg">{{ msg }}</p>
+    </section>
+  </ng-container>
+  `,
+  styles: [`
+    :host { display: block; font-family: "Nunito", sans-serif; }
+    .hr { background: #fff7ed; color: #111827; border: 3px solid #111827; border-radius: 16px; box-shadow: 4px 4px 0 #fb923c; padding: 1rem; margin: 0 0 1.2rem; }
+    h2 { margin: 0 0 .6rem; font-size: 1.3rem; font-weight: 900; display: flex; align-items: center; gap: .5rem; }
+    h3 { margin: .9rem 0 .3rem; font-size: 1rem; font-weight: 900; text-transform: uppercase; }
+    .badge { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fdba74; border: 3px solid #111827; --icon-size: 1.2rem; }
+    .hint { margin: .2rem 0 .7rem; color: #4b5563; font-weight: 700; font-size: .95rem; }
+    .finale { display: flex; gap: .5rem; align-items: center; background: #111827; color: #f0f8ff; border-radius: 12px; padding: .5rem .7rem; margin-bottom: .8rem; font-weight: 800; --icon-size: 1.2rem; }
+    .finale b { color: #fbbf24; }
+    .dots { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .7rem; }
+    .dots span { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #111827; display: grid; place-items: center; font-weight: 900; background: #fff; font-size: .9rem; }
+    .dots span.done { background: #bbf7d0; } .dots span.here { background: #fbbf24; } .dots span.final { border-style: dashed; }
+    .here, .next { background: #fff; border: 2px solid #111827; border-radius: 12px; padding: .6rem .7rem; margin-bottom: .6rem; display: flex; flex-direction: column; gap: .3rem; }
+    .here small, .next small { font-weight: 900; text-transform: uppercase; font-size: .75rem; letter-spacing: .05em; color: #c2410c; }
+    .here strong, .next strong { font-size: 1.35rem; font-weight: 900; }
+    .mo { font-weight: 800; color: #4b5563; } .mo.over, .over { color: #b91c1c; font-weight: 900; }
+    .go { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 54px; border: 3px solid #111827; border-radius: 12px; background: #fbbf24;
+      font-weight: 900; font-size: 1.15rem; font-family: inherit; color: #111827; box-shadow: 3px 3px 0 #111827; cursor: pointer; }
+    .go.small { min-height: 46px; font-size: 1rem; padding: 0 .9rem; }
+    .clue { margin: 0; font-weight: 800; font-size: 1.1rem; display: flex; gap: .4rem; }
+    .ans { display: flex; gap: .4rem; } .ans input { flex: 1; min-width: 0; }
+    input, select { min-height: 44px; padding: .4rem .6rem; border: 2px solid #111827; border-radius: 10px; font-weight: 800; font-size: max(16px, 1rem); font-family: inherit; background: #fff; color: #111827; box-sizing: border-box; }
+    .done { font-weight: 900; color: #15803d; display: flex; gap: .4rem; align-items: center; }
+    .msg { margin: .5rem 0 0; font-weight: 800; color: #9a3412; }
+    .team { display: flex; align-items: center; gap: .6rem; background: #fff; border: 2px solid #111827; border-left: 8px solid var(--c); border-radius: 12px; padding: .5rem .6rem; margin-bottom: .45rem; }
+    .t-main { flex: 1; min-width: 0; } .t-main strong { display: block; } .t-main small { display: block; color: #4b5563; font-weight: 700; }
+    .ghost { min-height: 42px; padding: 0 .8rem; border: 2px solid #111827; border-radius: 10px; background: #fff; font-weight: 900; font-family: inherit; color: #111827; cursor: pointer; }
+    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-bottom: .8rem; }
+    .opts label { display: flex; flex-direction: column; gap: .2rem; font-weight: 900; font-size: .85rem; }
+    .opts label:nth-child(-n+2) { grid-column: 1 / -1; }
+    .clue-row { display: flex; gap: .6rem; margin-bottom: .6rem; }
+    .num { width: 28px; height: 28px; border-radius: 50%; background: #fb923c; border: 2px solid #111827; display: grid; place-items: center; font-weight: 900; flex: none; }
+    .cl { flex: 1; display: flex; flex-direction: column; gap: .3rem; }
+  `]
+})
+export class HuntRouteComponent implements OnInit, OnDestroy {
+  @Input({ required: true }) eventId!: string;
+  @Input() mode: 'player' | 'ref' | 'setup' = 'player';
+  private http = inject(HttpClient);
+  private cdr = inject(ChangeDetectorRef);
+  d: any = null;
+  answer = '';
+  busy = false;
+  msg = '';
+  private loadedAt = Date.now();
+  private timer: any;
+  private tick: any;
+
+  get hereStop(): Stop | null { const r: Route = this.d?.route; return r?.stops.find(s => s.seq === r.here_seq) || null; }
+  get nextStop(): Stop | null { const r: Route = this.d?.route; return r?.stops.find(s => s.seq === r.next_seq) || null; }
+  get moveLeft() { const mo = this.d?.route?.move_on; return mo ? mo.seconds - Math.floor((Date.now() - this.loadedAt) / 1000) : 0; }
+  mins(s: number) { const m = Math.max(0, Math.round(s / 60)); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m} min`; }
+
+  ngOnInit() {
+    this.load();
+    if (this.mode !== 'setup') {
+      this.timer = setInterval(() => this.load(), 15000);
+      this.tick = setInterval(() => this.cdr.detectChanges(), 30000);
+    }
+  }
+  ngOnDestroy() { clearInterval(this.timer); clearInterval(this.tick); }
+
+  load() {
+    this.http.post<any>('/api/hunt/route', { event_id: this.eventId }).subscribe({
+      next: (r) => { this.d = r.received; this.loadedAt = Date.now(); this.cdr.detectChanges(); }, error: () => {},
+    });
+  }
+
+  checkin() {
+    this.busy = true; this.msg = '';
+    this.http.post<any>('/api/hunt/checkin', { event_id: this.eventId }).subscribe({
+      next: (r) => {
+        this.busy = false; const x = r.received;
+        this.msg = x.late ? `Checked in, but after the cutoff: -${this.d.settings.late_penalty} pts.` :
+          (x.tasks ? `Checked in at ${x.pub}. ${x.tasks} location task${x.tasks === 1 ? '' : 's'} unlocked!` : `Checked in at ${x.pub}.`);
+        try { navigator.vibrate?.(30); } catch { /* not supported */ }
+        this.load();
+      },
+      error: (e) => { this.busy = false; this.msg = e?.error?.received || "Couldn't check in."; this.cdr.detectChanges(); },
+    });
+  }
+
+  solve() {
+    this.busy = true;
+    this.http.post<any>('/api/hunt/solve-clue', { event_id: this.eventId, answer: this.answer }).subscribe({
+      next: (r) => { this.busy = false; this.msg = r.received.correct ? `Solved! Next stop: ${r.received.pub}` : 'Not that one. Try again.'; this.answer = ''; this.load(); },
+      error: () => { this.busy = false; },
+    });
+  }
+
+  reveal(t: any) { this.http.post('/api/hunt/reveal', { event_id: this.eventId, team_id: t.team_id }).subscribe({ next: () => this.load() }); }
+
+  save(v: any) {
+    this.http.post<any>('/api/hunt/route-settings', { event_id: this.eventId, settings: v }).subscribe({
+      next: () => { this.msg = 'Saved'; this.cdr.detectChanges(); setTimeout(() => { this.msg = ''; this.cdr.detectChanges(); }, 1500); this.load(); },
+    });
+  }
+  saveClue(p: any) { this.http.post('/api/hunt/set-clue', { event_id: this.eventId, pub_id: p.id, clue: p.clue, answers: p.clue_answers }).subscribe(); }
+  rebuild() {
+    if (!confirm("Reshuffle every team's route? Check-ins so far are cleared.")) return;
+    this.http.post('/api/hunt/route-settings', { event_id: this.eventId, settings: {}, rebuild: true }).subscribe({ next: () => { this.msg = 'Routes reshuffled.'; this.load(); } });
+  }
+}

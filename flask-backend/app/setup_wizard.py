@@ -200,6 +200,9 @@ def quick_setup():
 
   if isinstance(data.get('features'), dict):
     set_features(event_id, data['features'])
+  if data.get('game_type') in ('rules', 'golf', 'hunt'):
+    from .hunt_routes import apply_game_type
+    apply_game_type(event_id, data['game_type'])
 
   extras = []
   if data.get('wheel'):
@@ -266,6 +269,8 @@ def event_features():
     return jsonify({"status": "failed", "received": "Forbidden"}), 403
   out = get_features(event_id)
   out['_locked'] = _locked(event_id)
+  from .hunt_routes import game_type
+  out['_game_type'] = game_type(event_id)
   return jsonify({"status": "success", "received": out})
 
 

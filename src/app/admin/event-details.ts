@@ -13,6 +13,7 @@ import { PubGolfComponent } from '../shared/pub-golf';
 import { WelfareComponent } from '../shared/welfare';
 import { RouteMakerComponent } from '../shared/route-maker';
 import { HuntComponent } from '../shared/hunt';
+import { HuntRouteComponent } from '../shared/hunt-route';
 import { IconComponent } from '../shared/icon';
 
 // Colours offered for new teams, in order
@@ -22,7 +23,7 @@ const TEAM_NAMES = ['Red', 'Blue', 'Green', 'Yellow', 'Purple', 'Pink', 'Teal', 
 @Component({
   selector: 'app-event-details',
   standalone: true,
-  imports: [IconComponent, CommonModule, FormsModule, RouterLink, MiniEventsSetupComponent, PasswordRevealComponent, UnlockCrawlComponent, IdeasComponent, PubGolfComponent, WelfareComponent, RouteMakerComponent, HuntComponent],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink, MiniEventsSetupComponent, PasswordRevealComponent, UnlockCrawlComponent, IdeasComponent, PubGolfComponent, WelfareComponent, RouteMakerComponent, HuntComponent, HuntRouteComponent],
   templateUrl: './event-details.html',
   styleUrl: './event-details.css'
 })
@@ -133,10 +134,22 @@ export class EventDetailsComponent implements OnInit {
   featureList = [
     { key: 'teams', label: 'Teams' }, { key: 'general_rules', label: 'Crawl rules' }, { key: 'pub_rules', label: 'Pub rules' },
     { key: 'wheel', label: 'Spin the wheel' }, { key: 'awards', label: 'Awards' }, { key: 'photos', label: 'Photos' },
-    { key: 'qr_join', label: 'QR join' }, { key: 'pub_golf', label: 'Pub golf' }, { key: 'welfare', label: 'Welfare kit' }, { key: 'hunt', label: 'Hunt missions' },
+    { key: 'qr_join', label: 'QR join' }, { key: 'welfare', label: 'Welfare kit' }, { key: 'hunt', label: 'Hunt missions' },
   ];
   noPhoneName = '';
   lockedFeatures: string[] = [];
+  gameType: 'rules' | 'golf' | 'hunt' = 'rules';
+  gameTypes = [
+    { key: 'rules' as const, icon: 'scroll', label: 'Rules crawl' },
+    { key: 'golf' as const, icon: 'flag', label: 'Pub golf' },
+    { key: 'hunt' as const, icon: 'target', label: 'Scavenger hunt' },
+  ];
+  setGameType(g: 'rules' | 'golf' | 'hunt') {
+    if (g === this.gameType) return;
+    this.http.post('/api/set-game-type', { event_id: this.currentEventID, game_type: g }).subscribe({
+      next: () => { this.gameType = g; this.loadFeatures(); this.flash(`Now a ${this.gameTypes.find(x => x.key === g)!.label.toLowerCase()}`); },
+    });
+  }
   @ViewChild(UnlockCrawlComponent) unlockCard?: UnlockCrawlComponent;
   @ViewChild(RouteMakerComponent) routeMaker?: RouteMakerComponent;
 
@@ -221,8 +234,8 @@ export class EventDetailsComponent implements OnInit {
     this.http.post('/api/event-features', { event_id: this.currentEventID }).subscribe({
       next: (res: any) => {
         if (res.status === 'success') {
-          const { _locked, ...f } = res.received || {};
-          this.features = f; this.lockedFeatures = _locked || [];
+          const { _locked, _game_type, ...f } = res.received || {};
+          this.features = f; this.lockedFeatures = _locked || []; this.gameType = _game_type || 'rules';
           this.cdr.detectChanges();
         }
       },
@@ -235,7 +248,7 @@ export class EventDetailsComponent implements OnInit {
     this.features = next;
     this.http.post('/api/set-event-features', { event_id: this.currentEventID, features: { [key]: next[key] } }).subscribe({
       next: (res: any) => {
-        if (res.status === 'success') { const { _locked, ...f } = res.received || {}; this.features = f; this.lockedFeatures = _locked || []; }
+        if (res.status === 'success') { const { _locked, _game_type, ...f } = res.received || {}; this.features = f; this.lockedFeatures = _locked || []; }
         this.cdr.detectChanges();
       },
       error: () => { this.loadFeatures(); }

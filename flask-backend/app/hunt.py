@@ -79,7 +79,7 @@ ROLLOUTS = ('start', 'pub', 'manual')
 
 
 def _missions(event_id):
-  return _run("SELECT id, title, description, kind, answers, points, flash_until, sort_order, pub_id, released_at FROM HuntMission "
+  return _run("SELECT id, title, description, kind, answers, points, flash_until, sort_order, pub_id, released_at, first_only FROM HuntMission "
               "WHERE event_id = %s ORDER BY flash_until IS NULL, sort_order, created_at", [event_id]) or []
 
 
@@ -114,12 +114,28 @@ def _unlocked(m, rollout, pub_index, cur_index):
   return True
 
 
-def visible_missions(event_id):
+def _unlocker(event_id, team_id=None):
+  """A function m -> bool: is this mission open for this team right now?"""
+  from .hunt_routes import game_type, arrived_pubs
+  if game_type(event_id) == 'hunt':
+    here = arrived_pubs(event_id, team_id)
+    return lambda m: bool(m['flash_until'] or m['released_at'] or not m['pub_id'] or m['pub_id'] in here)
   rollout = _rollout(event_id)
   pubs = _pubs(event_id)
   idx = {p['id']: i for i, p in enumerate(pubs)}
   cur = _current_index(event_id, pubs)
-  return [m for m in _missions(event_id) if _unlocked(m, rollout, idx, cur)]
+  return lambda m: _unlocked(m, rollout, idx, cur)
+
+
+def visible_missions(event_id, team_id=None):
+  ok = _unlocker(event_id, team_id)
+  return [m for m in _missions(event_id) if ok(m)]
+
+
+def _claimed_by(mission_id):
+  rows = _run("SELECT t.name FROM HuntSubmission s LEFT JOIN Team t ON t.id = s.team_id WHERE s.mission_id = %s "
+              "AND s.status IN ('approved', 'pending') ORDER BY s.created_at LIMIT 1", [mission_id]) or []
+  return (rows[0]['name'] or 'another team') if rows else None
 
 
 def _mission_out(m, now, manager):
@@ -142,13 +158,15 @@ def state():
   now = datetime.now()
   rollout = _rollout(event_id)
   pubs = _pubs(event_id)
-  pidx = {p['id']: i for i, p in enumerate(pubs)}
-  cur = _current_index(event_id, pubs)
+  from .hunt_routes import game_type
+  gtype = game_type(event_id)
+  my_team_early = _team_of(event_id, session['user_id'])
+  ok = _unlocker(event_id, my_team_early)
   all_missions = _missions(event_id)
   missions = []
   locked_count = 0
   for m in all_missions:
-    open_now = _unlocked(m, rollout, pidx, cur)
+    open_now = ok(m) if not (manager and gtype == 'hunt') else True
     if not open_now and not manager:
       locked_count += 1
       continue
@@ -156,6 +174,9 @@ def state():
     out_m['unlocked'] = open_now
     out_m['pub_id'] = m['pub_id']
     out_m['pub'] = next((p['name'] for p in pubs if p['id'] == m['pub_id']), None)
+    out_m['scope'] = 'flash' if m['flash_until'] else ('bounty' if m['first_only'] else ('location' if m['pub_id'] else 'side'))
+    if m['first_only']:
+      out_m['claimed_by'] = _claimed_by(m['id'])
     missions.append(out_m)
   subs = _run("SELECT s.id, s.mission_id, s.team_id, s.user_id, s.photo_id, s.answer, s.status, s.bonus, s.created_at, "
               "u.name AS by_name, t.name AS team, t.colour FROM HuntSubmission s JOIN User u ON u.id = s.user_id "
@@ -183,7 +204,7 @@ def state():
     rank = {'approved': 3, 'pending': 2, 'rejected': 1}.get(s['status'], 0)
     if rank > mine.get(s['mission_id'], (0, None))[0]:
       mine[s['mission_id']] = (rank, s['status'])
-  out = {'missions': missions, 'rollout': rollout, 'locked_count': locked_count,
+  out = {'missions': missions, 'rollout': rollout, 'locked_count': locked_count, 'game_type': gtype,
          'pubs': [{'id': p['id'], 'name': p['name']} for p in pubs], 'my_team': my_team, 'my_status': {k: v[1] for k, v in mine.items()},
          'board': sorted(board.values(), key=lambda b: -b['points']), 'can_manage': manager,
          'feed': [sub_out(s) for s in subs if s['photo_id'] and s['status'] != 'rejected'][:40]}
@@ -233,9 +254,9 @@ def save_mission():
     pub_id = data.get('pub_id') or None
     if pub_id and not _run("SELECT 1 FROM Pub WHERE id = %s AND eventID = %s", [pub_id, event_id]):
       pub_id = None
-    _run("INSERT INTO HuntMission (id, event_id, title, description, kind, answers, points, flash_until, sort_order, pub_id, released_at) "
-         "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)", [mid, event_id, title, desc, kind, answers, points, flash, n, pub_id,
-                                                      datetime.now() if flash else None])
+    _run("INSERT INTO HuntMission (id, event_id, title, description, kind, answers, points, flash_until, sort_order, pub_id, released_at, first_only) "
+         "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)", [mid, event_id, title, desc, kind, answers, points, flash, n, pub_id,
+                                                         datetime.now() if flash else None, 1 if data.get('first_only') else 0])
     if flash:
       from .push import notify_event
       notify_event(event_id, f"Flash mission: {title}", f"{data.get('flash_minutes')} minutes, {points} pts. Go!", exclude=session.get('user_id'))
@@ -263,15 +284,19 @@ def add_pack():
   return jsonify({"status": "success", "received": {"added": added}})
 
 
-def _open_mission(event_id, mission_id):
+def _open_mission(event_id, mission_id, team_id=None):
   rows = _run("SELECT * FROM HuntMission WHERE id = %s AND event_id = %s", [mission_id, event_id]) or []
   if not rows:
     return None, "Mission not found"
   m = rows[0]
   if m['flash_until'] and m['flash_until'] <= datetime.now():
     return None, "Too late: that flash mission has closed"
-  if not any(v['id'] == mission_id for v in visible_missions(event_id)):
-    return None, "That mission isn't out yet"
+  if not any(v['id'] == mission_id for v in visible_missions(event_id, team_id)):
+    return None, "That mission isn't open for your team yet"
+  if m.get('first_only'):
+    by = _claimed_by(mission_id)
+    if by:
+      return None, f"Too late: {by} claimed that bounty"
   return m, None
 
 
@@ -282,10 +307,10 @@ def _already_done(mission_id, team_id):
 
 def submit_photo(event_id, mission_id, user_id, photo_rel):
   """Called by media.py after a photo for a mission has been processed: counts straight away."""
-  m, err = _open_mission(event_id, mission_id)
+  team = _team_of(event_id, user_id)
+  m, err = _open_mission(event_id, mission_id, team)
   if not m or m['kind'] != 'photo':
     return
-  team = _team_of(event_id, user_id)
   if _already_done(mission_id, team):
     return  # the photo still lands in Photos
   sid = str(uuid.uuid4())
@@ -294,6 +319,14 @@ def submit_photo(event_id, mission_id, user_id, photo_rel):
   if team:
     _run("INSERT INTO TeamPoint (id, event_id, team_id, ref_id, point_number, reason) VALUES (%s,%s,%s,NULL,%s,%s)",
          [str(uuid.uuid4()), event_id, team, int(m['points']), f'hunt:{sid}'])
+  if m.get('first_only'):
+    _bounty_claimed(event_id, m, team)
+
+
+def _bounty_claimed(event_id, m, team):
+  name = ((_run("SELECT name FROM Team WHERE id = %s", [team]) or [{}])[0].get('name')) if team else None
+  from .push import notify_event
+  notify_event(event_id, f"Bounty claimed: {m['title']}", f"{name or 'A team'} got there first.")
 
 
 @hunt.route('/api/hunt/submit', methods=['POST'])
@@ -303,10 +336,10 @@ def submit():
   event_id, mission_id = data.get('event_id'), data.get('mission_id')
   if not _can_view(event_id):
     return jsonify({"status": "failed", "received": "Forbidden"}), 403
-  m, err = _open_mission(event_id, mission_id)
+  team = _team_of(event_id, session['user_id'])
+  m, err = _open_mission(event_id, mission_id, team)
   if not m:
     return jsonify({"status": "failed", "received": err}), 409
-  team = _team_of(event_id, session['user_id'])
   if _already_done(mission_id, team):
     return jsonify({"status": "failed", "received": "Your team has already done this one"}), 409
   sid = str(uuid.uuid4())
@@ -319,6 +352,8 @@ def submit():
          [sid, mission_id, event_id, team, session['user_id'], given, 'approved' if ok else 'rejected'])
     if ok:
       _award(sid, event_id, team, int(m['points']), f'hunt:{sid}')
+      if m.get('first_only'):
+        _bounty_claimed(event_id, m, team)
     return jsonify({"status": "success", "received": {"correct": ok}})
   if m['kind'] == 'ref':
     _run("INSERT INTO HuntSubmission (id, mission_id, event_id, team_id, user_id, status) VALUES (%s,%s,%s,%s,%s,'pending')",
