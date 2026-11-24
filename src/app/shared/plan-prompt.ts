@@ -22,6 +22,7 @@ export class PlanPromptService {
 function eventIdFrom(body: any): string | null {
   if (!body) return null;
   if (body instanceof FormData) {
+    if (body.get('event_id')) return String(body.get('event_id'));
     try { return JSON.parse(String(body.get('metadata') || '{}')).event_id || null; } catch { return null; }
   }
   if (Array.isArray(body)) return body[0]?.eventId || body[0]?.event_id || null;

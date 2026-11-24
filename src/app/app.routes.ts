@@ -1,3 +1,4 @@
+import { GalleryComponent } from './photos/gallery';
 import { Routes } from '@angular/router';
 import {CreateAccountComponent} from './account/create_account'
 import {LoginComponent} from './account/login';
@@ -7,8 +8,6 @@ import {EventDetailsComponent} from './admin/event-details';
 import {RefComponent} from './admin/ref';
 import {PlayerDashboard} from './player/playerDashboard';
 import {EventPlay} from './player/eventPlay';
-import {MapComponent} from './photos/map'
-import {UploadComponent} from './photos/upload';
 import {JoinComponent} from './join/join';
 import {NewCrawlWizardComponent} from './wizard/wizard';
 import {TeamRevealComponent} from './reveal/reveal';
@@ -35,7 +34,7 @@ export const routes: Routes = [
   { path: 'ref/:id', component: RefComponent },
   { path: 'player-dashboard', component: PlayerDashboard },
   { path: 'event-play/:id', component: EventPlay },
-  { path: 'map-view/:id', component: MapComponent },
-  { path: 'upload/:id', component: UploadComponent },
+  { path: 'map-view/:id', component: GalleryComponent },
+  { path: 'upload/:id', component: GalleryComponent },
   { path: '**', redirectTo: '/login' }
 ];

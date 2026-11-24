@@ -119,6 +119,7 @@ LOCK_EXEMPT = {
   '/api/payments/confirm', '/api/recap', '/api/delete-event', '/api/set-society-name', '/api/get-user-events',
   '/api/get-events', '/api/me', '/api/logout-user', '/api/login-user', '/api/create-user', '/api/create-crawl',
   '/api/stripe/webhook', '/api/plans', '/api/rule-packs', '/api/healthz', '/api/payments/checkout',
+  '/api/media/list', '/api/media/zip',
 }
 
 
@@ -155,6 +156,8 @@ def lock_guard():
     rows = _run("SELECT id FROM Event WHERE join_token = %s", [token]) if token else None
     if rows:
       event_ids.add(rows[0]['id'])
+  elif request.form.get('event_id'):
+    event_ids.add(str(request.form.get('event_id')))
   else:
     from .organisers import _event_ids_from_request
     event_ids = _event_ids_from_request()

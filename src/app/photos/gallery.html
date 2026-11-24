@@ -1,0 +1,124 @@
+<div class="gal" (pointermove)="onPointerMove($event)">
+  <header class="gal-top">
+    <button type="button" class="g-btn light small" (click)="back()" aria-label="Back"><app-icon name="arrowLeft"></app-icon> Back</button>
+    <div class="gal-title">
+      <h1>Photos</h1>
+      <small *ngIf="loaded">{{ items.length }} {{ items.length === 1 ? 'photo' : 'photos' }}<ng-container *ngIf="eventName"> · {{ eventName }}</ng-container></small>
+    </div>
+  </header>
+
+  <a class="share-link" *ngIf="shareUrl" [href]="shareUrl" target="_blank" rel="noopener">
+    <app-icon name="camera" tone="orange"></app-icon> <span>This crawl's photos are also on the share site</span> <app-icon name="arrowRight"></app-icon>
+  </a>
+
+  <!-- Photos off or locked for this crawl -->
+  <section class="notice" *ngIf="loaded && !photosOn">
+    <app-icon name="lock"></app-icon>
+    <div>
+      <strong>{{ photosLocked ? 'Photos come with a Group or Society crawl' : 'Photos are switched off for this crawl' }}</strong>
+      <p *ngIf="photosLocked && canManage">Unlock the crawl on its setup page to let everyone share photos.</p>
+      <a *ngIf="canManage" class="g-btn small" [routerLink]="['/event-details', eventId]">Crawl setup</a>
+    </div>
+  </section>
+
+  <!-- Add -->
+  <ng-container *ngIf="photosOn">
+    <label class="add" [class.busy]="uploading">
+      <input type="file" accept="image/*,video/*" multiple (change)="onPick($event)">
+      <app-icon name="camera" tone="orange"></app-icon>
+      <span><strong>Add photos &amp; videos</strong><small>Everyone in the crawl sees them</small></span>
+      <app-icon name="plus"></app-icon>
+    </label>
+
+    <div class="uploads" *ngIf="jobs.length || uploadNote || waitingOnPhone">
+      <div class="bar" *ngIf="uploading"><i [style.width.%]="overall"></i></div>
+      <ul *ngIf="jobs.length">
+        <li *ngFor="let j of jobs" [class]="j.state">
+          <span class="u-name">{{ j.name }}</span>
+          <span class="u-state">
+            <ng-container [ngSwitch]="j.state">
+              <ng-container *ngSwitchCase="'queued'">Waiting</ng-container>
+              <ng-container *ngSwitchCase="'uploading'">{{ j.progress }}%</ng-container>
+              <ng-container *ngSwitchCase="'processing'">Finishing</ng-container>
+              <ng-container *ngSwitchCase="'done'"><app-icon name="check"></app-icon></ng-container>
+              <ng-container *ngSwitchCase="'error'">{{ j.error }}</ng-container>
+            </ng-container>
+          </span>
+        </li>
+      </ul>
+      <p class="u-note" *ngIf="uploadNote">{{ uploadNote }}</p>
+      <p class="u-note" *ngIf="waitingOnPhone && !uploading">{{ waitingOnPhone }} waiting on this phone for signal. <button type="button" class="link" (click)="sendWaiting()">Try now</button></p>
+    </div>
+  </ng-container>
+
+  <!-- Toolbar -->
+  <div class="tools" *ngIf="items.length">
+    <ng-container *ngIf="!selecting">
+      <button type="button" class="g-btn light" (click)="startSelecting()"><app-icon name="check"></app-icon> Select</button>
+      <button type="button" class="g-btn" (click)="zip(null)"><app-icon name="share"></app-icon> Download all</button>
+    </ng-container>
+    <ng-container *ngIf="selecting">
+      <button type="button" class="g-btn light" (click)="selectAll()">{{ selected.size === items.length ? 'Select none' : 'Select all' }}</button>
+      <button type="button" class="g-btn light" (click)="stopSelecting()"><app-icon name="cross"></app-icon> Done</button>
+    </ng-container>
+  </div>
+  <p class="tip" *ngIf="items.length && !selecting">Tip: press and hold a photo, then drag to pick lots at once.</p>
+  <p class="tip" *ngIf="selecting">Tap photos, or drag across them, to pick.</p>
+
+  <p class="empty" *ngIf="loaded && !items.length && photosOn">No photos yet. Be the first: tap <strong>Add photos</strong>.</p>
+
+  <!-- Grid -->
+  <section *ngFor="let g of groups" class="group">
+    <div class="g-head">
+      <h2>{{ g.label }}</h2>
+      <button type="button" class="link" *ngIf="selecting" (click)="selectGroup(g)">{{ groupAllSelected(g) ? 'Unpick these' : 'Pick these' }}</button>
+    </div>
+    <div class="grid" [class.selecting]="selecting">
+      <button type="button" *ngFor="let it of g.items; trackBy: trackId" class="tile" [attr.data-id]="it.id"
+              [class.on]="isSelected(it)" (pointerdown)="onPointerDown($event, it)" (click)="onTileClick(it)"
+              (contextmenu)="$event.preventDefault()" [attr.aria-pressed]="selecting ? isSelected(it) : null"
+              [attr.aria-label]="(it.kind === 'video' ? 'Video' : 'Photo') + ' by ' + it.by">
+        <img [src]="it.thumb" loading="lazy" decoding="async" alt="" draggable="false">
+        <span class="vid" *ngIf="it.kind === 'video'"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span>
+        <span class="tick" *ngIf="selecting"><app-icon *ngIf="isSelected(it)" name="check"></app-icon></span>
+      </button>
+    </div>
+  </section>
+</div>
+
+<!-- Selection bar -->
+<div class="selbar" *ngIf="selecting">
+  <span class="count">{{ selected.size }} picked</span>
+  <button type="button" class="g-btn danger" *ngIf="canDeleteSelection" (click)="deleteSelected()" aria-label="Delete picked">Delete</button>
+  <button type="button" class="g-btn go" [disabled]="!selected.size || saving" (click)="saveSelection()">
+    <app-icon name="share"></app-icon> {{ saving ? 'Getting…' : (canShareFiles ? 'Save' : (selected.size > 1 ? 'Download zip' : 'Download')) }}
+  </button>
+  <p class="sel-note" *ngIf="saveNote">{{ saveNote }}</p>
+</div>
+
+<!-- One more tap for the share sheet -->
+<div class="ready" *ngIf="readyToShare">
+  <button type="button" class="g-btn go big" (click)="shareReady()">
+    <app-icon name="share"></app-icon> Save {{ readyToShare.length }} to your phone
+  </button>
+  <button type="button" class="link light" (click)="readyToShare = null">Cancel</button>
+</div>
+
+<!-- Viewer -->
+<div class="viewer" *ngIf="viewing as v" (touchstart)="touchStart($event)" (touchend)="touchEnd($event)">
+  <div class="v-top">
+    <button type="button" class="v-btn" (click)="viewIndex = null" aria-label="Close"><app-icon name="cross"></app-icon></button>
+    <span class="v-meta">{{ (viewIndex ?? 0) + 1 }} / {{ items.length }} · {{ v.by }}</span>
+  </div>
+  <div class="v-stage" (click)="$event.target === $event.currentTarget && (viewIndex = null)">
+    <img *ngIf="v.kind === 'photo'" [src]="v.url" alt="">
+    <video *ngIf="v.kind === 'video'" [src]="v.url" [poster]="v.thumb" controls playsinline preload="metadata"></video>
+    <button type="button" class="v-nav prev" *ngIf="viewIndex! > 0" (click)="step(-1)" aria-label="Previous"><app-icon name="arrowLeft"></app-icon></button>
+    <button type="button" class="v-nav next" *ngIf="viewIndex! < items.length - 1" (click)="step(1)" aria-label="Next"><app-icon name="arrowRight"></app-icon></button>
+  </div>
+  <div class="v-bottom">
+    <button type="button" class="g-btn danger" *ngIf="v.mine || canManage" (click)="deleteItems([v])">Delete</button>
+    <button type="button" class="g-btn go" [disabled]="saving" (click)="saveOne()"><app-icon name="share"></app-icon> {{ canShareFiles ? 'Save' : 'Download' }}</button>
+  </div>
+  <p class="v-note" *ngIf="saveNote">{{ saveNote }}</p>
+</div>
