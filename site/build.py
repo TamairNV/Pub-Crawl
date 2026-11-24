@@ -35,10 +35,12 @@ def icon(m):
 
 out = os.path.join(HERE, 'public')
 os.makedirs(out, exist_ok=True)
+import hashlib
+CSSV = hashlib.sha1(open(os.path.join(HERE, 'site.css'), 'rb').read()).hexdigest()[:10]  # cache-buster: Cloudflare caches CSS
 for src, dst in (('index.src.html', 'index.html'), ('404.src.html', '404.html')):
   html = open(os.path.join(HERE, src)).read()
   html = re.sub(r'\{\{icon:(\w+)(?::(\w+))?\}\}', icon, html)
-  html = html.replace('{{APP}}', APP_URL)
+  html = html.replace('{{APP}}', APP_URL).replace('{{CSSV}}', CSSV)
   open(os.path.join(out, dst), 'w').write(html)
 for f in ('robots.txt', 'llms.txt', 'og-image.png'):
   if os.path.exists(os.path.join(HERE, f)):

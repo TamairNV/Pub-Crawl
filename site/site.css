@@ -161,3 +161,28 @@ details p { padding: 0 .2rem 1rem; color: #374151; font-size: 1.08rem; }
 .err-page { min-height: 70vh; display: grid; place-items: center; text-align: center; padding: 2rem 16px; }
 .err-page h1 { font-size: clamp(3rem, 14vw, 6rem); text-transform: uppercase; -webkit-text-stroke: 2px var(--ink); text-shadow: 4px 4px 0 var(--yellow); }
 .err-page p { font-size: 1.2rem; color: #d1d5db; margin: .8rem 0 1.6rem; }
+
+/* Who it's for (cards are links when they lead somewhere) */
+a.who-card { text-decoration: none; color: inherit; display: block; transition: transform .1s; }
+a.who-card:hover { transform: translate(-2px, -2px); }
+.who-card .more { display: inline-flex; align-items: center; gap: .3rem; margin-top: .6rem; color: var(--yellow); font-weight: 900; }
+.who-card .more .ico { width: 1.1em; height: 1.1em; color: var(--yellow); margin: 0; }
+#who .section-title { margin-bottom: 1.1rem; }
+
+/* Societies and SUs */
+.socs { display: grid; grid-template-columns: 1.25fr 1fr; gap: 1.6rem; align-items: center; background: #eff6ff; box-shadow: 8px 8px 0 #3b82f6; }
+.socs h2 { margin-bottom: .7rem; }
+.socs > div > p { font-size: 1.1rem; color: #374151; }
+.socs .ticks li { align-items: flex-start; font-weight: 700; }
+.socs .ticks li .ico { margin-top: .15em; }
+.plan-mock { background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 14px; padding: 1rem 1.1rem; box-shadow: 5px 5px 0 var(--ink);
+  transform: rotate(-1.5deg); font-size: .95rem; }
+.pm-k { margin: 0; text-transform: uppercase; letter-spacing: .1em; font-weight: 900; color: #b45309; font-size: .75rem; }
+.pm-t { margin: .15rem 0 0; font-size: 1.5rem; font-weight: 900; }
+.pm-m { margin: 0 0 .6rem; color: #4b5563; font-weight: 800; }
+.pm-row { display: flex; justify-content: space-between; gap: .6rem; padding: .3rem 0; border-top: 2px solid #e5e7eb; }
+.pm-row span { color: #4b5563; }
+.pm-hc, .pm-home { display: flex; align-items: center; gap: .45rem; margin-top: .6rem; padding: .45rem .6rem; border: 2px solid var(--ink); border-radius: 10px; font-weight: 800; }
+.pm-hc { background: #dbeafe; } .pm-home { background: #dcfce7; }
+.pm-hc .ico, .pm-home .ico { width: 1.2em; height: 1.2em; }
+@media (max-width: 860px) { .socs { grid-template-columns: 1fr; } .plan-mock { transform: none; } }

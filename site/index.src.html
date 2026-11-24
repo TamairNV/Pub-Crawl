@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="/site.css?v={{CSSV}}">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -75,6 +75,7 @@
   <a class="logo" href="#top" aria-label="CRAWLR home">CRAWLR</a>
   <nav class="nav-links" aria-label="Sections">
     <a href="#how">How it works</a>
+    <a href="#societies">Societies</a>
     <a href="#features">Features</a>
     <a href="#pricing">Pricing</a>
     <a href="#faq">FAQ</a>
@@ -113,11 +114,13 @@
   </div>
 </section>
 
-<section class="who" aria-labelledby="who-title">
-  <h2 id="who-title" class="sr-only">Who it's for</h2>
-  <div class="who-card">{{icon:users}}<h3>Uni societies</h3><p>Freshers, socials and end-of-term crawls with 60 people, five refs and your society's name on the posters.</p></div>
-  <div class="who-card">{{icon:party:orange}}<h3>Stags and hens</h3><p>Dares on the wheel, forfeits at every pub and a winners poster for the group chat.</p></div>
-  <div class="who-card">{{icon:cheers:orange}}<h3>Birthdays and mates</h3><p>A night out with a bit of structure. Free for small groups.</p></div>
+<section id="who">
+  <h2 class="section-title">Made for nights like these</h2>
+  <div class="who">
+    <a class="who-card" href="#societies">{{icon:users:orange}}<h3>Uni societies</h3><p>Freshers, socials and end-of-term crawls with 60 people, five refs, a welfare kit your Students' Union will like, and your society's name on the posters.</p><span class="more">For societies {{icon:arrowRight}}</span></a>
+    <div class="who-card">{{icon:party:orange}}<h3>Stags and hens</h3><p>Dares on the wheel, secret missions, pub golf and a winners poster for the group chat.</p></div>
+    <div class="who-card">{{icon:cheers:orange}}<h3>Birthdays and mates</h3><p>A night out with a bit of structure. Free for up to 8 people.</p></div>
+  </div>
 </section>
 
 <section class="card" id="how">
@@ -133,9 +136,12 @@
 <section id="features">
   <h2 class="section-title">Everything a good crawl needs</h2>
   <div class="features">
-    <div class="feat">{{icon:dice:orange}}<h3>Random teams</h3><p>Shuffle everyone into even teams, then reveal them one by one on a big screen.</p></div>
-    <div class="feat">{{icon:scroll:orange}}<h3>Rule packs</h3><p>Classic, Stag/Hen, Society or Chill. Whole-crawl rules and a challenge for every pub.</p></div>
-    <div class="feat">{{icon:wheel:orange}}<h3>Spin the wheel</h3><p>Dares, point swings and steals. The ref sends a task; the player spins when it's done.</p></div>
+    <div class="feat">{{icon:dice:orange}}<h3>Random teams</h3><p>Shuffle everyone into even teams, then reveal them one by one on a big screen with a drumroll countdown.</p></div>
+    <div class="feat">{{icon:scroll:orange}}<h3>Rule packs</h3><p>Classic, Stag/Hen, Society, Chill and 12 Pubs of Christmas. Whole-crawl rules and a challenge for every pub.</p></div>
+    <div class="feat">{{icon:wheel:orange}}<h3>Wheel and secret missions</h3><p>Dares and point swings on the wheel, plus a secret mission for every player that only they can see.</p></div>
+    <div class="feat">{{icon:flag:orange}}<h3>Pub golf</h3><p>Switch it on and every pub is a hole with a par. Sips plus penalties, lowest score wins, with a live golf table.</p></div>
+    <div class="feat">{{icon:target:orange}}<h3>Hunt missions</h3><p>Photo, quiz and "show the ref" missions for teams, plus flash missions that drop mid-night with a countdown.</p></div>
+    <div class="feat">{{icon:map:orange}}<h3>Route and directions</h3><p>Pubs on a map, walking times between them and one-tap directions to the next pub on every phone.</p></div>
     <div class="feat">{{icon:signal:orange}}<h3>Works offline</h3><p>Basement bar, no signal? Points are saved on the phone and sent when you're back online.</p></div>
     <div class="feat">{{icon:camera:orange}}<h3>Shared photos</h3><p>Everyone adds their photos and videos to one place. Pick the ones you want and save them to your phone in one go.</p></div>
     <div class="feat">{{icon:trophy:orange}}<h3>Awards and recap</h3><p>Vote for the legend of the night, then share the recap and the winners poster.</p></div>
@@ -157,6 +163,33 @@
     <div class="rd-row"><span class="rd-dot" style="background:#3b82f6"></span><b>Sam</b><span class="rd-btn minus">−</span><em>11</em><span class="rd-btn plus">+</span></div>
     <div class="rd-row"><span class="rd-dot" style="background:#22c55e"></span><b>Charlie</b><span class="rd-btn minus">−</span><em>4</em><span class="rd-btn plus">+</span></div>
     <div class="rd-row"><span class="rd-dot" style="background:#ef4444"></span><b>Riley</b><span class="rd-btn minus">−</span><em>7</em><span class="rd-btn plus">+</span></div>
+  </div>
+</section>
+
+<section class="card socs" id="societies">
+  <div>
+    <p class="kicker dark">For societies and Students' Unions</p>
+    <h2>Safe, sorted and SU-friendly</h2>
+    <p>Many Students' Unions ask for an event plan before a crawl. CRAWLR writes it for you, and keeps an eye on everyone on the night.</p>
+    <ul class="ticks">
+      <li>{{icon:check}} <span><b>One-page event plan</b> to print or send as a PDF: route, who's in charge, welfare contact, numbers and safety measures</span></li>
+      <li>{{icon:check}} <span><b>Headcount at every pub</b>: refs see who hasn't checked in yet</span></li>
+      <li>{{icon:check}} <span><b>"I'm heading home" and "I got home safe"</b>, so nobody is left wondering</span></li>
+      <li>{{icon:check}} <span><b>Welfare contact on every phone</b>, one tap to call</span></li>
+      <li>{{icon:check}} <span><b>Soft drinks count</b> for every challenge; points are for joining in, not for drinking</span></li>
+      <li>{{icon:check}} <span><b>Unlimited refs</b> and your <b>society's name</b> on the team reveal, recap and poster</span></li>
+    </ul>
+  </div>
+  <div class="plan-mock" aria-hidden="true">
+    <p class="pm-k">Event plan · Hiking Society</p>
+    <p class="pm-t">Freshers Crawl</p>
+    <p class="pm-m">Thu 2 Oct · 19:30 – 23:30</p>
+    <div class="pm-row"><span>Welfare contact</span><b>Sam · 07700 900123</b></div>
+    <div class="pm-row"><span>Players</span><b>58 · 6 teams</b></div>
+    <div class="pm-row"><span>Refs</span><b>5</b></div>
+    <div class="pm-row"><span>Route</span><b>6 pubs · 1.9 km</b></div>
+    <div class="pm-hc">{{icon:users}} Headcount at The Crown: <b>54 of 56</b></div>
+    <div class="pm-home">{{icon:check}} Alex got home safe</div>
   </div>
 </section>
 
@@ -192,6 +225,7 @@
   <details><summary>Does everyone have to drink?</summary><p>No. Soft drinks count for every challenge, and nobody has to drink to play. CRAWLR is for people aged 18 and over.</p></details>
   <details><summary>How do refs work?</summary><p>You run the crawl as the organiser. Add co-refs by their username: Group crawls get one co-ref, Society crawls as many as you like.</p></details>
   <details><summary>How long does a paid crawl last?</summary><p>20 days from when you unlock it, which covers planning and the night itself. After that the crawl is read-only: the recap, leaderboard and photos stay, but scores can't be changed. For your next night out, start a new crawl.</p></details>
+  <details><summary>Will our Students' Union be OK with it?</summary><p>CRAWLR is built for that conversation. It gives you a one-page event plan (route, timings, who's in charge, welfare contact, numbers, safety measures) to send with your event form, and on the night it runs a headcount at every pub and lets people say they're heading home and got home safe. Soft drinks count for every challenge. Check your own SU's rules too: some ask for the plan several days ahead.</p></details>
   <details><summary>How do I pay?</summary><p>By card on Stripe, from your crawl's setup page. You'll get a receipt by email.</p></details>
 </section>
 
