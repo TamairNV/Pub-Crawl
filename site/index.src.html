@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRAWLR · The pub crawl app for societies, stags and hens</title>
+<meta name="description" content="Teams, a rule for every pub, a live leaderboard and a ref with big buttons. Set up a pub crawl in a minute; players just scan a QR code.">
+<meta property="og:title" content="CRAWLR · Run the pub crawl everyone talks about">
+<meta property="og:description" content="Teams, rules for every pub, a live leaderboard and a ref with big buttons. Players just scan a QR code.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1f2937">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23fbbf24'/%3E%3Cpath d='M6 8h9v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z' fill='%23fb923c' stroke='%23111827' stroke-width='1.8'/%3E%3Cpath d='M15 10h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2' fill='none' stroke='%23111827' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="logo" href="#top" aria-label="CRAWLR home">CRAWLR</a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#how">How it works</a>
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <a class="btn btn-small" data-app="/admin-dashboard" href="{{APP}}/admin-dashboard">Open the app {{icon:arrowRight}}</a>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="hero-text">
+    <p class="kicker">The pub crawl app</p>
+    <h1>Run the pub crawl everyone talks about</h1>
+    <p class="lead">Teams, a rule for every pub, a live leaderboard and a ref with big buttons. Set it up in a minute. Players just scan a QR code and type their name.</p>
+    <div class="cta-row">
+      <a class="btn btn-big" data-app="/create-account" href="{{APP}}/create-account">Start a crawl, free {{icon:cheers:orange}}</a>
+      <a class="btn btn-light" href="#how">See how it works</a>
+    </div>
+    <p class="small">No app to download. Works on any phone. Works in basements with no signal.</p>
+  </div>
+
+  <!-- A phone showing the live leaderboard, drawn in HTML -->
+  <div class="phone" aria-hidden="true">
+    <div class="phone-screen">
+      <div class="ph-logo">CRAWLR</div>
+      <div class="ph-bar"><span class="ph-num">3</span><span><small>Now at</small><strong>The Crown &amp; Anchor</strong></span></div>
+      <div class="ph-rule"><strong>Rule:</strong> Accents only in here. Slip up: −1</div>
+      <div class="ph-title">Live leaderboard</div>
+      <ol class="ph-board">
+        <li style="--c:#3b82f6"><span class="ph-rank">1</span><b>Lager Legends</b><em>24</em></li>
+        <li style="--c:#22c55e"><span class="ph-rank">2</span><b>Hop Squad</b><em>19</em></li>
+        <li style="--c:#ef4444"><span class="ph-rank">3</span><b>Pint Pirates</b><em>17</em></li>
+        <li style="--c:#f59e0b"><span class="ph-rank">4</span><b>Stout Hearts</b><em>12</em></li>
+      </ol>
+      <div class="ph-pop">{{icon:wheel:orange}} <span><strong>Spin the wheel!</strong><small>Sam finished their dare</small></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="who">
+  <div class="who-card">{{icon:users}}<h3>Uni societies</h3><p>Freshers, socials and end-of-term crawls with 60 people, five refs and your society's name on the posters.</p></div>
+  <div class="who-card">{{icon:party:orange}}<h3>Stags and hens</h3><p>Dares on the wheel, forfeits at every pub and a winners poster for the group chat.</p></div>
+  <div class="who-card">{{icon:cheers:orange}}<h3>Birthdays and mates</h3><p>A night out with a bit of structure. Free for small groups.</p></div>
+</section>
+
+<section class="card" id="how">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><span class="step-n">1</span><div><h3>Set it up in a minute</h3><p>Name your crawl, pick a rule pack, paste your pubs in order. Done.</p></div></li>
+    <li><span class="step-n">2</span><div><h3>Everyone scans the QR</h3><p>They type their name and they're in. No app, no account, no faff. Teams are shared out for you, with a big reveal.</p></div></li>
+    <li><span class="step-n">3</span><div><h3>The ref scores it live</h3><p>Big buttons, one thumb, works with no signal. The leaderboard updates on every phone.</p></div></li>
+    <li><span class="step-n">4</span><div><h3>Crown the champions</h3><p>A recap and a winners poster to share, plus awards like Legend of the Night.</p></div></li>
+  </ol>
+</section>
+
+<section id="features">
+  <h2 class="section-title">Everything a good crawl needs</h2>
+  <div class="features">
+    <div class="feat">{{icon:dice:orange}}<h3>Random teams</h3><p>Shuffle everyone into even teams, then reveal them one by one on a big screen.</p></div>
+    <div class="feat">{{icon:scroll:orange}}<h3>Rule packs</h3><p>Classic, Stag/Hen, Society or Chill. Whole-crawl rules and a challenge for every pub.</p></div>
+    <div class="feat">{{icon:wheel:orange}}<h3>Spin the wheel</h3><p>Dares, point swings and steals. The ref sends a task; the player spins when it's done.</p></div>
+    <div class="feat">{{icon:signal:orange}}<h3>Works offline</h3><p>Basement bar, no signal? Points are saved on the phone and sent when you're back online.</p></div>
+    <div class="feat">{{icon:camera:orange}}<h3>Photo map</h3><p>Everyone's photos and videos on one timeline and map of the night.</p></div>
+    <div class="feat">{{icon:trophy:orange}}<h3>Awards and recap</h3><p>Vote for the legend of the night, then share the recap and the winners poster.</p></div>
+  </div>
+</section>
+
+<section class="card ref" id="ref">
+  <div>
+    <p class="kicker dark">For the ref</p>
+    <h2>Drunk-proof by design</h2>
+    <p>Huge buttons, high contrast, the current pub always stuck to the top, and every tap saved even with no signal. Tap a name to send a dare or spin the wheel for them. Add people without phones and score them too.</p>
+    <ul class="ticks">
+      <li>{{icon:check}} Co-refs so you're not doing it alone</li>
+      <li>{{icon:check}} A Ref Mode that works one-handed</li>
+      <li>{{icon:check}} Players' screens update every few seconds</li>
+    </ul>
+  </div>
+  <div class="ref-demo" aria-hidden="true">
+    <div class="rd-row"><span class="rd-dot" style="background:#3b82f6"></span><b>Sam</b><span class="rd-btn minus">−</span><em>11</em><span class="rd-btn plus">+</span></div>
+    <div class="rd-row"><span class="rd-dot" style="background:#22c55e"></span><b>Charlie</b><span class="rd-btn minus">−</span><em>4</em><span class="rd-btn plus">+</span></div>
+    <div class="rd-row"><span class="rd-dot" style="background:#ef4444"></span><b>Riley</b><span class="rd-btn minus">−</span><em>7</em><span class="rd-btn plus">+</span></div>
+  </div>
+</section>
+
+<section id="pricing">
+  <h2 class="section-title">Simple pricing</h2>
+  <p class="section-sub">Pay once per crawl. No subscription.</p>
+  <div class="tiers">
+    <div class="tier">
+      <h3>Free</h3><p class="price">£0</p>
+      <ul><li>{{icon:check}} Up to 3 teams</li><li>{{icon:check}} Up to 6 players</li><li>{{icon:check}} 1 ref (you)</li><li>{{icon:check}} Rules, wheel, awards, recap</li><li class="no">{{icon:lock}} No photos</li></ul>
+      <a class="btn btn-light" data-app="/create-account" href="{{APP}}/create-account">Start free</a>
+    </div>
+    <div class="tier hot">
+      <span class="tag">Stags, hens, mates</span>
+      <h3>Group</h3><p class="price">£9.99</p>
+      <ul><li>{{icon:check}} Unlimited teams</li><li>{{icon:check}} Up to 10 players</li><li>{{icon:check}} 2 refs (you + 1)</li><li>{{icon:check}} Photos and videos</li><li>{{icon:check}} Open for 20 days</li></ul>
+      <a class="btn" data-app="/create-account" href="{{APP}}/create-account">Get started</a>
+    </div>
+    <div class="tier">
+      <span class="tag">Uni societies</span>
+      <h3>Society</h3><p class="price">£15</p>
+      <ul><li>{{icon:check}} Unlimited teams and players</li><li>{{icon:check}} Unlimited refs</li><li>{{icon:check}} Photos and videos</li><li>{{icon:check}} Your society's name on the reveal, recap and poster</li><li>{{icon:check}} Open for 20 days</li></ul>
+      <a class="btn btn-light" data-app="/create-account" href="{{APP}}/create-account">Get started</a>
+    </div>
+  </div>
+  <p class="fine">Start free, then unlock your crawl from its setup page when you need more. Group can upgrade to Society for the difference. Prices include VAT.</p>
+</section>
+
+<section class="card" id="faq">
+  <h2>Questions</h2>
+  <details><summary>Do players need an account?</summary><p>No. They scan the QR code and type their name. If they want to log in on another phone later, or become a ref, they can turn that into an account in one step and keep their points.</p></details>
+  <details><summary>What if there's no signal in the pub?</summary><p>The ref's taps are saved on the phone and sent as soon as there's signal again. Photos wait too; videos wait for wifi where the phone supports it.</p></details>
+  <details><summary>Does everyone have to drink?</summary><p>No. Soft drinks count for every challenge, and nobody has to drink to play. CRAWLR is for people aged 18 and over.</p></details>
+  <details><summary>How do refs work?</summary><p>You run the crawl as the organiser. Add co-refs by their username: Group crawls get one co-ref, Society crawls as many as you like.</p></details>
+  <details><summary>How long does a paid crawl last?</summary><p>20 days from when you unlock it, which covers planning and the night itself. After that the crawl is read-only: the recap, leaderboard and photos stay, but scores can't be changed. For your next night out, start a new crawl.</p></details>
+  <details><summary>How do I pay?</summary><p>By card on Stripe, from your crawl's setup page. You'll get a receipt by email.</p></details>
+</section>
+
+<section class="final">
+  <h2>Ready for a night out?</h2>
+  <a class="btn btn-big" data-app="/create-account" href="{{APP}}/create-account">Start a crawl, free {{icon:cheers:orange}}</a>
+  <p class="small">Already have a crawl? <a data-app="/login" href="{{APP}}/login">Log in</a></p>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="logo small-logo">CRAWLR</div>
+  <p>18+ only. Please drink responsibly. <a href="https://www.drinkaware.co.uk/" rel="noopener">drinkaware.co.uk</a></p>
+  <p><a data-app="/terms" href="{{APP}}/terms">Terms</a> · <a data-app="/privacy" href="{{APP}}/privacy">Privacy</a> · © 2026 Isotopic Studios</p>
+</footer>
+</body>
+</html>

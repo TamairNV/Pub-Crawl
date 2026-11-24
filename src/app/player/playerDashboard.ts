@@ -6,12 +6,13 @@ import {Router, RouterLink} from '@angular/router';
 import {AuthService} from '../auth';
 
 import { ActivatedRoute } from '@angular/router';
+import { ClaimAccountComponent } from '../shared/claim-account';
 
 
 @Component({
   selector: 'app-ref',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, ClaimAccountComponent],
   templateUrl: './playerDashboard.html',
   styleUrl: './playerDashboard.css'
 })

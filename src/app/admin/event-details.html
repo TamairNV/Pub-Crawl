@@ -202,6 +202,7 @@
       </div>
     </div>
     <p class="hint" *ngIf="!refs.length">Only staff run this crawl right now.</p>
+    <p class="hint">Refs need an account. Someone who joined by QR can make one from their crawl screen ("Playing as a guest"), then type their username here.</p>
     <form class="inline-form" *ngIf="canChangeRefs" (ngSubmit)="addRef()">
       <input type="text" class="form-control" name="newRefName" [(ngModel)]="newRefName" placeholder="Their username" autocomplete="off">
       <button type="submit" class="btn btn-primary" [disabled]="!newRefName.trim() || busy">Add ref</button>

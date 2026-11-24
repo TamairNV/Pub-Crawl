@@ -258,6 +258,33 @@ def create_user():
   return jsonify({"status": "success", "received": {"name": name}})
 
 
+@main.route('/api/claim-account', methods=['POST'])
+@login_required
+def claim_account():
+  """A guest (joined by QR, no password) turns into a normal account: pick a username + password.
+  Same user id, so their crawls, team and points stay. Then they can log in anywhere and be made a ref."""
+  data = request.get_json(silent=True) or {}
+  name = ' '.join(str(data.get('name') or '').split())
+  passkey = str(data.get('passkey') or '')
+  profile = get_user_profile_sql(session['user_id'])
+  if not profile or str(profile.get('role') or '').lower() != 'guest':
+    return jsonify({"status": "failed", "received": "You already have an account"}), 409
+  if not name or len(name) > 60:
+    return jsonify({"status": "failed", "received": "Pick a username (up to 60 characters)"}), 400
+  weak = password_problem(passkey)
+  if weak:
+    return jsonify({"status": "failed", "received": weak}), 400
+  if login_blocked('create:' + client_ip(), MAX_SIGNUPS_PER_IP):
+    return too_many_tries()
+  record_login('create:' + client_ip(), False)
+  if is_name_taken(name):
+    return jsonify({"status": "failed", "received": "That username is taken. Try another."}), 409
+  _run("UPDATE User SET name = %s, password = %s, role = 'player' WHERE id = %s AND role = 'guest'",
+       [name, hash_password(passkey), session['user_id']])
+  session['role'] = 'player'
+  return jsonify({"status": "success", "received": {"id": session['user_id'], "name": name, "role": "player"}})
+
+
 @main.route('/api/login-user',methods=['POST'])
 def login_user():
   user_data = request.get_json(silent=True) or {}
@@ -1414,7 +1441,7 @@ def add_event_ref():
     return jsonify({"status": "failed", "received": "Only the organiser can add refs"}), 403
   user = get_user_data_from_name_sql(name) if name else None
   if not user:
-    return jsonify({"status": "failed", "received": "No account with that name. They need to sign up first."}), 404
+    return jsonify({"status": "failed", "received": "No account with that name. If they joined by QR, they can tap \"Playing as a guest\" on their crawl screen to make one, then add them here."}), 404
   if not any(r['id'] == user[0]['id'] for r in list_refs_sql(event_id)):
     from .plans import blocked
     limit = blocked(event_id, 'refs')

@@ -1,0 +1,10 @@
+# CRAWLR marketing site (compose project pub-crawl-site). Static nginx, 127.0.0.1 only.
+# Build + run from the repo root:  APP_URL=https://pub-crawler.uk scripts/site.sh
+name: pub-crawl-site
+services:
+  site:
+    build: ../../site
+    container_name: pub-crawl-site
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${SITE_PORT:-8110}:80"

@@ -5,6 +5,7 @@
 
 
     <h2>Your Events</h2>
+    <app-claim-account></app-claim-account>
     <div>
       <a [routerLink]="['/admin-dashboard']" class="link-as-button">{{ authService.isAdmin() ? 'Go to Admin Dashboard' : 'Organise or ref a crawl' }}</a>
     </div>

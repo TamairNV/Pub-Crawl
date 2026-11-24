@@ -7,12 +7,13 @@ import { AuthService } from '../auth';
 import { PlayerMiniEventsComponent } from './player-mini-events';
 import { EventAward, MiniWheel, PlayerTask } from '../shared/mini-events.types';
 import { IconComponent } from '../shared/icon';
+import { ClaimAccountComponent } from '../shared/claim-account';
 
 
 @Component({
   selector: 'app-ref',
   standalone: true,
-  imports: [IconComponent, CommonModule, FormsModule, RouterLink, PlayerMiniEventsComponent],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink, PlayerMiniEventsComponent, ClaimAccountComponent],
   templateUrl: './eventPlay.html',
   styleUrl: './eventPlay.css'
 })

@@ -1,0 +1,43 @@
+"""Build the marketing site: site/index.src.html -> site/public/index.html.
+
+- {{APP}} becomes the web app's address (APP_URL env, default below).
+- {{icon:NAME}} / {{icon:NAME:orange}} become inline SVGs taken from the app's own icon set
+  (src/app/shared/icon.ts), so the site and the app share one set of icons.
+Run: python3 site/build.py   (no dependencies)
+"""
+import os
+import re
+import shutil
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+APP_URL = os.getenv('APP_URL', 'https://pub-crawler.uk').rstrip('/')
+
+src_ts = open(os.path.join(HERE, '..', 'src', 'app', 'shared', 'icon.ts')).read()
+
+
+def table(name):
+  block = src_ts[src_ts.index(f'const {name}: Record<string, string> = {{'):]
+  block = block[:block.index('\n};')]
+  return {m.group(1): m.group(2) for m in re.finditer(r"^\s+(\w+): '(.*)',\s*$", block, re.M)}
+
+
+PLAIN, ORANGE = table('P'), table('ORANGE')
+
+
+def icon(m):
+  name, tone = m.group(1), m.group(2)
+  body = (ORANGE.get(name) if tone == 'orange' else None) or PLAIN.get(name)
+  if body is None:
+    raise SystemExit(f'unknown icon {name}')
+  return ('<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+          f'stroke-linecap="round" stroke-linejoin="round">{body}</svg></span>')
+
+
+html = open(os.path.join(HERE, 'index.src.html')).read()
+html = re.sub(r'\{\{icon:(\w+)(?::(\w+))?\}\}', icon, html)
+html = html.replace('{{APP}}', APP_URL)
+out = os.path.join(HERE, 'public')
+os.makedirs(out, exist_ok=True)
+open(os.path.join(out, 'index.html'), 'w').write(html)
+shutil.copy(os.path.join(HERE, 'site.css'), os.path.join(out, 'site.css'))
+print(f'built site/public (app links -> {APP_URL})')
