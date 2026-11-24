@@ -8,12 +8,13 @@ import { AuthService } from '../auth';
 import { RefMiniEventsComponent } from './ref-mini-events';
 import { EventAward, MiniWheel, PlayerTask } from '../shared/mini-events.types';
 import { IconComponent } from '../shared/icon';
+import { PubGolfComponent } from '../shared/pub-golf';
 
 
 @Component({
   selector: 'app-ref',
   standalone: true,
-  imports: [IconComponent, CommonModule, FormsModule, RouterLink, RefMiniEventsComponent],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink, RefMiniEventsComponent, PubGolfComponent],
   templateUrl: './ref.html',
   styleUrl: './ref.css'
 })
@@ -41,6 +42,13 @@ export class RefComponent implements OnInit, OnDestroy {
 
   constructor(private route: ActivatedRoute, private cdr: ChangeDetectorRef) {}
   offline = inject(OfflineService);
+  features: Record<string, boolean> = {};
+  loadFeatures() {
+    this.http.post<any>('/api/event-features', { event_id: this.currentEventID }).subscribe({
+      next: (r) => { this.features = r?.received || {}; this.cdr.detectChanges(); }, error: () => {}
+    });
+  }
+
   ngOnInit() {
     if (!this.authService.getSession()()) {
       this.router.navigate(['/login']);
@@ -56,6 +64,7 @@ export class RefComponent implements OnInit, OnDestroy {
       this.getBaseRules();
       this.getLocationRules();
       this.loadLiveState();
+      this.loadFeatures();
     });
 
     this.pollTimer = setInterval(() => {

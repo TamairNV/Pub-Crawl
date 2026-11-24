@@ -49,7 +49,21 @@ def build_recap(event_id):
       winner = {"name": winner or '?', "votes": int(v['n'])}
     awards.append({"name": a['name'], "winner": winner})
 
+  golf = None
+  try:
+    from .setup_wizard import get_features
+    if get_features(ev['id']).get('pub_golf'):
+      from .golf import golf_state
+      gs = golf_state(ev['id'])
+      played = [p for p in gs['players'] if p['holes']]
+      if played:
+        golf = {"players": [{k: p[k] for k in ('name', 'team', 'holes', 'vs_par')} for p in played[:5]],
+                "teams": [{k: t[k] for k in ('team', 'colour', 'avg_vs_par')} for t in gs['teams']], "holes": len(gs['pubs'])}
+  except Exception as e:  # golf tables missing (migration 0012 not run): no golf section
+    print(f"recap golf skipped: {e}")
+
   return {
+    "golf": golf,
     "event": {"id": ev['id'], "name": ev['name'], "date": ev['created_at'].isoformat() if ev['created_at'] else None,
               "society_name": society_name(ev['id'])},
     "teams": [{k: t[k] for k in ('name', 'colour', 'points', 'adjustment', 'members')} for t in teams],

@@ -23,7 +23,7 @@ export class NewCrawlWizardComponent implements OnInit {
 
   step = 1;
   name = '';
-  features: Record<string, boolean> = { teams: true, general_rules: true, pub_rules: true, wheel: true, awards: false, photos: true, qr_join: true };
+  features: Record<string, boolean> = { teams: true, general_rules: true, pub_rules: true, wheel: true, awards: false, photos: true, qr_join: true, pub_golf: false };
   featureList = [
     { key: 'teams', label: 'Teams', hint: 'Players split into teams' },
     { key: 'general_rules', label: 'Crawl rules', hint: 'e.g. "drink with your left hand"' },
@@ -32,6 +32,7 @@ export class NewCrawlWizardComponent implements OnInit {
     { key: 'awards', label: 'Awards', hint: 'Vote for "Legend of the night"' },
     { key: 'photos', label: 'Photos', hint: 'Everyone shares pics on a map' },
     { key: 'qr_join', label: 'QR join', hint: 'Scan, type a name, play' },
+    { key: 'pub_golf', label: 'Pub golf scoring', hint: 'Each pub is a hole with a par. Fewest sips wins' },
   ];
   teamCount = 4;
   pubsText = '';

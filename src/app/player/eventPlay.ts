@@ -8,12 +8,13 @@ import { PlayerMiniEventsComponent } from './player-mini-events';
 import { EventAward, MiniWheel, PlayerTask } from '../shared/mini-events.types';
 import { IconComponent } from '../shared/icon';
 import { ClaimAccountComponent } from '../shared/claim-account';
+import { PubGolfComponent } from '../shared/pub-golf';
 
 
 @Component({
   selector: 'app-ref',
   standalone: true,
-  imports: [IconComponent, CommonModule, FormsModule, RouterLink, PlayerMiniEventsComponent, ClaimAccountComponent],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink, PlayerMiniEventsComponent, ClaimAccountComponent, PubGolfComponent],
   templateUrl: './eventPlay.html',
   styleUrl: './eventPlay.css'
 })
@@ -67,10 +68,11 @@ export class EventPlay implements OnInit, OnDestroy {
   teams : any = []
   societyName = '';
   photosOn = true;
+  golfOn = false;
 
   loadFeatures() {
     this.http.post('/api/event-features', { event_id: this.currentEventID }).subscribe({
-      next: (res: any) => { if (res.status === 'success') { this.photosOn = !!res.received?.photos; this.cdr.detectChanges(); } },
+      next: (res: any) => { if (res.status === 'success') { this.photosOn = !!res.received?.photos; this.golfOn = !!res.received?.pub_golf; this.cdr.detectChanges(); } },
       error: () => {}
     });
   }

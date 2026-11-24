@@ -34,6 +34,15 @@
       </div>
     </section>
 
+    <section class="card" *ngIf="r.golf">
+      <h3><app-icon name="flag"></app-icon> Pub golf</h3>
+      <div class="row" *ngFor="let p of r.golf.players; let i = index">
+        <span class="pos"><app-icon *ngIf="i < 3" name="medal" [rank]="i + 1"></app-icon><ng-container *ngIf="i >= 3">#{{ i + 1 }}</ng-container></span>
+        <span class="name">{{ p.name }} <small>{{ p.holes }}/{{ r.golf.holes }} holes</small></span><span class="pts">{{ golfFmt(p.vs_par) }}</span>
+      </div>
+      <p class="golf-team" *ngIf="r.golf.teams.length">Best team: <strong>{{ r.golf.teams[0].team }}</strong> ({{ golfFmt(r.golf.teams[0].avg_vs_par) }} per player)</p>
+    </section>
+
     <section class="card" *ngIf="r.awards.length">
       <h3>Awards</h3>
       <div class="row" *ngFor="let a of r.awards">

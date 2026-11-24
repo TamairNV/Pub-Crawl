@@ -45,6 +45,9 @@
     </div>
   </section>
 
+  <app-pub-golf *ngIf="features['pub_golf'] && currentEventID" mode="ref" [eventId]="currentEventID"
+                [pubId]="locationsRules[currentPubIndex]?.id || null"></app-pub-golf>
+
   <!-- Player Points Card -->
   <section class="fun-card">
     <h2>Player Points</h2>

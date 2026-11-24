@@ -337,6 +337,11 @@ def reset_event_data_sql(event_id, clear_media=True):
       cursor.execute("DELETE FROM TeamPoint WHERE event_id = %s", [event_id])
       team_points_cleared = cursor.rowcount
 
+      try:
+        cursor.execute("DELETE FROM GolfScore WHERE event_id = %s", [event_id])  # pub golf (migration 0012)
+      except Exception:
+        pass
+
       cursor.execute("DELETE FROM PlayerTask WHERE event_id = %s", [event_id])
       tasks_cleared = cursor.rowcount
 

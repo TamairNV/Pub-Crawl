@@ -24,6 +24,7 @@ export class RecapComponent implements OnInit {
 
   /** Came from Ref Mode's finish flag: the back button returns there straight away. */
   fromRef = false;
+  golfFmt(v: number) { return v === 0 ? 'E' : (v > 0 ? `+${v}` : `${v}`).replace('-', '−'); }
 
   ngOnInit() {
     this.fromRef = this.route.snapshot.queryParamMap.get('from') === 'ref';

@@ -297,6 +297,8 @@
     </form>
   </section>
 
+  <app-pub-golf *ngIf="features['pub_golf'] && currentEventID" mode="setup" [eventId]="currentEventID"></app-pub-golf>
+
   <!-- 4. Rules -->
   <section class="admin-card" id="rules" *ngIf="features['general_rules'] || features['pub_rules']">
     <h2><span class="num">4</span> Rules <small class="optional">whole crawl or per pub</small></h2>
