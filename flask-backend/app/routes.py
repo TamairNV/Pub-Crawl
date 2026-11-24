@@ -819,6 +819,8 @@ def give_user_points():
     return jsonify({"status": "failed", "received": "Player is not in this crawl"}), 400
 
   out = give_user_points_sql(event_id,user_id,points,ref_id,data.get('client_id'))
+  from .lobby import mark_started
+  mark_started(event_id)  # a ref scoring means the crawl is on, even if nobody pressed Start
   if out:
     return jsonify({"status": "success", "received": out})
   else:
@@ -1013,6 +1015,8 @@ def set_current_pub():
   before = (_run("SELECT current_pub_id FROM Event WHERE id = %s", [event_id]) or [{}])[0].get('current_pub_id')
   if not set_current_pub_sql(event_id, pub_id):
     return jsonify({"status": "failed", "received": "failed"})
+  from .lobby import mark_started
+  mark_started(event_id)
   if before != pub_id:
     try:
       from .hunt import on_pub_change

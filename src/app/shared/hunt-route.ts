@@ -18,7 +18,7 @@ interface Route { stops: Stop[]; next_seq: number | null; here_seq: number | nul
   template: `
   <ng-container *ngIf="d?.active">
     <!-- PLAYER -->
-    <section class="hr" *ngIf="mode === 'player'">
+    <section class="hr" *ngIf="mode === 'player' && d.started">
       <div class="finale" *ngIf="d.final">
         <app-icon name="flag"></app-icon>
         <span>Finale at <b>{{ d.final.name }}</b><ng-container *ngIf="d.final.cutoff"> by <b>{{ d.final.cutoff }}</b>. Late teams lose {{ d.settings.late_penalty }} pts</ng-container></span>
@@ -101,7 +101,7 @@ interface Route { stops: Stop[]; next_seq: number | null; here_seq: number | nul
       <div class="clues" *ngIf="d.settings.reveal === 'clue' && d.pubs">
         <h3>Clues</h3>
         <p class="hint">A riddle for each pub. Teams type the answer (the pub's name works by default, with or without "The").
-          A team's first stop is always shown. Stuck teams can take the hint or give up for a points cost, or you reveal it free from Ref Mode.</p>
+          Every team gets the riddle for its first stop when you press Start in Ref Mode. A pub with no clue is just shown. Stuck teams can take the hint or give up for a points cost, or you reveal it free from Ref Mode.</p>
         <p class="hint" *ngIf="!d.pubs.length">Add pubs above and they appear here.</p>
         <div class="clue-row" *ngFor="let p of d.pubs; let i = index">
           <span class="num">{{ i + 1 }}</span>

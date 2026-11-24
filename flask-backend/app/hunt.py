@@ -165,8 +165,10 @@ def state():
   all_missions = _missions(event_id)
   missions = []
   locked_count = 0
+  from .lobby import is_started
+  waiting = gtype == 'hunt' and not is_started(event_id)  # hunt missions appear when the leader presses Start
   for m in all_missions:
-    open_now = ok(m) if not (manager and gtype == 'hunt') else True
+    open_now = (ok(m) and not waiting) if not (manager and gtype == 'hunt') else True
     if not open_now and not manager:
       locked_count += 1
       continue
@@ -204,7 +206,7 @@ def state():
     rank = {'approved': 3, 'pending': 2, 'rejected': 1}.get(s['status'], 0)
     if rank > mine.get(s['mission_id'], (0, None))[0]:
       mine[s['mission_id']] = (rank, s['status'])
-  out = {'missions': missions, 'rollout': rollout, 'locked_count': locked_count, 'game_type': gtype,
+  out = {'missions': missions, 'rollout': rollout, 'locked_count': locked_count, 'game_type': gtype, 'waiting': waiting,
          'pubs': [{'id': p['id'], 'name': p['name']} for p in pubs], 'my_team': my_team, 'my_status': {k: v[1] for k, v in mine.items()},
          'board': sorted(board.values(), key=lambda b: -b['points']), 'can_manage': manager,
          'feed': [sub_out(s) for s in subs if s['photo_id'] and s['status'] != 'rejected'][:40]}
@@ -289,6 +291,10 @@ def _open_mission(event_id, mission_id, team_id=None):
   if not rows:
     return None, "Mission not found"
   m = rows[0]
+  from .hunt_routes import game_type
+  from .lobby import is_started
+  if game_type(event_id) == 'hunt' and not is_started(event_id):
+    return None, "The hunt hasn't started yet"
   if m['flash_until'] and m['flash_until'] <= datetime.now():
     return None, "Too late: that flash mission has closed"
   if not any(v['id'] == mission_id for v in visible_missions(event_id, team_id)):

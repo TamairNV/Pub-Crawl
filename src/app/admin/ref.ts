@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, ChangeDetectorRef, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -13,12 +13,13 @@ import { WelfareComponent } from '../shared/welfare';
 import { RouteMakerComponent } from '../shared/route-maker';
 import { HuntComponent } from '../shared/hunt';
 import { HuntRouteComponent } from '../shared/hunt-route';
+import { LobbyComponent } from '../shared/lobby';
 
 
 @Component({
   selector: 'app-ref',
   standalone: true,
-  imports: [IconComponent, CommonModule, FormsModule, RouterLink, RefMiniEventsComponent, PubGolfComponent, WelfareComponent, RouteMakerComponent, HuntComponent, HuntRouteComponent],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink, RefMiniEventsComponent, PubGolfComponent, WelfareComponent, RouteMakerComponent, HuntComponent, HuntRouteComponent, LobbyComponent],
   templateUrl: './ref.html',
   styleUrl: './ref.css'
 })
@@ -47,6 +48,9 @@ export class RefComponent implements OnInit, OnDestroy {
   constructor(private route: ActivatedRoute, private cdr: ChangeDetectorRef) {}
   offline = inject(OfflineService);
   features: Record<string, boolean> = {};
+  @ViewChild(HuntRouteComponent) huntRouteCmp?: HuntRouteComponent;
+  @ViewChild(HuntComponent) huntCmp?: HuntComponent;
+  onStarted() { setTimeout(() => { this.huntRouteCmp?.load(); this.huntCmp?.load(); }); }
   get isHunt() { return (this.features as any)['_game_type'] === 'hunt'; }
   dealing = false;
   missionNote = '';

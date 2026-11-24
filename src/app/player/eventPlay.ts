@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -14,12 +14,13 @@ import { RouteMakerComponent } from '../shared/route-maker';
 import { HuntComponent } from '../shared/hunt';
 import { NotifyComponent } from '../shared/notify';
 import { HuntRouteComponent } from '../shared/hunt-route';
+import { LobbyComponent } from '../shared/lobby';
 
 
 @Component({
   selector: 'app-ref',
   standalone: true,
-  imports: [IconComponent, CommonModule, FormsModule, RouterLink, PlayerMiniEventsComponent, ClaimAccountComponent, PubGolfComponent, WelfareComponent, RouteMakerComponent, HuntComponent, NotifyComponent, HuntRouteComponent],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink, PlayerMiniEventsComponent, ClaimAccountComponent, PubGolfComponent, WelfareComponent, RouteMakerComponent, HuntComponent, NotifyComponent, HuntRouteComponent, LobbyComponent],
   templateUrl: './eventPlay.html',
   styleUrl: './eventPlay.css'
 })
@@ -77,6 +78,17 @@ export class EventPlay implements OnInit, OnDestroy {
   welfareOn = false;
   huntOn = false;
   isHuntGame = false;
+  /** False while the crawl waits in the lobby (the lobby card shows instead of the route and current pub). */
+  crawlStarted = true;
+  @ViewChild(HuntRouteComponent) huntRouteCmp?: HuntRouteComponent;
+  @ViewChild(HuntComponent) huntCmp?: HuntComponent;
+  /** The leader pressed Start and the countdown ended: show the first riddles and missions now, not on the next poll. */
+  onStarted() {
+    this.crawlStarted = true;
+    this.cdr.detectChanges();
+    // teamless players were just put in teams, so reload the teams and leaderboard too
+    setTimeout(() => { this.huntRouteCmp?.load(); this.huntCmp?.load(); this.loadLiveState(); this.getEventDetails(); this.getPoints(); });
+  }
   /** Every switch from Crawl Setup (missing = on, for crawls made before switches existed). */
   feat: Record<string, boolean> = {};
   on(k: string) { return this.feat[k] !== false; }

@@ -82,6 +82,8 @@ def create_app():
   app.register_blueprint(hunt_routes)
   from .owner_console import owner_console
   app.register_blueprint(owner_console)
+  from .lobby import lobby
+  app.register_blueprint(lobby)
 
   @app.after_request
   def set_security_headers(response):

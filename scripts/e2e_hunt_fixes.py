@@ -86,6 +86,7 @@ with sync_playwright() as p:
     pp = pctx.new_page(); papi = mkapi(pp); pp.goto(BASE + '/login'); pp.wait_for_timeout(400)
     r = papi('/api/join', {'token': token, 'name': 'Hunt Tester'}); check('player joins by QR', r['body']['status'] == 'success', r)
     api('/api/randomise-teams', {'event_id': ev, 'only_new': True})
+    r = api('/api/start-crawl', {'event_id': ev, 'countdown': 0}); check('ref starts the hunt', r['body']['status'] == 'success', r)
     rt = papi('/api/hunt/route', {'event_id': ev})['body']['received']['route']
     check('route has all 3 pubs (added after routes were built)', rt and len(rt['stops']) == 3, rt)
     r = papi('/api/hunt/checkin', {'event_id': ev}); check('check in at pub 1', r['body']['status'] == 'success', r)

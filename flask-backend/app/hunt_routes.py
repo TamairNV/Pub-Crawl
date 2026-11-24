@@ -151,8 +151,8 @@ def _route_out(event_id, team_id, s, manager=False):
   here = max((x for x in stops if x['arrived_at']), key=lambda x: x['seq'], default=None)
   out = []
   for x in stops:
-    hidden = (s['reveal'] == 'clue' and x['seq'] > 1 and not x['revealed_at'] and not x['arrived_at']
-              and x['clue'] and not manager)
+    # With clues on, every stop (the first one too) stays hidden until solved, revealed or given up
+    hidden = (s['reveal'] == 'clue' and not x['revealed_at'] and not x['arrived_at'] and x['clue'] and not manager)
     out.append({'pub_id': x['pub_id'], 'seq': x['seq'], 'name': None if hidden else x['name'],
                 'clue': x['clue'] if hidden or manager else None, 'arrived': bool(x['arrived_at']),
                 'has_hint': bool(x['clue_hint']), 'hint': x['clue_hint'] if (x['hint_at'] or manager) else None,
@@ -180,9 +180,11 @@ def my_route():
   team = _team_of(event_id, session['user_id'])
   cut = _cutoff(event_id, s)
   pubs = _pubs(event_id)
-  out = {'active': True, 'settings': s, 'team_id': team,
+  from .lobby import is_started
+  started = is_started(event_id)
+  out = {'active': True, 'started': started, 'settings': s, 'team_id': team,
          'final': {'name': pubs[-1]['name'], 'cutoff': cut.strftime('%H:%M') if cut else None} if len(pubs) > 1 else None,
-         'route': _route_out(event_id, team, s) if team else None}
+         'route': _route_out(event_id, team, s) if (team and started) else None}
   if _can_manage(event_id):
     board = []
     for t in _teams(event_id):
@@ -194,7 +196,7 @@ def my_route():
                     'since': here['arrived_at'] if here else None, 'next': nxt['name'] if nxt else None,
                     'next_seq': r['next_seq'], 'total': len(r['stops']), 'done': r['done'], 'late': late,
                     'move_on': r['move_on'],
-                    'needs_reveal': bool(nxt and s['reveal'] == 'clue' and nxt['clue'] and nxt['seq'] > 1)})
+                    'needs_reveal': bool(started and nxt and s['reveal'] == 'clue' and nxt['clue'])})
     out['board'] = board
     out['pubs'] = [{'id': p['id'], 'name': p['name'], 'clue': p['clue'], 'clue_answers': p['clue_answers'],
                     'clue_hint': p['clue_hint']} for p in pubs]
@@ -207,6 +209,9 @@ def checkin():
   event_id = (request.get_json(silent=True) or {}).get('event_id')
   if not _can_view(event_id) or game_type(event_id) != 'hunt':
     return jsonify({"status": "failed", "received": "Forbidden"}), 403
+  from .lobby import is_started
+  if not is_started(event_id):
+    return jsonify({"status": "failed", "received": "The hunt hasn't started yet. Wait for the ref to press Start."}), 409
   from .hunt import _team_of
   team = _team_of(event_id, session['user_id'])
   if not team:
@@ -216,7 +221,7 @@ def checkin():
   nxt = next((x for x in stops if not x['arrived_at']), None)
   if not nxt:
     return jsonify({"status": "failed", "received": "You've finished the route"}), 409
-  if s['reveal'] == 'clue' and nxt['seq'] > 1 and nxt['clue'] and not nxt['revealed_at']:
+  if s['reveal'] == 'clue' and nxt['clue'] and not nxt['revealed_at']:
     return jsonify({"status": "failed", "received": "Solve the clue first"}), 409
   _run("UPDATE HuntTeamStop SET arrived_at = NOW(), revealed_at = COALESCE(revealed_at, NOW()) WHERE team_id = %s AND pub_id = %s",
        [team, nxt['pub_id']])
@@ -239,6 +244,9 @@ def solve_clue():
   event_id = data.get('event_id')
   if not _can_view(event_id) or game_type(event_id) != 'hunt':
     return jsonify({"status": "failed", "received": "Forbidden"}), 403
+  from .lobby import is_started
+  if not is_started(event_id):
+    return jsonify({"status": "failed", "received": "The hunt hasn't started yet. Wait for the ref to press Start."}), 409
   from .hunt import _team_of
   team = _team_of(event_id, session['user_id'])
   nxt = next((x for x in team_stops(event_id, team) if not x['arrived_at']), None) if team else None
@@ -267,6 +275,9 @@ def clue_help():
   event_id, what = data.get('event_id'), data.get('what')
   if not _can_view(event_id) or game_type(event_id) != 'hunt' or what not in ('hint', 'give_up'):
     return jsonify({"status": "failed", "received": "Forbidden"}), 403
+  from .lobby import is_started
+  if not is_started(event_id):
+    return jsonify({"status": "failed", "received": "The hunt hasn't started yet. Wait for the ref to press Start."}), 409
   from .hunt import _team_of
   team = _team_of(event_id, session['user_id'])
   nxt = next((x for x in team_stops(event_id, team) if not x['arrived_at']), None) if team else None

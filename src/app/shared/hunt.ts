@@ -84,7 +84,8 @@ interface HState { game_type?: string; missions: Mission[]; rollout: 'start' | '
     <ng-container *ngIf="mode === 'player'">
       <h2><span class="badge"><app-icon name="target"></app-icon></span> Hunt <small class="score" *ngIf="myScore !== null">your team: {{ myScore }} pts</small></h2>
       <p class="hint" *ngIf="!s.my_team">Join a team to take part.</p>
-      <p class="locked-hint" *ngIf="s.locked_count"><app-icon name="lock"></app-icon> {{ s.locked_count }} more mission{{ s.locked_count === 1 ? '' : 's' }} {{ s.game_type === 'hunt' ? 'unlock as your team checks in at each pub' : (s.rollout === 'pub' ? 'unlock at later pubs' : 'to come tonight') }}.</p>
+      <p class="locked-hint" *ngIf="$any(s).waiting && s.locked_count"><app-icon name="lock"></app-icon> {{ s.locked_count }} mission{{ s.locked_count === 1 ? '' : 's' }} waiting for the start.</p>
+      <p class="locked-hint" *ngIf="!$any(s).waiting && s.locked_count"><app-icon name="lock"></app-icon> {{ s.locked_count }} more mission{{ s.locked_count === 1 ? '' : 's' }} {{ s.game_type === 'hunt' ? 'unlock as your team checks in at each pub' : (s.rollout === 'pub' ? 'unlock at later pubs' : 'to come tonight') }}.</p>
       <div class="pop" *ngIf="popMsg" (click)="popMsg = ''"><app-icon name="bolt"></app-icon> {{ popMsg }}</div>
       <div class="m-list">
         <div class="m" *ngFor="let m of regular" [class.done]="done(m)">

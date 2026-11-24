@@ -25,6 +25,8 @@
     </div>
   </div>
 
+  <app-lobby *ngIf="currentEventID" mode="player" [eventId]="currentEventID" (started)="onStarted()" (state)="crawlStarted = $event"></app-lobby>
+
   <app-claim-account></app-claim-account>
   <app-notify></app-notify>
 
@@ -32,7 +34,7 @@
   <app-hunt-route *ngIf="isHuntGame && currentEventID" mode="player" [eventId]="currentEventID"></app-hunt-route>
 
   <!-- Where the crawl is now (the ref moves this on) -->
-  <div class="dashboard-card" id="current-stop" *ngIf="!isHuntGame">
+  <div class="dashboard-card" id="current-stop" *ngIf="!isHuntGame && crawlStarted">
     <h3>Current Location</h3>
     <div *ngIf="currentStop; else noStop">
       <div class="pub-title">

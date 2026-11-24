@@ -6,6 +6,9 @@
     <p class="user-badge"><strong>{{ currentUser?.name }}</strong></p>
   </header>
 
+  <!-- Lobby: who's here, then the big Start button -->
+  <app-lobby *ngIf="currentEventID" mode="ref" [eventId]="currentEventID" (started)="onStarted()"></app-lobby>
+
   <!-- Sticky: where we are now, with one-thumb prev/next -->
   <div class="pub-bar" *ngIf="locationsRules?.length && !isHunt">
     <button type="button" class="pub-bar-btn" (click)="movePub(-1)" [disabled]="currentPubIndex === 0" aria-label="Previous pub"><app-icon name="arrowLeft"></app-icon></button>
