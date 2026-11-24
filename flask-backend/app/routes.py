@@ -1,3 +1,4 @@
+import re
 import json
 import shutil
 import threading
@@ -355,6 +356,60 @@ def save_new_team():
 
   teams = create_new_team_sql(data['name'],data['colour'],data['event_id'])
   return jsonify({"status": "success", "received": teams})
+
+
+@main.route('/api/update-team', methods=['POST'])
+@event_manager_required
+def update_team():
+  """Rename a team and/or change its colour."""
+  data = request.get_json(silent=True) or {}
+  team_id = data.get('team_id')
+  name = ' '.join(str(data.get('name') or '').split())[:60]
+  colour = str(data.get('colour') or '').strip()
+  if not team_id or not name:
+    return jsonify({"status": "failed", "received": "Give the team a name"}), 400
+  if colour and not re.fullmatch(r'#[0-9a-fA-F]{6}', colour):
+    colour = ''
+  if colour:
+    _run("UPDATE Team SET name = %s, colour = %s WHERE id = %s", [name, colour, team_id])
+  else:
+    _run("UPDATE Team SET name = %s WHERE id = %s", [name, team_id])
+  return jsonify({"status": "success", "received": {"id": team_id, "name": name}})
+
+
+@main.route('/api/delete-team', methods=['POST'])
+@event_manager_required
+def delete_team():
+  """Remove a team. Its players are shared out evenly over the other teams (or left without a team if
+  it was the last one); the team's bonus points, votes for it and wheel targets on it go."""
+  data = request.get_json(silent=True) or {}
+  team_id = data.get('team_id')
+  rows = _run("SELECT id, eventID FROM Team WHERE id = %s", [team_id]) if team_id else None
+  if not rows:
+    return jsonify({"status": "failed", "received": "Team not found"}), 404
+  event_id = rows[0]['eventID']
+  others = _run(
+    "SELECT t.id, COUNT(p.userID) AS n FROM Team t LEFT JOIN Participant p ON p.teamID = t.id AND p.eventID = t.eventID "
+    "WHERE t.eventID = %s AND t.id <> %s GROUP BY t.id", [event_id, team_id]) or []
+  sizes = {o['id']: int(o['n']) for o in others}
+  players = _run("SELECT userID FROM Participant WHERE eventID = %s AND teamID = %s", [event_id, team_id]) or []
+  for p in players:
+    if sizes:
+      target = min(sizes, key=sizes.get)
+      sizes[target] += 1
+    else:
+      target = None
+    _run("UPDATE Participant SET teamID = %s WHERE eventID = %s AND userID = %s", [target, event_id, p['userID']])
+  for sql in ("DELETE FROM TeamPoint WHERE team_id = %s",
+              "DELETE FROM EventAwardVote WHERE nominee_type = 'team' AND nominee_id = %s",
+              "UPDATE PlayerTask SET target_team_id = NULL WHERE target_team_id = %s",
+              "UPDATE User SET teamID = NULL WHERE teamID = %s"):
+    try:
+      _run(sql, [team_id])
+    except Exception as e:  # a table from an optional migration may be missing
+      print(f"delete-team cleanup skipped: {e}")
+  _run("DELETE FROM Team WHERE id = %s", [team_id])
+  return jsonify({"status": "success", "received": {"moved": len(players)}})
 
 
 @main.route('/api/save-people-to-event',methods=['GET', 'POST'])

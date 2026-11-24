@@ -70,11 +70,27 @@
     </p>
 
     <div class="team-chips" *ngIf="teams.length">
-      <span *ngFor="let team of teams" class="team-chip">
+      <button type="button" *ngFor="let team of teams" class="team-chip editable" [class.editing]="editingTeamId === team.id"
+              (click)="startTeamEdit(team)" [attr.aria-label]="'Edit ' + team.name">
         <span class="dot" [style.background]="team.colour"></span>
         {{ team.name }} <small>{{ teamSize(team.id) }}</small>
-      </span>
+        <app-icon name="note" class="chip-edit"></app-icon>
+      </button>
     </div>
+    <p class="hint" *ngIf="teams.length && !editingTeamId">Tap a team to rename it, change its colour or remove it.</p>
+
+    <form class="team-editor" *ngIf="editingTeamId" (ngSubmit)="saveTeamEdit()">
+      <div class="inline-form">
+        <input type="color" class="color-picker" name="editTeamColour" [(ngModel)]="editTeamColour" title="Team colour">
+        <input type="text" class="form-control" name="editTeamName" [(ngModel)]="editTeamName" maxlength="60" autocomplete="off" placeholder="Team name">
+        <app-ideas kind="team" [exclude]="teamNames()" (pick)="editTeamName = $event.name"></app-ideas>
+      </div>
+      <div class="editor-actions">
+        <button type="submit" class="btn btn-small btn-primary" [disabled]="!editTeamName.trim() || busy">Save</button>
+        <button type="button" class="btn btn-small btn-danger" (click)="deleteTeam()" [disabled]="busy">Remove team</button>
+        <button type="button" class="btn btn-small btn-outline" (click)="editingTeamId = null">Cancel</button>
+      </div>
+    </form>
 
     <div class="quick" *ngIf="teams.length === 0">
       <span>Quick start:</span>

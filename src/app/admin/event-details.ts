@@ -45,6 +45,45 @@ export class EventDetailsComponent implements OnInit {
   // Step 1: teams
   newTeamName = '';
   newTeamColor = TEAM_COLOURS[0];
+  editingTeamId: string | null = null;
+  editTeamName = '';
+  editTeamColour = '#ef4444';
+
+  startTeamEdit(team: any) {
+    if (this.editingTeamId === team.id) { this.editingTeamId = null; return; }
+    this.editingTeamId = team.id;
+    this.editTeamName = team.name;
+    this.editTeamColour = /^#[0-9a-fA-F]{6}$/.test(team.colour || '') ? team.colour : '#ef4444';
+  }
+
+  saveTeamEdit() {
+    const id = this.editingTeamId, name = this.editTeamName.trim();
+    if (!id || !name) return;
+    this.busy = true;
+    this.http.post('/api/update-team', { team_id: id, name, colour: this.editTeamColour }).subscribe({
+      next: () => { this.busy = false; this.editingTeamId = null; this.getEventDetails(); this.flash(`Saved ${name}`); },
+      error: (err) => { this.busy = false; if (err?.status !== 423) this.flash(err?.error?.received || 'Could not save the team'); }
+    });
+  }
+
+  deleteTeam() {
+    const team = this.teams.find(t => t.id === this.editingTeamId);
+    if (!team) return;
+    const n = this.teamSize(team.id);
+    const others = this.teams.length - 1;
+    const where = n === 0 ? '' : (others > 0 ? ` Its ${n} player${n === 1 ? '' : 's'} will be shared out over the other teams.` : ` Its ${n} player${n === 1 ? '' : 's'} will have no team.`);
+    if (!confirm(`Remove ${team.name}?${where} Any team bonus points it had are removed.`)) return;
+    this.busy = true;
+    this.http.post<any>('/api/delete-team', { team_id: team.id }).subscribe({
+      next: (res) => {
+        this.busy = false; this.editingTeamId = null;
+        this.getEventDetails(); this.getUsers();
+        const moved = res?.received?.moved || 0;
+        this.flash(moved ? `${team.name} removed, ${moved} moved` : `${team.name} removed`);
+      },
+      error: (err) => { this.busy = false; if (err?.status !== 423) this.flash(err?.error?.received || 'Could not remove the team'); }
+    });
+  }
 
   // Step 2: players
   playerSearch = '';

@@ -428,3 +428,10 @@ textarea.form-control {
 .plan-note .link-btn { margin-left: auto; font-weight: 900; }
 .feature-chip { display: inline-flex; align-items: center; gap: .35rem; }
 .feature-chip.locked { background: #e5e7eb; color: #4b5563; border-style: dashed; }
+
+/* Editable team chips */
+.team-chip.editable { cursor: pointer; font-family: inherit; color: #111827; display: inline-flex; align-items: center; gap: .35rem; }
+.team-chip.editable .chip-edit { --icon-size: .95rem; opacity: .55; }
+.team-chip.editable.editing { background: #fef3c7; box-shadow: 2px 2px 0 #111827; }
+.team-editor { margin: .4rem 0 1rem; padding: .8rem; background: #fff; border: 3px solid #111827; border-radius: 12px; display: flex; flex-direction: column; gap: .6rem; }
+.team-editor .editor-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
