@@ -34,8 +34,8 @@ services:
       DB_USER: pubcrawl
       DB_PASSWORD: ${STAGING_DB_PASSWORD:?}
       SECRET_KEY: ${STAGING_SECRET_KEY:?}
-      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://staging.pub-crawler.uk}
-      APP_BASE_URL: ${PUBLIC_BASE_URL:-https://staging.pub-crawler.uk}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://app.pub-crawler.uk}
+      APP_BASE_URL: ${PUBLIC_BASE_URL:-https://app.pub-crawler.uk}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}

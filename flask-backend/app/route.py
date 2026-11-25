@@ -24,7 +24,7 @@ route = Blueprint('route', __name__)
 DEFAULT_STAY = 45
 WALK_M_PER_MIN = 80
 DETOUR = 1.3
-ALLOWED_ORIGINS = ('https://pub-crawler.uk', 'https://www.pub-crawler.uk', 'https://staging.pub-crawler.uk',
+ALLOWED_ORIGINS = ('https://pub-crawler.uk', 'https://www.pub-crawler.uk', 'https://app.pub-crawler.uk', 'https://staging.pub-crawler.uk',
                    'https://crawl.tamairnv.co.uk', 'http://127.0.0.1:8109', 'http://localhost:4200')
 
 
