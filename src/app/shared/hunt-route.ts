@@ -195,12 +195,15 @@ export class HuntRouteComponent implements OnInit, OnChanges, OnDestroy {
   ngOnInit() {
     this.load();
     if (this.mode !== 'setup') {
-      this.timer = setInterval(() => this.load(), 15000);
+      this.timer = setInterval(() => this.load(), 10000);
       this.tick = setInterval(() => this.cdr.detectChanges(), 30000);
     }
   }
   ngOnChanges(c: SimpleChanges) { if (c['pubsKey'] && !c['pubsKey'].firstChange) this.load(); }
   ngOnDestroy() { clearInterval(this.timer); clearInterval(this.tick); }
+
+  /** Tell the missions card something changed (check-in unlocks location tasks). */
+  private changed() { try { window.dispatchEvent(new Event('crawlr:hunt-changed')); } catch { /* old browser */ } }
 
   load() {
     this.http.post<any>('/api/hunt/route', { event_id: this.eventId }).subscribe({
@@ -216,7 +219,7 @@ export class HuntRouteComponent implements OnInit, OnChanges, OnDestroy {
         this.msg = x.late ? `Checked in, but after the cutoff: -${this.d.settings.late_penalty} pts.` :
           (x.tasks ? `Checked in at ${x.pub}. ${x.tasks} location task${x.tasks === 1 ? '' : 's'} unlocked!` : `Checked in at ${x.pub}.`);
         try { navigator.vibrate?.(30); } catch { /* not supported */ }
-        this.load();
+        this.load(); this.changed();
       },
       error: (e) => { this.busy = false; this.msg = e?.error?.received || "Couldn't check in."; this.cdr.detectChanges(); },
     });
@@ -226,7 +229,7 @@ export class HuntRouteComponent implements OnInit, OnChanges, OnDestroy {
     if (!confirm(`Undo checking in at ${h.name}? You go back to heading there.`)) return;
     this.busy = true; this.msg = '';
     this.http.post<any>('/api/hunt/undo-checkin', { event_id: this.eventId }).subscribe({
-      next: () => { this.busy = false; this.msg = 'Check-in undone.'; this.load(); },
+      next: () => { this.busy = false; this.msg = 'Check-in undone.'; this.load(); this.changed(); },
       error: (e) => { this.busy = false; this.msg = e?.error?.received || "Couldn't undo."; this.cdr.detectChanges(); },
     });
   }
@@ -234,7 +237,7 @@ export class HuntRouteComponent implements OnInit, OnChanges, OnDestroy {
   solve() {
     this.busy = true;
     this.http.post<any>('/api/hunt/solve-clue', { event_id: this.eventId, answer: this.answer }).subscribe({
-      next: (r) => { this.busy = false; this.msg = r.received.correct ? `Solved! Next stop: ${r.received.pub}` : 'Not that one. Try again.'; this.answer = ''; this.load(); },
+      next: (r) => { this.busy = false; this.msg = r.received.correct ? `Solved! Next stop: ${r.received.pub}` : 'Not that one. Try again.'; this.answer = ''; this.load(); this.changed(); },
       error: () => { this.busy = false; },
     });
   }
@@ -244,7 +247,7 @@ export class HuntRouteComponent implements OnInit, OnChanges, OnDestroy {
     if (what === 'give_up' && !confirm(pts ? `Show your team the next pub? It costs ${pts} points.` : 'Show your team the next pub?')) return;
     this.busy = true; this.msg = '';
     this.http.post<any>('/api/hunt/clue-help', { event_id: this.eventId, what }).subscribe({
-      next: (r) => { this.busy = false; if (what === 'give_up') this.msg = `Next stop: ${r.received.pub}`; this.load(); },
+      next: (r) => { this.busy = false; if (what === 'give_up') this.msg = `Next stop: ${r.received.pub}`; this.load(); this.changed(); },
       error: (e) => { this.busy = false; this.msg = e?.error?.received || "Couldn't do that."; this.cdr.detectChanges(); },
     });
   }

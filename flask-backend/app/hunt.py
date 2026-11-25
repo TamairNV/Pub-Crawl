@@ -1,7 +1,7 @@
 """Hunt mode (feature switch 'hunt', off by default): missions teams complete during the crawl.
 
 Kinds:
-  photo  a team member uploads a photo (it also lands in the crawl's Photos); counts straight away unless the ref rejects it
+  photo  a team member uploads a photo (it also lands in the crawl's Photos); waits for the ref to approve it before it scores
   text   a quiz answer, checked automatically against one or more accepted answers (any case); wrong = try again
   ref    "show the ref": the team taps We did it, the ref approves
 Flash missions: the ref drops one with a timer ("10 minutes: photo with a dog, +5"); after that it closes.
@@ -200,14 +200,17 @@ def state():
             'mine': s['team_id'] == my_team and my_team is not None}
 
   mine = {}
+  my_bonus = {}
   for s in subs:  # my team's best status per mission: approved > pending > rejected
     if s['team_id'] != my_team or my_team is None:
       continue
     rank = {'approved': 3, 'pending': 2, 'rejected': 1}.get(s['status'], 0)
     if rank > mine.get(s['mission_id'], (0, None))[0]:
       mine[s['mission_id']] = (rank, s['status'])
+    if s['status'] == 'approved' and s['bonus']:
+      my_bonus[s['mission_id']] = int(s['bonus'])
   out = {'missions': missions, 'rollout': rollout, 'locked_count': locked_count, 'game_type': gtype, 'waiting': waiting,
-         'pubs': [{'id': p['id'], 'name': p['name']} for p in pubs], 'my_team': my_team, 'my_status': {k: v[1] for k, v in mine.items()},
+         'pubs': [{'id': p['id'], 'name': p['name']} for p in pubs], 'my_team': my_team, 'my_status': {k: v[1] for k, v in mine.items()}, 'my_bonus': my_bonus,
          'board': sorted(board.values(), key=lambda b: -b['points']), 'can_manage': manager,
          'feed': [sub_out(s) for s in subs if s['photo_id'] and s['status'] != 'rejected'][:40]}
   if manager:
@@ -312,7 +315,8 @@ def _already_done(mission_id, team_id):
 
 
 def submit_photo(event_id, mission_id, user_id, photo_rel):
-  """Called by media.py after a photo for a mission has been processed: counts straight away."""
+  """Called by media.py after a photo for a mission has been processed. It waits for the ref (status 'pending');
+  points (and a bounty claim) only land when the ref approves it in /api/hunt/judge."""
   team = _team_of(event_id, user_id)
   m, err = _open_mission(event_id, mission_id, team)
   if not m or m['kind'] != 'photo':
@@ -320,13 +324,8 @@ def submit_photo(event_id, mission_id, user_id, photo_rel):
   if _already_done(mission_id, team):
     return  # the photo still lands in Photos
   sid = str(uuid.uuid4())
-  _run("INSERT INTO HuntSubmission (id, mission_id, event_id, team_id, user_id, photo_id, status) VALUES (%s,%s,%s,%s,%s,%s,'approved')",
+  _run("INSERT INTO HuntSubmission (id, mission_id, event_id, team_id, user_id, photo_id, status) VALUES (%s,%s,%s,%s,%s,%s,'pending')",
        [sid, mission_id, event_id, team, user_id, photo_rel])
-  if team:
-    _run("INSERT INTO TeamPoint (id, event_id, team_id, ref_id, point_number, reason) VALUES (%s,%s,%s,NULL,%s,%s)",
-         [str(uuid.uuid4()), event_id, team, int(m['points']), f'hunt:{sid}'])
-  if m.get('first_only'):
-    _bounty_claimed(event_id, m, team)
 
 
 def _bounty_claimed(event_id, m, team):
@@ -441,7 +440,7 @@ def on_pub_change(event_id, pub_id, by_user=None):
 def judge():
   """Ref: {submission_id, action: approve | reject | bonus, bonus?: n}."""
   data = request.get_json(silent=True) or {}
-  rows = _run("SELECT s.*, m.points FROM HuntSubmission s JOIN HuntMission m ON m.id = s.mission_id WHERE s.id = %s",
+  rows = _run("SELECT s.*, m.points, m.title, m.first_only FROM HuntSubmission s JOIN HuntMission m ON m.id = s.mission_id WHERE s.id = %s",
               [data.get('submission_id')]) or []
   if not rows:
     return jsonify({"status": "failed", "received": "Not found"}), 404
@@ -451,11 +450,19 @@ def judge():
   action = data.get('action')
   if action == 'approve':
     if s['status'] != 'approved':
+      if s['first_only']:  # bounty: only the first approved team scores
+        other = _run("SELECT 1 FROM HuntSubmission WHERE mission_id = %s AND status = 'approved' AND id <> %s", [s['mission_id'], s['id']])
+        if other:
+          return jsonify({"status": "failed", "received": "Another team already has this bounty"}), 409
       _run("UPDATE HuntSubmission SET status = 'approved' WHERE id = %s", [s['id']])
       _award(s['id'], s['event_id'], s['team_id'], int(s['points']), f"hunt:{s['id']}")
+      _tell_team(s, f"Approved: {s['title']}", f"+{int(s['points'])} pts for your team.")
+      if s['first_only']:
+        _bounty_claimed(s['event_id'], s, s['team_id'])
   elif action == 'reject':
     _unaward(s['id'])
     _run("UPDATE HuntSubmission SET status = 'rejected', bonus = 0 WHERE id = %s", [s['id']])
+    _tell_team(s, f"Rejected: {s['title']}", "The ref didn't accept that one. Try again!")
   elif action == 'bonus':
     try:
       bonus = max(0, min(20, int(data.get('bonus', 2))))
@@ -465,6 +472,20 @@ def judge():
     _run("UPDATE HuntSubmission SET bonus = %s WHERE id = %s", [bonus, s['id']])
     if s['status'] == 'approved':
       _award(s['id'], s['event_id'], s['team_id'], bonus, f"hunt-bonus:{s['id']}")
+      if bonus:
+        _tell_team(s, f"Bonus! +{bonus} pts", f"The ref loved your {s['title']}.")
   else:
     return jsonify({"status": "failed", "received": "Unknown action"}), 400
   return jsonify({"status": "success", "received": True})
+
+
+def _tell_team(s, title, body):
+  """Push to the submitting team's phones (best effort)."""
+  if not s.get('team_id'):
+    return
+  try:
+    from .push import notify_users
+    ids = [r['userID'] for r in (_run("SELECT userID FROM Participant WHERE eventID = %s AND teamID = %s", [s['event_id'], s['team_id']]) or [])]
+    notify_users(ids, title, body, url=f"/event-play/{s['event_id']}", tag=f"hunt-{s['id']}")
+  except Exception:
+    pass

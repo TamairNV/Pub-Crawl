@@ -11,7 +11,7 @@ interface Mission { id: string; title: string; description: string | null; kind:
   answers?: string | null; flash_until?: string; flash_open?: boolean; flash_seconds?: number; unlocked?: boolean; pub_id?: string | null; pub?: string | null; scope?: 'flash' | 'bounty' | 'location' | 'side'; claimed_by?: string | null }
 interface Sub { id: string; mission_id: string; team: string | null; colour: string | null; by: string; status: string; bonus: number;
   answer: string | null; photo: string | null; thumb: string | null; mine: boolean }
-interface HState { game_type?: string; missions: Mission[]; rollout: 'start' | 'pub' | 'manual'; locked_count: number; pubs: { id: string; name: string }[]; my_team: string | null; my_status: Record<string, string>; board: any[]; can_manage: boolean; feed: Sub[]; queue?: Sub[] }
+interface HState { game_type?: string; missions: Mission[]; rollout: 'start' | 'pub' | 'manual'; locked_count: number; pubs: { id: string; name: string }[]; my_team: string | null; my_status: Record<string, string>; my_bonus?: Record<string, number>; board: any[]; can_manage: boolean; feed: Sub[]; queue?: Sub[] }
 
 @Component({
   selector: 'app-hunt',
@@ -77,7 +77,8 @@ interface HState { game_type?: string; missions: Mission[]; rollout: 'start' | '
       <ng-container *ngIf="mode === 'player' && !done(f)">
         <ng-container *ngTemplateOutlet="act; context: { $implicit: f }"></ng-container>
       </ng-container>
-      <span class="ok" *ngIf="mode === 'player' && done(f)">{{ statusText(f) }}</span>
+      <span class="st" *ngIf="mode === 'player' && done(f)" [class.wait]="s.my_status[f.id] === 'pending'">{{ statusText(f) }}</span>
+      <span class="rej" *ngIf="mode === 'player' && s.my_status[f.id] === 'rejected'">Rejected: try again</span>
     </div>
 
     <!-- PLAYER -->
@@ -85,14 +86,16 @@ interface HState { game_type?: string; missions: Mission[]; rollout: 'start' | '
       <h2><span class="badge"><app-icon name="target"></app-icon></span> Hunt <small class="score" *ngIf="myScore !== null">your team: {{ myScore }} pts</small></h2>
       <p class="hint" *ngIf="!s.my_team">Join a team to take part.</p>
       <p class="locked-hint" *ngIf="$any(s).waiting && s.locked_count"><app-icon name="lock"></app-icon> {{ s.locked_count }} mission{{ s.locked_count === 1 ? '' : 's' }} waiting for the start.</p>
-      <p class="locked-hint" *ngIf="!$any(s).waiting && s.locked_count"><app-icon name="lock"></app-icon> {{ s.locked_count }} more mission{{ s.locked_count === 1 ? '' : 's' }} {{ s.game_type === 'hunt' ? 'unlock as your team checks in at each pub' : (s.rollout === 'pub' ? 'unlock at later pubs' : 'to come tonight') }}.</p>
+      <p class="locked-hint" *ngIf="!$any(s).waiting && s.locked_count"><app-icon name="lock"></app-icon> {{ s.locked_count }} more mission{{ s.locked_count === 1 ? '' : 's' }} {{ s.game_type === 'hunt' ? (s.locked_count === 1 ? 'unlocks' : 'unlock') + ' as your team checks in at each pub' : (s.rollout === 'pub' ? 'unlock at later pubs' : 'to come tonight') }}.</p>
       <div class="pop" *ngIf="popMsg" (click)="popMsg = ''"><app-icon name="bolt"></app-icon> {{ popMsg }}</div>
       <div class="m-list">
-        <div class="m" *ngFor="let m of regular" [class.done]="done(m)">
+        <div class="m" *ngFor="let m of regular" [class.done]="done(m)" [class.rejected]="s.my_status[m.id] === 'rejected'">
           <span class="kind" [class]="m.kind"><app-icon [name]="kindIcon(m.kind)"></app-icon></span>
           <div class="m-txt"><strong>{{ m.title }}</strong><small>{{ m.description }}</small>
             <small class="pts">{{ m.points }} pts<ng-container *ngIf="s.game_type === 'hunt'"> · {{ scopeLabel(m) }}</ng-container></small></div>
-          <span class="ok" *ngIf="done(m)">{{ statusText(m) }}</span>
+          <span class="st" *ngIf="done(m)" [class.wait]="s.my_status[m.id] === 'pending'">{{ statusText(m) }}</span>
+          <span class="bonus-tag" *ngIf="bonusOf(m)"><app-icon name="star"></app-icon> +{{ bonusOf(m) }} bonus</span>
+          <span class="rej" *ngIf="s.my_status[m.id] === 'rejected' && !m.claimed_by"><app-icon name="cross"></app-icon> Rejected by the ref: try again</span>
           <span class="claimed" *ngIf="!done(m) && m.claimed_by">Claimed by {{ m.claimed_by }}</span>
           <ng-container *ngIf="!done(m) && !m.claimed_by && s.my_team"><ng-container *ngTemplateOutlet="act; context: { $implicit: m }"></ng-container></ng-container>
         </div>
@@ -131,21 +134,25 @@ interface HState { game_type?: string; missions: Mission[]; rollout: 'start' | '
         <input name="fp" type="number" min="1" max="20" [(ngModel)]="flashDraft.points" aria-label="Points">
         <button type="submit" class="btn-go" [disabled]="!flashDraft.title.trim()"><app-icon name="bolt"></app-icon> Go</button>
       </form>
-      <h3 *ngIf="s.queue?.length">To check</h3>
+      <h3 *ngIf="s.queue?.length">To check<span class="q-count" *ngIf="pendingCount"> {{ pendingCount }} waiting</span></h3>
       <div class="queue">
         <div class="q" *ngFor="let q of s.queue" [class.pending]="q.status === 'pending'">
           <img *ngIf="q.thumb" [src]="q.thumb" alt="" (click)="viewing = q.photo">
           <div class="q-txt">
             <strong>{{ missionTitle(q.mission_id) }}</strong>
-            <small><span class="dot" [style.background]="q.colour || '#d1d5db'"></span>{{ q.team || 'No team' }} · {{ q.by }}<ng-container *ngIf="q.bonus"> · +{{ q.bonus }} bonus</ng-container></small>
+            <small><span class="dot" [style.background]="q.colour || '#d1d5db'"></span>{{ q.team || 'No team' }} · {{ q.by }}</small>
+            <small class="q-pts" *ngIf="q.status === 'pending'">Approve to give {{ missionPoints(q.mission_id) }} pts</small>
+            <small class="q-pts ok" *ngIf="q.status === 'approved'"><app-icon name="check"></app-icon> {{ missionPoints(q.mission_id) }} pts given<ng-container *ngIf="q.bonus"> + {{ q.bonus }} bonus</ng-container></small>
           </div>
           <div class="q-btns">
             <button type="button" class="ok-b" *ngIf="q.status === 'pending'" (click)="judgeSub(q, 'approve')" aria-label="Approve"><app-icon name="check"></app-icon></button>
-            <button type="button" class="bonus-b" *ngIf="q.status === 'approved'" (click)="judgeSub(q, 'bonus')" title="Best one: +2 bonus">+2</button>
+            <button type="button" class="bonus-b" *ngIf="q.status === 'approved'" [class.given]="q.bonus" (click)="judgeSub(q, 'bonus', q.bonus ? 0 : 2)"
+              [attr.aria-label]="q.bonus ? 'Take the bonus back' : 'Give a +2 bonus'"><app-icon name="star"></app-icon> {{ q.bonus ? 'Bonus given' : '+2 bonus' }}</button>
             <button type="button" class="no-b" (click)="judgeSub(q, 'reject')" aria-label="Reject"><app-icon name="cross"></app-icon></button>
           </div>
         </div>
-        <p class="hint" *ngIf="!s.queue?.length">Nothing to check. Photo missions count straight away; reject any that don't.</p>
+        <p class="hint" *ngIf="!s.queue?.length">Nothing to check. Photos and "show the ref" missions land here: approve to give the points, or reject and the team is told to try again.</p>
+        <p class="hint" *ngIf="s.queue?.length">Approve gives the mission's points. "+2 bonus" is extra on top, for the best ones.</p>
       </div>
     </ng-container>
 
@@ -216,7 +223,16 @@ interface HState { game_type?: string; missions: Mission[]; rollout: 'start' | '
     .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #111827; display: inline-block; }
     .q-btns { display: flex; gap: .3rem; }
     .q-btns button { width: 44px; height: 44px; border: 2px solid #111827; border-radius: 10px; font-weight: 900; cursor: pointer; --icon-size: 1.1rem; color: #111827; }
-    .ok-b { background: #bbf7d0; } .no-b { background: #fecaca; } .bonus-b { background: #fde047; }
+    .ok-b { background: #bbf7d0; } .no-b { background: #fecaca; }
+    .q-btns .bonus-b { width: auto; padding: 0 .6rem; display: inline-flex; align-items: center; gap: .25rem; background: #fde047; white-space: nowrap; --icon-size: 1rem; }
+    .q-btns .bonus-b.given { background: #facc15; box-shadow: inset 0 0 0 2px #a16207; }
+    .q-pts { display: flex; align-items: center; gap: .25rem; font-weight: 900 !important; color: #7e22ce !important; --icon-size: .9rem; }
+    .q-pts.ok { color: #15803d !important; }
+    .q-count { margin-left: .4rem; background: #fde047; border: 2px solid #111827; border-radius: 999px; padding: 0 .5rem; font-size: .8rem; }
+    .st { font-weight: 900; color: #15803d; } .st.wait { color: #a16207; }
+    .bonus-tag { display: inline-flex; align-items: center; gap: .25rem; background: #fde047; border: 2px solid #111827; border-radius: 999px; padding: .1rem .55rem; font-weight: 900; font-size: .9rem; --icon-size: .9rem; }
+    .rej { display: inline-flex; align-items: center; gap: .3rem; flex: 1 1 100%; font-weight: 900; color: #b91c1c; --icon-size: .9rem; }
+    .m.rejected { background: #fef2f2; border-color: #b91c1c; }
     .board { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
     .b-chip { border: 2px solid #111827; border-left: 8px solid var(--c); border-radius: 999px; padding: .15rem .6rem; background: #fff; font-weight: 800; }
     .note { margin: .5rem 0 0; font-weight: 800; color: #7e22ce; }
@@ -263,6 +279,8 @@ export class HuntComponent implements OnInit, OnDestroy {
   viewing: string | null = null;
   popMsg = '';
   private seen: Set<string> | null = null;
+  private lastStatus: Record<string, string> | null = null;
+  private lastBonus: Record<string, number> = {};
 
   get lockedForRef() { return (this.s?.missions || []).filter(m => m.unlocked === false); }
   get rolloutHint() {
@@ -278,16 +296,30 @@ export class HuntComponent implements OnInit, OnDestroy {
 
   get regular() { return (this.s?.missions || []).filter(m => !m.flash_until); }
   get openFlash() { return (this.s?.missions || []).filter(m => m.flash_until && m.flash_open && this.left(m) > 0); }
+  get pendingCount() { return (this.s?.queue || []).filter(q => q.status === 'pending').length; }
+  bonusOf(m: Mission) { return this.s?.my_bonus?.[m.id] || 0; }
+  missionPoints(id: string) { return this.s?.missions.find(m => m.id === id)?.points ?? 0; }
   get myScore() { const b = this.s?.board.find(x => x.team_id === this.s?.my_team); return this.s?.my_team ? (b?.points ?? 0) : null; }
+
+  // The route card fires 'crawlr:hunt-changed' after a check-in / solve, so location tasks show at once
+  // instead of on the next poll. Coming back to the app reloads too.
+  private poke = () => { if (!this.busyId) this.load(); };
+  private onVisible = () => { if (document.visibilityState === 'visible') this.poke(); };
 
   ngOnInit() {
     this.load();
     if (this.mode !== 'setup') {
-      this.timer = setInterval(() => { if (!this.busyId) this.load(); }, 12000);
+      this.timer = setInterval(() => { if (!this.busyId) this.load(); }, 8000);
       this.tick = setInterval(() => { if (this.openFlash.length) this.cdr.detectChanges(); }, 1000);
+      window.addEventListener('crawlr:hunt-changed', this.poke);
+      document.addEventListener('visibilitychange', this.onVisible);
     }
   }
-  ngOnDestroy() { clearInterval(this.timer); clearInterval(this.tick); }
+  ngOnDestroy() {
+    clearInterval(this.timer); clearInterval(this.tick);
+    window.removeEventListener('crawlr:hunt-changed', this.poke);
+    document.removeEventListener('visibilitychange', this.onVisible);
+  }
 
   load() {
     this.http.post<any>('/api/hunt/state', { event_id: this.eventId }).subscribe({
@@ -313,6 +345,24 @@ export class HuntComponent implements OnInit, OnDestroy {
       }
     }
     this.seen = ids;
+    // The ref judged one of ours since the last load: say so.
+    const st = this.s.my_status || {}, bn = this.s.my_bonus || {};
+    if (this.lastStatus) {
+      const title = (id: string) => this.s!.missions.find(m => m.id === id)?.title || 'that mission';
+      for (const id of Object.keys(st)) {
+        const was = this.lastStatus[id];
+        if (was === 'pending' && st[id] === 'rejected') this.pop(`Rejected: ${title(id)}. Try again!`);
+        else if (was === 'pending' && st[id] === 'approved') this.pop(`Approved: ${title(id)}! +${this.missionPoints(id)} pts`);
+        if ((bn[id] || 0) > (this.lastBonus[id] || 0)) this.pop(`Bonus! +${bn[id]} pts for ${title(id)}`);
+      }
+    }
+    this.lastStatus = { ...st }; this.lastBonus = { ...bn };
+  }
+
+  private pop(msg: string) {
+    this.popMsg = msg;
+    try { navigator.vibrate?.([80, 40, 80]); } catch { /* not supported */ }
+    setTimeout(() => { if (this.popMsg === msg) { this.popMsg = ''; this.cdr.detectChanges(); } }, 6000);
   }
 
   setRollout(r: string) {
@@ -336,7 +386,7 @@ export class HuntComponent implements OnInit, OnDestroy {
   kindLabel(k: string) { return k === 'photo' ? 'Photo' : k === 'text' ? 'Answer' : 'Show the ref'; }
   missionTitle(id: string) { return this.s?.missions.find(m => m.id === id)?.title || 'Mission'; }
   done(m: Mission) { const st = this.s?.my_status[m.id]; return st === 'approved' || st === 'pending'; }
-  statusText(m: Mission) { return this.s?.my_status[m.id] === 'pending' ? 'Waiting for the ref' : 'Done'; }
+  statusText(m: Mission) { return this.s?.my_status[m.id] === 'pending' ? 'Waiting for the ref' : `Done +${m.points}`; }
   left(m: Mission) { return Math.max(0, (m.flash_seconds || 0) - Math.floor((Date.now() - this.loadedAt) / 1000)); }
   clock(m: Mission) { const s = this.left(m); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
 
@@ -365,8 +415,11 @@ export class HuntComponent implements OnInit, OnDestroy {
       next: () => { this.flashDraft.title = ''; this.load(); },
     });
   }
-  judgeSub(q: Sub, action: 'approve' | 'reject' | 'bonus') {
-    this.http.post('/api/hunt/judge', { submission_id: q.id, action, bonus: 2 }).subscribe({ next: () => this.load() });
+  judgeSub(q: Sub, action: 'approve' | 'reject' | 'bonus', bonus = 2) {
+    this.http.post('/api/hunt/judge', { submission_id: q.id, action, bonus }).subscribe({
+      next: () => this.load(),
+      error: (e) => { alert(e?.error?.received || "Couldn't do that."); this.load(); },
+    });
   }
 
   // player
@@ -377,7 +430,7 @@ export class HuntComponent implements OnInit, OnDestroy {
     this.busyId = m.id; this.progress = 0; this.note = '';
     try {
       await uploadOne(this.http, this.eventId, file, { hunt_mission_id: m.id }, p => { this.progress = p; this.cdr.detectChanges(); });
-      this.note = `Sent! +${m.points} for your team.`;
+      this.note = `Sent! The ref checks it, then your team gets +${m.points}.`;
     } catch (e: any) {
       this.note = e?.error?.received || e?.message || "Couldn't send that photo.";
     }
