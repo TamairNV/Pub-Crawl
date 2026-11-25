@@ -15,12 +15,17 @@
     <div *ngFor="let event of events" class="event-card">
       <h3>{{ event.name }}</h3>
       <small *ngIf="event.created_at" style="color: #4b5563; font-weight: 700;">{{ event.created_at | date:'d MMM yyyy' }}</small>
-      <p>Your adventure awaits! Click below to join the fun.</p>
-      <a [routerLink]="['/event-play', event.id]" class="btn-primary">Go to Event</a>
+      <span *ngIf="event.my_role !== 'player'" class="role-tag">{{ event.my_role === 'organiser' ? "You're organising" : "You're reffing" }}</span>
+      <p>{{ event.my_role === 'player' ? 'Your adventure awaits! Click below to join the fun.' : 'Run the crawl: score teams, move pubs, spin the wheel.' }}</p>
+      <div class="card-actions">
+        <a *ngIf="event.my_role !== 'player'" [routerLink]="['/ref', event.id]" class="btn-primary">Ref Mode</a>
+        <a *ngIf="event.my_role === 'organiser'" [routerLink]="['/event-details', event.id]" class="btn-primary btn-light">Set up</a>
+        <a *ngIf="event.my_role === 'player' || event.is_player" [routerLink]="['/event-play', event.id]" class="btn-primary" [class.btn-light]="event.my_role !== 'player'">{{ event.my_role === 'player' ? 'Go to Event' : 'Player view' }}</a>
+      </div>
     </div>
     <div *ngIf="events.length === 0" class="event-card">
         <h3>No Events Found</h3>
-        <p>You're not in a crawl yet. Scan your organiser's QR code, or organise your own.</p>
+        <p>You're not in a crawl yet. Scan your organiser's QR code, or organise your own. Crawls you ref show up here too.</p>
     </div>
   </div>
   <a [routerLink]="['/login']" class="btn btn-secondary">Logout</a>

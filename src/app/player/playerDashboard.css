@@ -139,3 +139,20 @@
   transform: translateY(2px);
   box-shadow: 2px 2px 0px #111827;
 }
+
+/* Ref / organiser crawls */
+.role-tag {
+  align-self: flex-start;
+  background: #111827;
+  color: #fbbf24;
+  font-weight: 900;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.card-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.card-actions .btn-primary { flex: 1 1 8rem; min-height: 44px; }
+.btn-primary.btn-light { background: #bfdbfe; }
+.btn-primary.btn-light:hover { background: #93c5fd; }

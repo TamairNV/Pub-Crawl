@@ -829,10 +829,20 @@ def give_user_points():
 @main.route('/api/get-user-events',methods=['GET', 'POST'])
 @login_required
 def get_user_events():
+  # Every crawl you're part of: as a player, a co-ref or the organiser. my_role says which, so the
+  # dashboard can send refs straight to Ref Mode (a ref-only account used to see "No Events Found").
   user_id = session['user_id']
-
-  out = events_user_is_in_sql(user_id)
-  if out is not False:
+  out = _run(
+    "SELECT e.*, CASE WHEN e.owner_user_id = %s THEN 'organiser' "
+    "  WHEN EXISTS(SELECT 1 FROM EventRef r WHERE r.event_id = e.id AND r.user_id = %s) THEN 'ref' "
+    "  ELSE 'player' END AS my_role, "
+    "  EXISTS(SELECT 1 FROM Participant p WHERE p.eventID = e.id AND p.userID = %s) AS is_player "
+    "FROM Event e WHERE e.deleted_at IS NULL AND ("
+    "  e.owner_user_id = %s "
+    "  OR EXISTS(SELECT 1 FROM EventRef r WHERE r.event_id = e.id AND r.user_id = %s) "
+    "  OR EXISTS(SELECT 1 FROM Participant p WHERE p.eventID = e.id AND p.userID = %s)) "
+    "ORDER BY e.created_at DESC", [user_id] * 6)
+  if out is not False and out is not None:
     return jsonify({"status": "success", "received": out})
   else:
     return jsonify({"status": "failed", "received": out})
