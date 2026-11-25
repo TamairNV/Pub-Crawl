@@ -39,6 +39,7 @@ shutil.rmtree(os.path.join(out, 'guides'), ignore_errors=True)
 import hashlib
 CSSV = hashlib.sha1(open(os.path.join(HERE, 'site.css'), 'rb').read()).hexdigest()[:10]  # cache-buster: Cloudflare caches CSS
 JSV = hashlib.sha1(open(os.path.join(HERE, 'site.js'), 'rb').read()).hexdigest()[:10]
+GJV = hashlib.sha1(open(os.path.join(HERE, 'guide.js'), 'rb').read()).hexdigest()[:10]
 for src, dst in (('index.src.html', 'index.html'), ('404.src.html', '404.html')):
   html = open(os.path.join(HERE, src)).read()
   html = re.sub(r'\{\{icon:(\w+)(?::(\w+))?\}\}', icon, html)
@@ -93,7 +94,7 @@ def strip_tags(t):
   return re.sub(r'<[^>]+>', '', t)
 
 
-def write_page(path, title, desc, canon, content, jsonld, extra_head='', extra_body=''):
+def write_page(path, title, desc, canon, content, jsonld, extra_head='', extra_body=''):  # noqa
   page = (TPL.replace('{{TITLE}}', esc(title)).replace('{{DESC}}', esc(desc)).replace('{{CANON}}', canon)
           .replace('{{JSONLD}}', json.dumps(jsonld, indent=1, ensure_ascii=False).replace('</', '<\\/'))
           .replace('{{EXTRA_HEAD}}', extra_head).replace('{{EXTRA_BODY}}', extra_body).replace('{{CONTENT}}', content))
@@ -116,10 +117,31 @@ for g in guides:
               ''.join(f'<li><a href="/guides/{r["slug"]}"><b>{esc(r["h1"])}</b><span>{esc(r.get("card", ""))}</span></a></li>' for r in rel) +
               '</ul></nav>') if rel else ''
   updated = datetime.date.fromisoformat(g['updated'])
-  content = (f'<article class="guide">\n<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/guides">Guides</a> › <span>{esc(g["h1"])}</span></nav>\n'
-             f'<header class="g-head"><h1>{esc(g["h1"])}</h1>' + (f'<p class="lead">{g["lead"]}</p>' if g.get('lead') else '') +
-             f'<p class="g-meta">Updated {updated.day} {updated.strftime("%B %Y")} · by the CRAWLR team</p></header>\n'
-             f'<div class="g-body">{g["body"]}</div>\n{faq_html(g.get("faq"))}\n{cta_html}\n{rel_html}\n</article>')
+  body = g['body']
+  # Contents box goes in the header; the rest is split at each <h2> into its own coloured card.
+  toc = ''
+  tm = re.search(r'<div class="toc">.*?</div>', body, re.S)
+  if tm:
+    toc, body = tm.group(0), body[:tm.start()] + body[tm.end():]
+    links = re.findall(r'<a href="(#[^"]+)">(.*?)</a>', toc)
+    toc = ('<nav class="g-toc" aria-label="On this page">' +
+           ''.join(f'<a href="{h}"><span>{i}</span>{t}</a>' for i, (h, t) in enumerate(links, 1)) + '</nav>')
+  parts = re.split(r'(?=<h2[\s>])', body)
+  intro, secs = (parts[0].strip(), parts[1:]) if not parts[0].lstrip().startswith('<h2') else ('', parts)
+  body_html = (f'<div class="g-sec g-intro">{intro}</div>' if intro else '') + ''.join(
+    f'<section class="g-sec c{i % 4}"><span class="g-no" aria-hidden="true">{i + 1:02d}</span>{sec.strip()}</section>'
+    for i, sec in enumerate(secs))
+  words = len(strip_tags(g['body'] + ' '.join(f['a'] for f in g.get('faq', []))).split())
+  chips = [f'{max(1, round(words / 230))} min read'] + g.get('chips', [])
+  hero_icon = g.get('icon', 'cheers')
+  content = (f'<article class="guide g-{slug}">\n<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/guides">Guides</a> › <span>{esc(g["h1"])}</span></nav>\n'
+             f'<header class="g-hero"><div class="g-badge" aria-hidden="true">{{{{icon:{hero_icon}:orange}}}}</div>'
+             f'<span class="g-sticker">{esc(g.get("sticker", "Free guide"))}</span><h1>{esc(g["h1"])}</h1>' +
+             (f'<p class="lead">{g["lead"]}</p>' if g.get('lead') else '') +
+             '<ul class="g-chips">' + ''.join(f'<li>{esc(c)}</li>' for c in chips) + '</ul>' +
+             f'<p class="g-meta">Updated {updated.day} {updated.strftime("%B %Y")} · by the CRAWLR team</p>{toc}</header>\n'
+             f'<div class="g-body">{body_html}</div>\n{faq_html(g.get("faq"))}\n{cta_html}\n{rel_html}\n</article>'
+             '<div class="g-pint" aria-hidden="true"><span></span></div>')
   graph = [
     {'@type': 'Article', 'headline': g['h1'], 'description': g['description'], 'url': canon, 'mainEntityOfPage': canon,
      'datePublished': g.get('published', g['updated']), 'dateModified': g['updated'], 'inLanguage': 'en-GB',
@@ -133,7 +155,7 @@ for g in guides:
   if g.get('faq'):
     graph.append({'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': f['q'],
                   'acceptedAnswer': {'@type': 'Answer', 'text': strip_tags(f['a'])}} for f in g['faq']]})
-  head = body = ''
+  head, body = '', f'<script src="/guide.js?v={GJV}" defer></script>'
   for ext in ('css', 'js'):
     src = os.path.join(GDIR, f'{slug}.{ext}')
     if os.path.exists(src):
@@ -143,7 +165,7 @@ for g in guides:
       if ext == 'css':
         head = f'<link rel="stylesheet" href="/guides/{slug}.css?v={v}">'
       else:
-        body = f'<script src="/guides/{slug}.js?v={v}" defer></script>'
+        body += f'<script src="/guides/{slug}.js?v={v}" defer></script>'
   for asset in g.get('assets', []):  # extra files (e.g. a PDF) from site/guides/
     shutil.copy(os.path.join(GDIR, asset), os.path.join(out, 'guides', asset))
   write_page(os.path.join(out, 'guides', slug, 'index.html'), g['title'], g['description'], canon, content,
@@ -168,7 +190,7 @@ open(os.path.join(out, 'sitemap.xml'), 'w').write(
   ''.join(f'  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n' for u, d in urls) +
   '</urlset>\n')
 print(f'built {len(guides)} guide(s)')
-for f in ('site.css', 'site.js'):
+for f in ('site.css', 'site.js', 'guide.js'):
   shutil.copy(os.path.join(HERE, f), os.path.join(out, f))
 for f in ('favicon.ico', 'icon.svg', 'apple-touch-icon.png'):  # same icons as the app
   shutil.copy(os.path.join(HERE, '..', 'public', f), os.path.join(out, f))

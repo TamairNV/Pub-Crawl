@@ -81,7 +81,8 @@
   .sc *:focus, .sc *:focus-visible { outline: none !important; }
   main { max-width: none; padding: 0; }
   .guide { max-width: none; margin: 0; }
-  .g-head, .g-faq, .g-body > :not(.sc) { display: none !important; }
+  .g-head, .g-hero, .g-faq, .g-body > :not(.sc):not(:has(.sc)), .g-sec:has(.sc) > :not(.sc) { display: none !important; }
+  .g-sec:has(.sc) { border: 0 !important; padding: 0 !important; background: #fff !important; box-shadow: none !important; }
   .g-body { background: #fff; padding: 0; margin: 0; font-size: 10pt; }
   .sc { position: static; width: auto; transform: none; }
   .sc, .sc * { color: #000 !important; box-shadow: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
