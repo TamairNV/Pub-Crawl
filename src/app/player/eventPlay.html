@@ -55,7 +55,7 @@
 
   <app-route-maker *ngIf="currentEventID && !isHuntGame" mode="next" [eventId]="currentEventID"></app-route-maker>
 
-  <app-welfare *ngIf="welfareOn && currentEventID" mode="player" [eventId]="currentEventID"></app-welfare>
+  <app-welfare *ngIf="welfareOn && currentEventID" mode="player" [eventId]="currentEventID" [headcount]="on('headcount')"></app-welfare>
 
   <app-hunt *ngIf="huntOn && currentEventID" mode="player" [eventId]="currentEventID"></app-hunt>
 

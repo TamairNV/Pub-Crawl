@@ -50,7 +50,7 @@
 
   <app-route-maker *ngIf="currentEventID && !isHunt" mode="next" [eventId]="currentEventID" [pubId]="locationsRules[currentPubIndex]?.id || null"></app-route-maker>
 
-  <app-welfare *ngIf="features['welfare'] && currentEventID" mode="ref" [eventId]="currentEventID"
+  <app-welfare *ngIf="features['welfare'] && currentEventID" mode="ref" [eventId]="currentEventID" [headcount]="features['headcount'] !== false"
                [pubId]="locationsRules[currentPubIndex]?.id || null"></app-welfare>
 
   <app-hunt-route *ngIf="isHunt && currentEventID" mode="ref" [eventId]="currentEventID"></app-hunt-route>
@@ -59,7 +59,7 @@
   <app-pub-golf *ngIf="features['pub_golf'] && currentEventID" mode="ref" [eventId]="currentEventID"
                 [pubId]="locationsRules[currentPubIndex]?.id || null"></app-pub-golf>
 
-  <section class="fun-card missions-card">
+  <section class="fun-card missions-card" *ngIf="features['secret_missions'] !== false">
     <div class="mc-row">
       <span class="mc-icon"><app-icon name="shush"></app-icon></span>
       <div><strong>Secret missions</strong><small>Give every player a secret mission. Only they see it; you confirm when they pull it off.</small></div>

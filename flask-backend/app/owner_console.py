@@ -15,7 +15,7 @@ owner_console = Blueprint('owner_console', __name__)
 
 WEEKS = 12
 LIVE_HOURS = 3
-FEATURES = ('teams', 'general_rules', 'pub_rules', 'wheel', 'awards', 'photos', 'qr_join', 'welfare', 'hunt', 'pub_golf')
+FEATURES = ('teams', 'general_rules', 'pub_rules', 'wheel', 'awards', 'photos', 'qr_join', 'welfare', 'hunt', 'pub_golf', 'headcount', 'secret_missions')
 
 # Last activity per crawl: the newest timestamp across everything players and refs do during a crawl
 _ACTIVITY = """

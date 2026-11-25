@@ -42,6 +42,9 @@ def deal():
   from .mini_events_manager import assign_player_task_sql
   data = request.get_json(silent=True) or {}
   event_id = data.get('event_id')
+  from .setup_wizard import get_features
+  if not get_features(event_id).get('secret_missions', True):
+    return jsonify({"status": "failed", "received": "Secret missions are switched off for this crawl"}), 400
   players = _run("SELECT p.userID FROM Participant p WHERE p.eventID = %s", [event_id]) or []
   busy = {r['user_id'] for r in (_run(
     "SELECT user_id FROM PlayerTask WHERE event_id = %s AND title LIKE %s AND status IN ('pending', 'ready_to_spin', 'awaiting_target')",

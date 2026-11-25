@@ -130,11 +130,12 @@ export class EventDetailsComponent implements OnInit {
   refMessage = '';
 
   // Feature switches (teams, rules, wheel, awards, photos, QR)
-  features: Record<string, boolean> = { teams: true, general_rules: true, pub_rules: true, wheel: true, awards: true, photos: true, qr_join: true, pub_golf: false, welfare: true, hunt: false };
+  features: Record<string, boolean> = { teams: true, general_rules: true, pub_rules: true, wheel: true, awards: true, photos: true, qr_join: true, pub_golf: false, welfare: true, hunt: false, headcount: true, secret_missions: true };
   featureList = [
     { key: 'teams', label: 'Teams' }, { key: 'general_rules', label: 'Crawl rules' }, { key: 'pub_rules', label: 'Pub rules' },
     { key: 'wheel', label: 'Spin the wheel' }, { key: 'awards', label: 'Awards' }, { key: 'photos', label: 'Photos' },
     { key: 'qr_join', label: 'QR join' }, { key: 'welfare', label: 'Welfare kit' }, { key: 'hunt', label: 'Hunt missions' },
+    { key: 'secret_missions', label: 'Secret missions' },
   ];
   noPhoneName = '';
   lockedFeatures: string[] = [];

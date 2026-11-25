@@ -348,7 +348,8 @@
   </section>
 
 
-  <app-welfare *ngIf="features['welfare'] && currentEventID" mode="setup" [eventId]="currentEventID"></app-welfare>
+  <app-welfare *ngIf="features['welfare'] && currentEventID" mode="setup" [eventId]="currentEventID"
+               [headcount]="features['headcount'] !== false" (headcountToggle)="toggleFeature('headcount')"></app-welfare>
 
   <!-- 5 & 6. Mini Events (Spin the Wheel & Awards) -->
   <app-mini-events-setup

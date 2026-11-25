@@ -71,10 +71,12 @@ def plan_doc():
                "WHERE t.eventID = %s GROUP BY t.id, t.name ORDER BY t.created_at", [event_id]) or []
   players = (_run("SELECT COUNT(*) AS n FROM Participant WHERE eventID = %s", [event_id]) or [{'n': 0}])[0]['n']
   from .plans import society_name
+  from .setup_wizard import get_features
   return jsonify({"status": "success", "received": {
     "event": {"name": ev.get('name'), "organiser": ev.get('organiser'), "society_name": society_name(event_id),
               "created": ev['created_at'].isoformat() if ev.get('created_at') else None},
     "plan": _plan(event_id),
+    "headcount": get_features(event_id).get('headcount', True),
     "refs": [r['name'] for r in refs],
     "pubs": [{"n": i + 1, "name": p['name'],
               "rules": [{"name": r['name'], "description": r['description']} for r in rules if r['pubID'] == p['id']]}
@@ -134,6 +136,9 @@ def check():
     return jsonify({"status": "failed", "received": "Forbidden"}), 403
   if user_id != session.get('user_id') and not _can_manage(event_id):
     return jsonify({"status": "failed", "received": "Only the ref can check others in"}), 403
+  from .setup_wizard import get_features
+  if not get_features(event_id).get('headcount', True):
+    return jsonify({"status": "failed", "received": "Headcount is switched off for this crawl"}), 400
   pub_id = _current_pub(event_id, data.get('pub_id'))
   if not pub_id:
     return jsonify({"status": "failed", "received": "No pubs yet"}), 400

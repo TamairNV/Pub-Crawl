@@ -66,7 +66,7 @@ import { IconComponent } from '../shared/icon';
       <ul class="checks">
         <li>Nobody has to drink alcohol. Soft drinks count for every challenge and score the same.</li>
         <li>Water or a soft drink is encouraged at every pub; refs can award points for it.</li>
-        <li>Headcount at every pub in the app: refs see who hasn't checked in yet.</li>
+        <li *ngIf="d.headcount !== false">Headcount at every pub in the app: refs see who hasn't checked in yet.</li>
         <li>Anyone leaving taps "I'm heading home", then "I got home safe"; refs see who is still on their way.</li>
         <li>Players can call the welfare contact from their screen at any time.</li>
         <li>Challenges are social (photos, singing, quizzes), not drinking speed or quantity.</li>

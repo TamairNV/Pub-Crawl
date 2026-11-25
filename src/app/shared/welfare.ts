@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, Output, OnChanges, OnDestroy, OnInit, SimpleChanges, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -29,6 +29,10 @@ interface Person { user_id: string; name: string; team: string | null; colour: s
       <label>Their phone<input type="tel" [(ngModel)]="plan.welfare_phone" (blur)="savePlan()" placeholder="07..." maxlength="30"></label>
       <label class="wide">Notes<textarea rows="2" [(ngModel)]="plan.notes" (blur)="savePlan()" maxlength="300" placeholder="Taxis home from 11:30, first aider: Sam, water at every pub..."></textarea></label>
     </div>
+    <label class="toggle">
+      <input type="checkbox" [checked]="headcount" (change)="headcountToggle.emit()">
+      <span><strong>Headcount at each pub</strong><small>Players get an "I'm here" button and refs see who hasn't turned up yet.</small></span>
+    </label>
     <div class="row">
       <a class="btn-go" [routerLink]="['/plan', eventId]"><app-icon name="note"></app-icon> Event plan (print or PDF)</a>
       <span class="saved" *ngIf="saved">Saved</span>
@@ -37,14 +41,14 @@ interface Person { user_id: string; name: string; team: string | null; colour: s
   </section>
 
   <!-- REF -->
-  <section class="wf" *ngIf="mode === 'ref' && hc">
-    <div class="hc-head">
+  <section class="wf" *ngIf="mode === 'ref' && hc && (headcount || gone.length)">
+    <div class="hc-head" *ngIf="headcount">
       <span class="badge"><app-icon name="users"></app-icon></span>
       <div><small>Headcount here</small><strong>{{ hc.here }} of {{ hc.still_out }} checked in</strong></div>
       <button type="button" class="btn-light" (click)="open = !open">{{ open ? 'Hide' : 'Check' }}</button>
     </div>
-    <p class="warn" *ngIf="missing.length && !open">Not seen here yet: {{ missingNames }}</p>
-    <div class="people" *ngIf="open">
+    <p class="warn" *ngIf="headcount && missing.length && !open">Not seen here yet: {{ missingNames }}</p>
+    <div class="people" *ngIf="headcount && open">
       <p class="hint">Tap a name to tick them in. People can also tap "I'm here" themselves.</p>
       <button type="button" *ngFor="let p of active" class="person" [class.on]="p.here" (click)="toggle(p)">
         <span class="dot" [style.background]="p.colour || '#d1d5db'"></span>{{ p.name }}
@@ -61,7 +65,7 @@ interface Person { user_id: string; name: string; team: string | null; colour: s
   <section class="wf player" *ngIf="mode === 'player'">
     <div class="row-btns">
       <ng-container *ngIf="!me?.left">
-        <button type="button" class="btn-go" [class.done]="me?.here" (click)="imHere()" [disabled]="me?.here">
+        <button type="button" class="btn-go" *ngIf="headcount" [class.done]="me?.here" (click)="imHere()" [disabled]="me?.here">
           <app-icon [name]="me?.here ? 'check' : 'pin'"></app-icon> {{ me?.here ? "You're checked in here" : "I'm here" }}
         </button>
         <button type="button" class="btn-light" (click)="headingHome()"><app-icon name="arrowRight"></app-icon> I'm heading home</button>
@@ -98,6 +102,10 @@ interface Person { user_id: string; name: string; team: string | null; colour: s
       box-shadow: 3px 3px 0 #111827; touch-action: manipulation; }
     .btn-go { background: #fbbf24; } .btn-light { background: #fff; }
     .btn-go.done { background: #bbf7d0; } .btn-go:disabled { cursor: default; }
+    .toggle { display: flex; align-items: flex-start; gap: .7rem; margin-top: .9rem; padding: .7rem .8rem; background: #fff; border: 2px solid #111827;
+      border-radius: 12px; cursor: pointer; }
+    .toggle input { width: 28px; height: 28px; min-height: 0; flex: none; margin: 0; accent-color: #111827; display: inline-block; }
+    .toggle strong { display: block; font-weight: 900; } .toggle small { display: block; color: #4b5563; font-weight: 700; }
     .saved { color: #15803d; font-weight: 900; }
     .hc-head { display: flex; align-items: center; gap: .7rem; }
     .hc-head small { display: block; font-weight: 800; color: #1d4ed8; text-transform: uppercase; letter-spacing: .05em; font-size: .78rem; }
@@ -127,6 +135,9 @@ export class WelfareComponent implements OnInit, OnChanges, OnDestroy {
   @Input({ required: true }) eventId!: string;
   @Input() mode: 'setup' | 'ref' | 'player' = 'player';
   @Input() pubId: string | null = null;
+  /** Feature switch 'headcount': off hides "I'm here" and the ref's headcount (heading home / home safe stay). */
+  @Input() headcount = true;
+  @Output() headcountToggle = new EventEmitter<void>();
 
   private http = inject(HttpClient);
   private cdr = inject(ChangeDetectorRef);

@@ -241,7 +241,8 @@ export class OwnerConsoleComponent implements OnInit {
   planLabel: Record<string, string> = { free: 'Free', group: 'Group', society: 'Society', code: 'Code', upgrade: 'Society' };
   typeLabel: Record<string, string> = { rules: 'Rules', golf: 'Pub golf', hunt: 'Hunt' };
   featureLabel: Record<string, string> = { teams: 'Teams', general_rules: 'Crawl rules', pub_rules: 'Pub rules', wheel: 'Spin the wheel',
-    awards: 'Awards', photos: 'Photos', qr_join: 'QR join', welfare: 'Welfare kit', hunt: 'Missions', pub_golf: 'Pub golf' };
+    awards: 'Awards', photos: 'Photos', qr_join: 'QR join', welfare: 'Welfare kit', hunt: 'Missions', pub_golf: 'Pub golf',
+    headcount: 'Headcount', secret_missions: 'Secret missions' };
 
   ngOnInit() { this.load(); }
 
