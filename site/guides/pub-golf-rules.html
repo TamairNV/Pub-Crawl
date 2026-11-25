@@ -75,13 +75,34 @@
 <p>It works for stag and hen dos, birthdays, uni socials and work dos, because it gives the night a shape without needing much kit. You need a route, a scorecard, a pen and one person sensible enough to be the ref.</p>
 
 <h2 id="scoring">How scoring works</h2>
-<p><span class="num">1</span> <strong>Get the drink for the hole.</strong> Everyone orders the drink on the card (or the soft drink version of it).</p>
-<p><span class="num">2</span> <strong>Count your sips.</strong> A sip ends when the glass leaves your lips. Someone else counts for you; you will lose count by hole 6, that is just science.</p>
-<p><span class="num">3</span> <strong>Add penalties.</strong> Spill it, check your phone, nip to the loo mid-hole: add the penalty strokes (see below).</p>
-<p><span class="num">4</span> <strong>Write it down.</strong> Strokes for the hole = sips + penalties. Write the score on the card before you leave the pub.</p>
-<p><span class="num">5</span> <strong>Total it up.</strong> Add every hole. Compare it with the total par of the course: if par is 25 and you scored 28, you are <strong>+3</strong>. Lowest total, or the lowest number against par, wins.</p>
+<ol class="step-cards">
+  <li><span class="num">1</span><h3>Get the drink for the hole.</h3><p>Everyone orders the drink on the card (or the soft drink version of it).</p></li>
+  <li><span class="num">2</span><h3>Count your sips.</h3><p>A sip ends when the glass leaves your lips. Someone else counts for you; you will lose count by hole 6, that is just science.</p></li>
+  <li><span class="num">3</span><h3>Add penalties.</h3><p>Spill it, check your phone, nip to the loo mid-hole: add the penalty strokes (see below).</p></li>
+  <li><span class="num">4</span><h3>Write it down.</h3><p>Strokes for the hole = sips + penalties. Write the score on the card before you leave the pub.</p></li>
+  <li><span class="num">5</span><h3>Total it up.</h3><p>Add every hole. Compare it with the total par of the course: if par is 25 and you scored 28, you are <strong>+3</strong>. Lowest total, or the lowest number against par, wins.</p></li>
+</ol>
 <div class="tip">
 <p><strong>There is no clock.</strong> Pub golf counts sips, not seconds. Nobody wins for speed, and you can take as long as you like over a hole. If a drink is beating you, take the "pick up" rule below and move on.</p>
+</div>
+<div class="hole-game no-print" id="hole-game" hidden>
+  <p class="hg-k">Have a go: play a hole</p>
+  <div class="hg-top">
+    <label>Hole <select id="hg-hole" aria-label="Which hole"></select></label>
+    <span class="hg-par" id="hg-par">Par 2</span>
+  </div>
+  <div class="hg-row">
+    <button type="button" class="rd-btn minus" id="hg-minus" aria-label="One sip fewer">−</button>
+    <div class="hg-sips"><b id="hg-n">2</b><small>sips</small></div>
+    <button type="button" class="rd-btn plus" id="hg-plus" aria-label="One more sip">+</button>
+  </div>
+  <div class="hg-pens" role="group" aria-label="Penalties">
+    <button type="button" class="hg-pen" data-v="1" aria-pressed="false">Spilt it +1</button>
+    <button type="button" class="hg-pen" data-v="2" aria-pressed="false">Loo break +2</button>
+    <button type="button" class="hg-pen" data-v="1" aria-pressed="false">Phone out +1</button>
+    <button type="button" class="hg-pen" data-v="1" aria-pressed="false">No "Fore!" +1</button>
+  </div>
+  <p class="hg-out" id="hg-out" aria-live="polite"><b>2 strokes</b> · Par. Textbook.</p>
 </div>
 <h3 id="pick-up">The pick-up rule</h3>
 <p>Borrowed from real golf. At any hole, any player can <strong>pick up</strong>: they stop, take a score of <strong>par +2</strong> for that hole, and leave the rest of the drink or swap it for water. No questions, no booing. It keeps the scores fair and stops anyone forcing down a drink they don't want.</p>
@@ -114,7 +135,7 @@
   <li><b>+1</b><span>Drinking with your strong hand ("wrong hand")</span></li>
   <li><b>+1</b><span>Forgetting to shout "Fore!" before your first sip</span></li>
   <li><b>+1</b><span>Saying the word "drink" (or "pint", for hard mode)</span></li>
-  <li><b>+1</b><span>Arguing with the ref <em>, and the ref is still right</em></span></li>
+  <li><b>+1</b><span>Arguing with the ref <em>And the ref is still right</em></span></li>
   <li><b>+3</b><span>Being rude to bar staff</span></li>
 </ul>
 <div class="picker"><button type="button" class="btn" data-pick="#penalties-list" hidden>Ref, pick a penalty {{icon:whistle}}</button><span class="pick-out" aria-live="polite"></span></div>
@@ -128,8 +149,11 @@
 </ul>
 
 <h2 id="teams">Solo or teams</h2>
-<p><strong>Solo</strong> is simplest: everyone has their own line on the card and the lowest total wins.</p>
-<p><strong>Teams</strong> are better for big groups. Split into teams of 3 to 5 and give each one a name and a colour. To rank the teams fairly, take each player's score against par and work out the team's <strong>average</strong>. That way a team of three isn't beaten just for having fewer people. You can still give a prize to the best single golfer.</p>
+<div class="vs">
+  <div class="vs-card"><span class="vs-tag">Solo</span><h3>Every golfer for themselves</h3><p>Everyone has their own line on the card and the lowest total wins.</p><p class="vs-best">Best for: up to about 8 people</p></div>
+  <span class="vs-badge" aria-hidden="true">VS</span>
+  <div class="vs-card"><span class="vs-tag">Teams</span><h3>Teams of 3 to 5</h3><p>Split into teams of 3 to 5 and give each one a name and a colour. To rank the teams fairly, take each player's score against par and work out the team's <strong>average</strong>. That way a team of three isn't beaten just for having fewer people. You can still give a prize to the best single golfer.</p><p class="vs-best">Best for: big groups and societies</p></div>
+</div>
 <p>For anything over about 10 people, have one ref per team. Each ref keeps their team's card and the scores get compared at the 19th hole.</p>
 
 <h2 id="dress-code">Dress code</h2>
@@ -144,27 +168,28 @@
 
 <h2 id="route">How many pubs and planning the route</h2>
 <p><strong>Nine pubs</strong> is the classic "front nine". Six is a good shorter round. Eighteen sounds great at 2pm and is never finished. If you want 18 holes, play two holes in each of nine pubs and keep the second drink soft.</p>
-<ul>
-<li><strong>Keep the walks short.</strong> Five to ten minutes between pubs is ideal. Long walks kill the mood and lose stragglers.</li>
-<li><strong>Ring ahead</strong> if you're more than about eight people, and ask if they're fine with a group playing a game.</li>
-<li><strong>Put the food stop around hole 4 or 5.</strong> A pub that does food, or a chippy on the way, saves the back nine.</li>
-<li><strong>Make the shot hole a pub that is good at shots</strong> and the cocktail hole a bar that actually makes cocktails.</li>
-<li><strong>Finish near transport</strong>: a taxi rank, the station or the night bus. Hole 9 is no place to start looking for a lift home.</li>
+<p class="checks-k">Your route checklist (tap to tick):</p>
+<ul class="checks">
+  <li><button type="button" aria-pressed="false"><span class="box" aria-hidden="true"></span><span><strong>Keep the walks short.</strong> Five to ten minutes between pubs is ideal. Long walks kill the mood and lose stragglers.</span></button></li>
+  <li><button type="button" aria-pressed="false"><span class="box" aria-hidden="true"></span><span><strong>Ring ahead</strong> if you're more than about eight people, and ask if they're fine with a group playing a game.</span></button></li>
+  <li><button type="button" aria-pressed="false"><span class="box" aria-hidden="true"></span><span><strong>Put the food stop around hole 4 or 5.</strong> A pub that does food, or a chippy on the way, saves the back nine.</span></button></li>
+  <li><button type="button" aria-pressed="false"><span class="box" aria-hidden="true"></span><span><strong>Make the shot hole a pub that is good at shots</strong> and the cocktail hole a bar that actually makes cocktails.</span></button></li>
+  <li><button type="button" aria-pressed="false"><span class="box" aria-hidden="true"></span><span><strong>Finish near transport</strong>: a taxi rank, the station or the night bus. Hole 9 is no place to start looking for a lift home.</span></button></li>
 </ul>
 <p>Planning a Christmas one? The <a href="/guides/12-pubs-of-christmas">12 Pubs of Christmas rules</a> work the same way, and you can mix the two: a festive course with Christmas penalties.</p>
 
 <h2 id="etiquette">Etiquette and staying safe</h2>
 <p>Pub golf is a game played over a long night, so pace it like one.</p>
-<ul>
-<li><strong>You never have to finish a drink fast.</strong> Sips count, not speed. Take your time, or pick up and take par +2.</li>
-<li><strong>Soft drinks count.</strong> Same pars, same card, same chance of winning. Make it normal from the start so nobody has to explain themselves.</li>
-<li><strong>Water at every hole.</strong> A glass of tap water on the side doesn't count as a stroke. Pubs will give you one for free.</li>
-<li><strong>Eat.</strong> Before you start and halfway round.</li>
-<li><strong>Agree the get-home plan before hole 1</strong>: who's going where, how, and who has their phone charged.</li>
-<li><strong>18+ only.</strong> Bring ID; one person without it can sink the group at the door.</li>
-<li><strong>Be nice to the bar staff.</strong> Order in rounds, don't block the bar, tip if you can. You're 30 people asking for nine shots of something blue.</li>
-<li><strong>The ref stays the most sober.</strong> Make that the deal for wearing the whistle.</li>
-</ul>
+<ol class="golden">
+  <li><h3>You never have to finish a drink fast.</h3><p>Sips count, not speed. Take your time, or pick up and take par +2.</p></li>
+  <li><h3>Soft drinks count.</h3><p>Same pars, same card, same chance of winning. Make it normal from the start so nobody has to explain themselves.</p></li>
+  <li><h3>Water at every hole.</h3><p>A glass of tap water on the side doesn't count as a stroke. Pubs will give you one for free.</p></li>
+  <li><h3>Eat.</h3><p>Before you start and halfway round.</p></li>
+  <li><h3>Agree the get-home plan before hole 1</h3><p>Who's going where, how, and who has their phone charged.</p></li>
+  <li><h3>18+ only.</h3><p>Bring ID; one person without it can sink the group at the door.</p></li>
+  <li><h3>Be nice to the bar staff.</h3><p>Order in rounds, don't block the bar, tip if you can. You're 30 people asking for nine shots of something blue.</p></li>
+  <li><h3>The ref stays the most sober.</h3><p>Make that the deal for wearing the whistle.</p></li>
+</ol>
 
 <div class="app">
 <p><strong>{{icon:flag}} Score it live in CRAWLR.</strong> Pick pub golf when you set up the crawl and give each pub a par (choose the drink and the par fills itself in). Players scan a QR code to join, no app download, and add their own sips and penalties at each hole, or the ref does it for them. The golf table updates live, with teams ranked by their average against par, and the recap at the end shows the best golfers. <a data-app="/create-account" href="{{APP}}/create-account">Start a pub golf crawl</a></p>

@@ -120,7 +120,7 @@ for g in guides:
   body = g['body']
   # Contents box goes in the header; the rest is split at each <h2> into its own coloured card.
   toc = ''
-  tm = re.search(r'<div class="toc">.*?</div>', body, re.S)
+  tm = re.search(r'<(div|nav) class="toc"[^>]*>.*?</\1>', body, re.S)
   if tm:
     toc, body = tm.group(0), body[:tm.start()] + body[tm.end():]
     links = re.findall(r'<a href="(#[^"]+)">(.*?)</a>', toc)

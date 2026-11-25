@@ -58,4 +58,15 @@
       btn.textContent = anyShut ? 'Close all the doors' : 'Open all 12 doors';
     });
   });
+
+  // Tickable checklists (<ul class="checks"> of buttons)
+  Array.prototype.forEach.call(document.querySelectorAll('.checks button'), function (b) {
+    b.addEventListener('click', function () {
+      var on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var list = b.closest('.checks');
+      var all = list.querySelectorAll('button').length, done = list.querySelectorAll('button[aria-pressed="true"]').length;
+      list.classList.toggle('all-done', all === done);
+    });
+  });
 })();
