@@ -14,6 +14,17 @@ interface RPub { id: string; name: string; n: number; lat: number | null; lng: n
 interface RState { pubs: RPub[]; current_pub_id: string | null; total_walk_metres: number; total_walk_minutes: number; has_times: boolean; maps: boolean }
 interface Place { name: string; lat: number; lng: number; address: string }
 
+/** Where the map opens before a crawl has any pubs on it. */
+const NEWCASTLE = { lat: 54.9738, lng: -1.6132 };
+
+/** Map filter for places you'd drink in (skips categories an older MapKit doesn't know). */
+function drinkFilter(mk: any) {
+  const C = mk.PointOfInterestCategory;
+  if (!C || !mk.PointOfInterestFilter) return null;
+  const cats = [C.Nightlife, C.Brewery, C.Winery, C.Distillery, C.Restaurant].filter(Boolean);
+  return cats.length ? mk.PointOfInterestFilter.including(cats) : null;
+}
+
 @Component({
   selector: 'app-route-maker',
   standalone: true,
@@ -29,6 +40,10 @@ interface Place { name: string; lat: number; lng: number; address: string }
         <button type="submit" class="btn-go" [disabled]="busy">Search</button>
         <button type="button" class="btn-light" (click)="nearMe()" [disabled]="busy" title="Pubs near where you are now"><app-icon name="pin"></app-icon></button>
       </form>
+      <div class="row tight">
+        <button type="button" class="btn-light small" (click)="pubsHere()" [disabled]="busy"><app-icon name="map"></app-icon> Pubs here</button>
+        <span class="hint small inline">Or tap any pub on the map to add it.</span>
+      </div>
       <p class="fixing" *ngIf="fixing">Pick the right place for <strong>{{ fixing.name }}</strong>. <button type="button" class="link" (click)="fixing = null">Cancel</button></p>
       <div class="results" *ngIf="results.length">
         <div class="res" *ngFor="let r of results">
@@ -44,7 +59,19 @@ interface Place { name: string; lat: number; lng: number; address: string }
       <p class="hint">The map and pub search switch on once the Apple Maps key is added. Pubs you type in below still work.</p>
     </ng-template>
 
-    <div class="map" #mapEl [hidden]="!mk"></div>
+    <div class="map-wrap" [hidden]="!mk">
+      <div class="map" #mapEl></div>
+      <div class="pop" *ngIf="popup as pp">
+        <div class="pop-txt"><strong>{{ pp.name }}</strong><small *ngIf="pp.address">{{ pp.address }}</small></div>
+        <div class="pop-btns">
+          <button type="button" class="btn-go" (click)="pick(pp)" [disabled]="busy || (!fixing && inRoute(pp))">
+            <app-icon [name]="!fixing && inRoute(pp) ? 'check' : 'plus'"></app-icon>
+            {{ fixing ? 'Use this for ' + fixing.name : (inRoute(pp) ? 'Already on the route' : 'Add this place') }}
+          </button>
+          <button type="button" class="btn-light small" (click)="closePopup()" aria-label="Close"><app-icon name="cross"></app-icon></button>
+        </div>
+      </div>
+    </div>
 
     <ol class="legs" *ngIf="s?.pubs?.length && placedCount >= 2">
       <ng-container *ngFor="let p of s!.pubs">
@@ -124,6 +151,14 @@ interface Place { name: string; lat: number; lng: number; address: string }
     .res > div { flex: 1; min-width: 0; } .res strong { display: block; } .res small { display: block; color: #6b7280; font-weight: 700; font-size: .85rem; }
     .note { margin: .5rem 0 0; font-weight: 800; color: #92400e; }
     .map { height: 300px; margin-top: .8rem; border: 3px solid #111827; border-radius: 14px; overflow: hidden; }
+    .rm .map { height: 380px; }
+    .map-wrap { position: relative; }
+    .pop { position: absolute; left: .6rem; right: .6rem; bottom: .6rem; z-index: 5; background: #fff; border: 3px solid #111827; border-radius: 14px;
+      box-shadow: 3px 3px 0 #111827; padding: .6rem .7rem; display: flex; flex-direction: column; gap: .5rem; }
+    .pop-txt strong { display: block; font-size: 1.1rem; font-weight: 900; }
+    .pop-txt small { display: block; color: #6b7280; font-weight: 700; font-size: .85rem; }
+    .pop-btns { display: flex; gap: .5rem; } .pop-btns .btn-go { flex: 1; }
+    .row.tight { margin-top: .5rem; align-items: center; } .inline { margin: 0; }
     .small-map { height: 240px; }
     .legs { list-style: none; margin: .9rem 0 0; padding: 0; }
     .stop { display: flex; align-items: center; gap: .6rem; background: #fff; border: 2px solid #111827; border-radius: 12px; padding: .45rem .6rem; }
@@ -171,6 +206,8 @@ export class RouteMakerComponent implements OnInit, AfterViewInit, OnDestroy {
   searchNote = '';
   busy = false;
   fixing: RPub | null = null;
+  /** The place tapped on the map: shows the "Add this place" card. */
+  popup: Place | null = null;
   showMap = false;
   isApple = isApple;
   private timer: any;
@@ -204,8 +241,17 @@ export class RouteMakerComponent implements OnInit, AfterViewInit, OnDestroy {
     this.mk = await loadMapKit();
     this.cdr.detectChanges();
     if (this.mk && this.mapEl) {
-      this.map = new this.mk.Map(this.mapEl.nativeElement, { showsMapTypeControl: false, showsCompass: this.mk.FeatureVisibility.Hidden,
-        colorScheme: this.mk.Map.ColorSchemes.Light, isRotationEnabled: false });
+      const mk = this.mk;
+      this.map = new mk.Map(this.mapEl.nativeElement, { showsMapTypeControl: false, showsCompass: mk.FeatureVisibility.Hidden,
+        colorScheme: mk.Map.ColorSchemes.Light, isRotationEnabled: false,
+        region: new mk.CoordinateRegion(new mk.Coordinate(NEWCASTLE.lat, NEWCASTLE.lng), new mk.CoordinateSpan(0.03, 0.03)) });
+      // Show drinking places on the map itself, and let the organiser tap one to add it
+      const f = drinkFilter(mk);
+      if (f) this.map.pointOfInterestFilter = f;
+      if (this.mode === 'setup' && mk.MapFeatureType?.PointOfInterest) this.map.selectableMapFeatures = [mk.MapFeatureType.PointOfInterest];
+      if (this.mode === 'setup') {
+        this.map.addEventListener('select', (e: any) => this.onSelect(e.annotation));
+      }
       this.draw();
     }
   }
@@ -235,8 +281,8 @@ export class RouteMakerComponent implements OnInit, AfterViewInit, OnDestroy {
     const placed = this.s.pubs.filter(p => p.lat !== null);
     const cur = this.pubId || this.s.current_pub_id;
     const pins = placed.map(p => new mk.MarkerAnnotation(new mk.Coordinate(p.lat, p.lng), {
-      title: p.name, glyphText: String(p.n), color: p.id === cur ? '#22c55e' : '#fb923c' }));
-    const extra = this.results.map(r => new mk.MarkerAnnotation(new mk.Coordinate(r.lat, r.lng), { title: r.name, color: '#9ca3af' }));
+      title: p.name, glyphText: String(p.n), color: p.id === cur ? '#22c55e' : '#fb923c', data: { route: true } }));
+    const extra = this.results.map(r => new mk.MarkerAnnotation(new mk.Coordinate(r.lat, r.lng), { title: r.name, color: '#9ca3af', data: { place: r } }));
     if (placed.length > 1) {
       this.map.addOverlay(new mk.PolylineOverlay(placed.map(p => new mk.Coordinate(p.lat, p.lng)),
         { style: new mk.Style({ lineWidth: 5, strokeColor: '#111827', strokeOpacity: .7, lineDash: [2, 8] }) }));
@@ -244,6 +290,47 @@ export class RouteMakerComponent implements OnInit, AfterViewInit, OnDestroy {
     const all = [...pins, ...extra];
     this.map.addAnnotations(all);
     if (all.length) this.map.showItems(all, { animate: true, padding: new mk.Padding(50, 40, 40, 40) });
+  }
+
+  // ---- tap a place on the map ----
+  private onSelect(a: any) {
+    if (!a || a.data?.route) return;
+    const c = a.coordinate;
+    const place: Place = a.data?.place || { name: a.title || 'Dropped pin', lat: c.latitude, lng: c.longitude, address: a.subtitle || '' };
+    this.popup = place;
+    this.cdr.detectChanges();
+    if (!place.address && this.mk?.Geocoder) {   // map features don't carry an address: look it up
+      new this.mk.Geocoder({ language: 'en-GB' }).reverseLookup(c, (err: any, data: any) => {
+        const r = !err && data?.results?.[0];
+        if (r && this.popup === place) { place.address = (r.formattedAddress || '').split(',').slice(0, 2).join(','); this.cdr.detectChanges(); }
+      });
+    }
+  }
+
+  closePopup() { this.popup = null; try { this.map.selectedAnnotation = null; } catch { /* nothing selected */ } this.cdr.detectChanges(); }
+
+  private toPlaces(data: any): Place[] {
+    return (data?.places || []).map((p: any) => ({
+      name: p.name, lat: p.coordinate.latitude, lng: p.coordinate.longitude,
+      address: (p.formattedAddress || '').split(',').slice(0, 2).join(','),
+    }));
+  }
+
+  /** Every bar / pub / brewery in the part of the map you're looking at. */
+  pubsHere() {
+    if (!this.mk || !this.map) return;
+    const mk = this.mk;
+    if (!mk.PointsOfInterestSearch) { this.query = 'pubs'; this.search(); return; }
+    this.busy = true; this.searchNote = '';
+    const opts: any = { region: this.map.region, language: 'en-GB' };
+    const f = drinkFilter(mk); if (f) opts.pointOfInterestFilter = f;
+    new mk.PointsOfInterestSearch(opts).search((err: any, data: any) => {
+      this.busy = false;
+      if (err) { this.searchNote = "Couldn't search right now."; this.cdr.detectChanges(); return; }
+      this.results = this.toPlaces(data);
+      this.searchNote = this.results.length ? '' : 'No pubs found here. Move the map or zoom out a little.';
+      this.cdr.detectChanges(); this.draw();
+    });
   }
 
   // ---- search ----
@@ -257,10 +344,7 @@ export class RouteMakerComponent implements OnInit, AfterViewInit, OnDestroy {
     search.search(asked, (err: any, data: any) => {
       this.busy = false;
       if (err) { this.searchNote = "Couldn't search right now."; this.cdr.detectChanges(); return; }
-      this.results = (data?.places || []).slice(0, 12).map((p: any) => ({
-        name: p.name, lat: p.coordinate.latitude, lng: p.coordinate.longitude,
-        address: (p.formattedAddress || '').split(',').slice(0, 2).join(','),
-      }));
+      this.results = this.toPlaces(data).slice(0, 25);
       this.searchNote = this.results.length ? '' : 'Nothing found. Try a street, area or pub name.';
       this.cdr.detectChanges(); this.draw();
     });
@@ -273,7 +357,7 @@ export class RouteMakerComponent implements OnInit, AfterViewInit, OnDestroy {
       const mk = this.mk;
       const c = new mk.Coordinate(pos.coords.latitude, pos.coords.longitude);
       this.map.region = new mk.CoordinateRegion(c, new mk.CoordinateSpan(0.015, 0.015));
-      this.busy = false; this.query = 'pubs'; this.search();
+      this.busy = false; this.pubsHere();
     }, () => { this.busy = false; this.searchNote = "Couldn't get your location. Search for an area instead."; this.cdr.detectChanges(); },
     { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 });
   }
@@ -288,6 +372,7 @@ export class RouteMakerComponent implements OnInit, AfterViewInit, OnDestroy {
         await firstValueFrom(this.http.post('/api/route/add-pub', { event_id: this.eventId, name: r.name, lat: r.lat, lng: r.lng, address: r.address }));
       }
       this.results = this.results.filter(x => x !== r);
+      if (this.popup === r) this.closePopup();
       this.changed.emit();
       this.load();
     } catch (e: any) {
