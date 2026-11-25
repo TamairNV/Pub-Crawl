@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{{CANON}}">
+<meta property="og:site_name" content="CRAWLR">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://pub-crawler.uk/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{TITLE}}">
+<meta name="twitter:description" content="{{DESC}}">
+<meta name="twitter:image" content="https://pub-crawler.uk/og-image.png">
+<link rel="canonical" href="{{CANON}}">
+<meta name="theme-color" content="#1f2937">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css?v={{CSSV}}">
+{{EXTRA_HEAD}}
+<script type="application/ld+json">
+{{JSONLD}}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <a class="logo" href="/" aria-label="CRAWLR home">CRAWLR</a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="/#modes">Ways to play</a>
+    <a href="/guides">Guides</a>
+    <a href="/#pricing">Pricing</a>
+  </nav>
+  <a class="btn btn-small" data-app="/create-account" href="{{APP}}/create-account">Start a crawl {{icon:arrowRight}}</a>
+</header>
+<main id="main">
+{{CONTENT}}
+</main>
+<footer class="foot">
+  <div class="logo small-logo">CRAWLR</div>
+  <p>CRAWLR is made in Newcastle upon Tyne by Isotopic Studios.</p>
+  <p>18+ only. Please drink responsibly. <a href="https://www.drinkaware.co.uk/" rel="noopener">drinkaware.co.uk</a></p>
+  <p><a href="/">Home</a> · <a href="/guides">Guides</a> · <a data-app="/terms" href="{{APP}}/terms">Terms</a> · <a data-app="/privacy" href="{{APP}}/privacy">Privacy</a> · © 2026 Isotopic Studios</p>
+</footer>
+{{EXTRA_BODY}}
+</body>
+</html>
