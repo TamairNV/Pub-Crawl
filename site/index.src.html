@@ -52,7 +52,7 @@
       "@type": "SoftwareApplication",
       "@id": "https://pub-crawler.uk/#app",
       "name": "CRAWLR",
-      "description": "Pub crawl app: teams, a rule for every pub, a live leaderboard, a ref mode with big buttons, spin-the-wheel dares, awards and shared photos. Players join by scanning a QR code; no download.",
+      "description": "Pub crawl app: teams, a rule for every pub, a live leaderboard, a ref mode with big buttons, spin-the-wheel dares, pub golf scoring, a scavenger hunt mode with riddles, awards and shared photos. Players join by scanning a QR code; no download.",
       "applicationCategory": "EntertainmentApplication",
       "operatingSystem": "Any (web browser)",
       "url": "https://pub-crawler.uk/",
@@ -75,6 +75,7 @@
   <a class="logo" href="#top" aria-label="CRAWLR home">CRAWLR</a>
   <nav class="nav-links" aria-label="Sections">
     <a href="#how">How it works</a>
+    <a href="#modes">Ways to play</a>
     <a href="#societies">Societies</a>
     <a href="#features">Features</a>
     <a href="#pricing">Pricing</a>
@@ -96,20 +97,20 @@
     <p class="small">No app to download. Works on any phone. Works in basements with no signal.</p>
   </div>
 
-  <!-- A phone showing the live leaderboard, drawn in HTML -->
-  <div class="phone" aria-hidden="true">
+  <!-- A phone showing the live leaderboard, drawn in HTML. site.js makes it playable: tap a team to score, tap the wheel to spin. -->
+  <div class="phone" role="group" aria-label="Try it: a live leaderboard">
     <div class="phone-screen">
       <div class="ph-logo">CRAWLR</div>
       <div class="ph-bar"><span class="ph-num">3</span><span><small>Now at</small><strong>The Crown &amp; Anchor</strong></span></div>
       <div class="ph-rule"><strong>Rule:</strong> Accents only in here. Slip up: −1</div>
-      <div class="ph-title">Live leaderboard</div>
-      <ol class="ph-board">
-        <li style="--c:#3b82f6"><span class="ph-rank">1</span><b>Lager Legends</b><em>24</em></li>
-        <li style="--c:#22c55e"><span class="ph-rank">2</span><b>Hop Squad</b><em>19</em></li>
-        <li style="--c:#ef4444"><span class="ph-rank">3</span><b>Pint Pirates</b><em>17</em></li>
-        <li style="--c:#f59e0b"><span class="ph-rank">4</span><b>Stout Hearts</b><em>12</em></li>
+      <div class="ph-title">Live leaderboard <span class="ph-hint">tap a team</span></div>
+      <ol class="ph-board" id="demo-board">
+        <li style="--c:#3b82f6"><button type="button" class="ph-team" data-pts="24"><span class="ph-rank">1</span><b>Lager Legends</b><em>24</em></button></li>
+        <li style="--c:#22c55e"><button type="button" class="ph-team" data-pts="19"><span class="ph-rank">2</span><b>Hop Squad</b><em>19</em></button></li>
+        <li style="--c:#ef4444"><button type="button" class="ph-team" data-pts="17"><span class="ph-rank">3</span><b>Pint Pirates</b><em>17</em></button></li>
+        <li style="--c:#f59e0b"><button type="button" class="ph-team" data-pts="12"><span class="ph-rank">4</span><b>Stout Hearts</b><em>12</em></button></li>
       </ol>
-      <div class="ph-pop">{{icon:wheel:orange}} <span><strong>Spin the wheel!</strong><small>Sam finished their dare</small></span></div>
+      <button type="button" class="ph-pop" id="demo-spin">{{icon:wheel:orange}} <span><strong>Spin the wheel!</strong><small aria-live="polite">Sam finished their dare. Tap to spin</small></span></button>
     </div>
   </div>
 </section>
@@ -118,7 +119,7 @@
   <h2 class="section-title">Made for nights like these</h2>
   <div class="who">
     <a class="who-card" href="#societies">{{icon:users:orange}}<h3>Uni societies</h3><p>Freshers, socials and end-of-term crawls with 60 people, five refs, a welfare kit your Students' Union will like, and your society's name on the posters.</p><span class="more">For societies {{icon:arrowRight}}</span></a>
-    <div class="who-card">{{icon:party:orange}}<h3>Stags and hens</h3><p>Dares on the wheel, secret missions, pub golf or a full scavenger hunt, and a winners poster for the group chat.</p></div>
+    <a class="who-card" href="#modes">{{icon:party:orange}}<h3>Stags and hens</h3><p>Dares on the wheel, secret missions, pub golf or a full scavenger hunt, and a winners poster for the group chat.</p><span class="more">Ways to play {{icon:arrowRight}}</span></a>
     <div class="who-card">{{icon:cheers:orange}}<h3>Birthdays and mates</h3><p>A night out with a bit of structure. Free for up to 8 people.</p></div>
   </div>
 </section>
@@ -139,12 +140,53 @@
     <div class="feat">{{icon:dice:orange}}<h3>Random teams</h3><p>Shuffle everyone into even teams, then reveal them one by one on a big screen with a drumroll countdown.</p></div>
     <div class="feat">{{icon:scroll:orange}}<h3>Rule packs</h3><p>Classic, Stag/Hen, Society, Chill and 12 Pubs of Christmas. Whole-crawl rules and a challenge for every pub.</p></div>
     <div class="feat">{{icon:wheel:orange}}<h3>Wheel and secret missions</h3><p>Dares and point swings on the wheel, plus a secret mission for every player that only they can see.</p></div>
-    <div class="feat">{{icon:flag:orange}}<h3>Pub golf</h3><p>Switch it on and every pub is a hole with a par. Sips plus penalties, lowest score wins, with a live golf table.</p></div>
-    <div class="feat">{{icon:target:orange}}<h3>Scavenger hunt mode</h3><p>Teams race their own staggered routes: location tasks, side quests, bounties for the first team, clues that unlock the next pub, and a finale with a cutoff.</p></div>
+    <div class="feat">{{icon:users:orange}}<h3>Everyone sets off together</h3><p>Players wait in a lobby while you check who's in. Hit Start and every phone counts down from ten.</p></div>
+    <div class="feat">{{icon:hand:orange}}<h3>No phone? No problem</h3><p>Refs can add people who aren't on the app and score them like everyone else.</p></div>
     <div class="feat">{{icon:map:orange}}<h3>Route and directions</h3><p>Pubs on a map, walking times between them and one-tap directions to the next pub on every phone.</p></div>
     <div class="feat">{{icon:signal:orange}}<h3>Works offline</h3><p>Basement bar, no signal? Points are saved on the phone and sent when you're back online.</p></div>
     <div class="feat">{{icon:camera:orange}}<h3>Shared photos</h3><p>Everyone adds their photos and videos to one place. Pick the ones you want and save them to your phone in one go.</p></div>
     <div class="feat">{{icon:trophy:orange}}<h3>Awards and recap</h3><p>Vote for the legend of the night, then share the recap and the winners poster.</p></div>
+  </div>
+</section>
+
+<section id="modes">
+  <h2 class="section-title">Three ways to play</h2>
+  <p class="section-sub">Pick one when you set up the crawl. Every one has teams, a live table and a winner. Have a go:</p>
+  <div class="modes">
+    <div class="mode">
+      <div class="mode-head">{{icon:scroll:orange}}<div><h3>Rules crawl</h3><p>The classic. A rule for every pub, the ref hands out points, the leaderboard does the rest.</p></div></div>
+      <div class="demo rules-demo" role="group" aria-label="Try it: pub rules">
+        <p class="demo-k" id="rule-k">Pub 1 of 6 · The Red Lion</p>
+        <p class="demo-big" id="rule-text" aria-live="polite">Drink with your wrong hand. Slip up: −1</p>
+        <button type="button" class="dbtn" id="rule-next">Next pub {{icon:arrowRight}}</button>
+      </div>
+    </div>
+    <div class="mode">
+      <div class="mode-head">{{icon:flag:orange}}<div><h3>Pub golf</h3><p>Every pub is a hole with a par. Count the sips, add the penalties. Lowest score wins.</p></div></div>
+      <div class="demo golf-demo" role="group" aria-label="Try it: a pub golf hole">
+        <p class="demo-k">Hole 3 · The Crown · <b>Par 3</b></p>
+        <div class="golf-row">
+          <button type="button" class="rd-btn minus" id="golf-minus" aria-label="One sip fewer">−</button>
+          <div class="golf-sips"><em id="golf-n">3</em><small>sips</small></div>
+          <button type="button" class="rd-btn plus" id="golf-plus" aria-label="One more sip">+</button>
+        </div>
+        <p class="golf-verdict" id="golf-verdict" aria-live="polite">Par. Solid.</p>
+        <button type="button" class="dbtn light" id="golf-pen">Spilled it: +1 penalty</button>
+      </div>
+    </div>
+    <div class="mode">
+      <div class="mode-head">{{icon:target:orange}}<div><h3>Scavenger hunt</h3><p>Teams race their own routes. Solve the riddle to find the next pub, do the tasks, beat the cutoff.</p></div></div>
+      <div class="demo hunt-demo" role="group" aria-label="Try it: a hunt riddle">
+        <p class="demo-k">Riddle 2 · Team Hop Squad</p>
+        <p class="demo-big" id="hunt-q">I wear a crown but rule no land, and drop my anchor far from sand.</p>
+        <div class="hunt-opts" id="hunt-opts">
+          <button type="button" class="dbtn light" data-ok="0">The Red Lion</button>
+          <button type="button" class="dbtn light" data-ok="1">The Crown &amp; Anchor</button>
+          <button type="button" class="dbtn light" data-ok="0">The Ship</button>
+        </div>
+        <p class="hunt-msg" id="hunt-msg" aria-live="polite"></p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -153,16 +195,17 @@
     <p class="kicker dark">For the ref</p>
     <h2>Drunk-proof by design</h2>
     <p>Huge buttons, high contrast, the current pub always stuck to the top, and every tap saved even with no signal. Tap a name to send a dare or spin the wheel for them. Add people without phones and score them too.</p>
+    <p class="try">Go on, give Sam a point.</p>
     <ul class="ticks">
       <li>{{icon:check}} Co-refs so you're not doing it alone</li>
       <li>{{icon:check}} A Ref Mode that works one-handed</li>
       <li>{{icon:check}} Players' screens update every few seconds</li>
     </ul>
   </div>
-  <div class="ref-demo" aria-hidden="true">
-    <div class="rd-row"><span class="rd-dot" style="background:#3b82f6"></span><b>Sam</b><span class="rd-btn minus">−</span><em>11</em><span class="rd-btn plus">+</span></div>
-    <div class="rd-row"><span class="rd-dot" style="background:#22c55e"></span><b>Charlie</b><span class="rd-btn minus">−</span><em>4</em><span class="rd-btn plus">+</span></div>
-    <div class="rd-row"><span class="rd-dot" style="background:#ef4444"></span><b>Riley</b><span class="rd-btn minus">−</span><em>7</em><span class="rd-btn plus">+</span></div>
+  <div class="ref-demo" role="group" aria-label="Try it: the ref's score buttons">
+    <div class="rd-row"><span class="rd-dot" style="background:#3b82f6"></span><b>Sam</b><button type="button" class="rd-btn minus" aria-label="Take a point off">−</button><em>11</em><button type="button" class="rd-btn plus" aria-label="Give a point">+</button></div>
+    <div class="rd-row"><span class="rd-dot" style="background:#22c55e"></span><b>Charlie</b><button type="button" class="rd-btn minus" aria-label="Take a point off">−</button><em>4</em><button type="button" class="rd-btn plus" aria-label="Give a point">+</button></div>
+    <div class="rd-row"><span class="rd-dot" style="background:#ef4444"></span><b>Riley</b><button type="button" class="rd-btn minus" aria-label="Take a point off">−</button><em>7</em><button type="button" class="rd-btn plus" aria-label="Give a point">+</button></div>
   </div>
 </section>
 
@@ -242,5 +285,6 @@
   <p>18+ only. Please drink responsibly. <a href="https://www.drinkaware.co.uk/" rel="noopener">drinkaware.co.uk</a></p>
   <p><a data-app="/terms" href="{{APP}}/terms">Terms</a> · <a data-app="/privacy" href="{{APP}}/privacy">Privacy</a> · © 2026 Isotopic Studios</p>
 </footer>
+<script src="/site.js?v={{JSV}}" defer></script>
 </body>
 </html>
