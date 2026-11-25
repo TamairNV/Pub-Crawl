@@ -10,7 +10,7 @@ import { RouterLink } from '@angular/router';
   <div class="legal"><a routerLink="/" class="back">← Home</a>
   <article class="doc">
     <h2>Privacy</h2>
-    <p class="updated">Last updated 24 November 2026</p>
+    <p class="updated">Last updated 25 November 2026</p>
     <p>Isotopic Studios runs CRAWLR and is responsible for your data. We collect as little as we can.</p>
     <h3>What we keep</h3>
     <ul>
@@ -24,11 +24,13 @@ import { RouterLink } from '@angular/router';
     <h3>Why we use it</h3>
     <p>Only to run your crawl (our legitimate interest and our agreement with you), to take payments, and to keep the service secure (for example, limiting repeated wrong passwords).</p>
     <h3>Who sees it</h3>
-    <p>People in your crawl see names, teams, scores and media. The organiser and refs can manage the crawl. We use Stripe for payments and Cloudflare to deliver the site securely. We never sell your data.</p>
+    <p>People in your crawl see names, teams, scores and media. The organiser and refs can manage the crawl. We use Stripe for payments, Cloudflare to deliver the site securely, Apple Maps for the route map and pub search, and your phone's own notification service (Apple, Google or Mozilla) to send crawl alerts if you turn them on. We never sell your data.</p>
     <h3>How long we keep it</h3>
     <p>Photos and videos are deleted 90 days after the crawl's last activity, unless the organiser asks us to keep them. Crawls and accounts stay until you or your organiser delete them. Ask us and we'll delete your data.</p>
     <h3>Your rights</h3>
     <p>You can ask to see, correct, export or delete your data, or object to how we use it. You can also complain to the ICO (ico.org.uk).</p>
+    <h3>Contact</h3>
+    <p>For anything about your data, email <a href="mailto:tamairapps@gmail.com">tamairapps&#64;gmail.com</a>.</p>
   </article></div>`,
 })
 export class PrivacyComponent {}

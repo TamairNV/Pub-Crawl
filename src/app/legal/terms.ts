@@ -10,7 +10,7 @@ import { RouterLink } from '@angular/router';
   <div class="legal"><a routerLink="/" class="back">← Home</a>
   <article class="doc">
     <h2>Terms of use</h2>
-    <p class="updated">Last updated 24 November 2026</p>
+    <p class="updated">Last updated 25 November 2026</p>
     <p>CRAWLR is run by Isotopic Studios ("we"). By using it you agree to these terms.</p>
     <h3>Who can use it</h3>
     <p>You must be 18 or over. Organisers are responsible for their crawl: who they invite, the rules they set, and keeping it safe and legal.</p>
@@ -26,6 +26,8 @@ import { RouterLink } from '@angular/router';
     <p>We work hard to keep CRAWLR running, but it's provided as it is, and we can't promise it will always be available or error-free. To the extent the law allows, our liability is limited to what you paid for the crawl in question. Nothing here limits rights you have under UK consumer law.</p>
     <h3>Changes</h3>
     <p>We may update these terms. If the change matters, we'll say so in the app.</p>
+    <h3>Contact</h3>
+    <p>Questions, problems or refunds: email <a href="mailto:tamairapps@gmail.com">tamairapps&#64;gmail.com</a>.</p>
     <p>These terms are governed by the law of England and Wales.</p>
   </article></div>`,
 })
