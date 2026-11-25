@@ -129,16 +129,17 @@ for g in guides:
   parts = re.split(r'(?=<h2[\s>])', body)
   intro, secs = (parts[0].strip(), parts[1:]) if not parts[0].lstrip().startswith('<h2') else ('', parts)
   body_html = (f'<div class="g-sec g-intro">{intro}</div>' if intro else '') + ''.join(
-    f'<section class="g-sec c{i % 4}"><span class="g-no" aria-hidden="true">{i + 1:02d}</span>{sec.strip()}</section>'
+    f'<section class="g-sec c{i % 4}">{sec.strip()}</section>'
     for i, sec in enumerate(secs))
   words = len(strip_tags(g['body'] + ' '.join(f['a'] for f in g.get('faq', []))).split())
   chips = [f'{max(1, round(words / 230))} min read'] + g.get('chips', [])
+  hot = g.get('sticker', 'Free guide')
   hero_icon = g.get('icon', 'cheers')
   content = (f'<article class="guide g-{slug}">\n<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/guides">Guides</a> › <span>{esc(g["h1"])}</span></nav>\n'
              f'<header class="g-hero"><div class="g-badge" aria-hidden="true">{{{{icon:{hero_icon}:orange}}}}</div>'
-             f'<span class="g-sticker">{esc(g.get("sticker", "Free guide"))}</span><h1>{esc(g["h1"])}</h1>' +
+             f'<h1>{esc(g["h1"])}</h1>' +
              (f'<p class="lead">{g["lead"]}</p>' if g.get('lead') else '') +
-             '<ul class="g-chips">' + ''.join(f'<li>{esc(c)}</li>' for c in chips) + '</ul>' +
+             '<ul class="g-chips">' + f'<li class="g-chip-hot">{esc(hot)}</li>' + ''.join(f'<li>{esc(c)}</li>' for c in chips) + '</ul>' +
              f'<p class="g-meta">Updated {updated.day} {updated.strftime("%B %Y")} · by the CRAWLR team</p>{toc}</header>\n'
              f'<div class="g-body">{body_html}</div>\n{faq_html(g.get("faq"))}\n{cta_html}\n{rel_html}\n</article>'
              '<div class="g-pint" aria-hidden="true"><span></span></div>')
@@ -190,6 +191,7 @@ open(os.path.join(out, 'sitemap.xml'), 'w').write(
   ''.join(f'  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n' for u, d in urls) +
   '</urlset>\n')
 print(f'built {len(guides)} guide(s)')
+shutil.copytree(os.path.join(HERE, 'fonts'), os.path.join(out, 'fonts'), dirs_exist_ok=True)
 for f in ('site.css', 'site.js', 'guide.js'):
   shutil.copy(os.path.join(HERE, f), os.path.join(out, f))
 for f in ('favicon.ico', 'icon.svg', 'apple-touch-icon.png'):  # same icons as the app

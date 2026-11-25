@@ -12,7 +12,7 @@
       var r = art.getBoundingClientRect();
       var total = r.height - window.innerHeight;
       var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
-      pint.style.height = Math.round(p * 100) + '%';
+      pint.style.transform = 'scaleY(' + p.toFixed(3) + ')';
       pint.parentNode.classList.toggle('full', p > 0.985);
     };
     window.addEventListener('scroll', tick, { passive: true });

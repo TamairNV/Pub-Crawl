@@ -4,21 +4,21 @@
 .g-body .sc-tools[hidden] { display: none; }
 .sc-tools .btn { min-height: 50px; font-size: 1.02rem; font-family: inherit; }
 .sc-preset { display: inline-flex; align-items: center; gap: .45rem; font-weight: 900; }
-.sc-preset select { min-height: 44px; border: 3px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); font: inherit;
+.sc-preset select { min-height: 44px; border: 3px solid var(--ink); border-radius: 10px; background: var(--white); color: var(--ink); font: inherit;
   font-weight: 800; font-size: 1rem; padding: 0 .5rem; }
 .sc-link { min-height: 44px; background: none; border: 0; padding: 0 .3rem; color: #b91c1c; font: inherit; font-weight: 900; text-decoration: underline; cursor: pointer; }
 .sc-preset select:focus-visible, .sc-link:focus-visible, .sc input:focus-visible, .sc textarea:focus-visible, .sc-scroll:focus-visible {
   outline: 3px solid var(--orange); outline-offset: 1px; }
 .g-body .sc-note { font-size: .95rem; color: var(--grey); }
 
-.sc-card { background: #fff; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 5px 5px 0 var(--ink); padding: .8rem; color: var(--ink); }
+.sc-card { background: var(--white); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 5px 5px 0 var(--ink); padding: .8rem; color: var(--ink); }
 .sc-top { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: .7rem; }
 .sc-title { flex: 1 1 100%; font-weight: 900; text-transform: uppercase; font-size: 1.3rem; letter-spacing: .02em; }
 .sc-f { display: flex; align-items: center; gap: .4rem; font-weight: 900; font-size: .95rem; }
 .sc-f-crawl { flex: 1 1 14rem; }
 .sc-f-date { flex: 0 1 9rem; }
 .sc-f input { flex: 1; min-width: 0; }
-.sc input, .sc textarea { font: inherit; color: var(--ink); background: #fff; border: 2px solid #9ca3af; border-radius: 6px; padding: .3rem .35rem;
+.sc input, .sc textarea { font: inherit; color: var(--ink); background: var(--white); border: 2px solid var(--text-muted); border-radius: 6px; padding: .3rem .35rem;
   font-weight: 800; font-size: 16px; /* 16px stops iOS zooming in */ }
 .sc input:focus, .sc textarea:focus { border-color: var(--ink); background: #fffbeb; }
 .sc textarea { resize: none; display: block; width: 100%; line-height: 1.15; font-size: 13px; padding: 2px 3px; overflow: hidden; overflow-wrap: anywhere; }
@@ -28,7 +28,7 @@
 .g-body .sc-table { display: table; width: 100%; min-width: 980px; border: 0; border-radius: 0; overflow: visible; border-collapse: separate;
   border-spacing: 0; font-size: .9rem; table-layout: fixed; }
 .g-body .sc-table thead { background: none; color: var(--ink); }
-.g-body .sc-table th, .g-body .sc-table td { padding: .2rem; border: 0; border-right: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db;
+.g-body .sc-table th, .g-body .sc-table td { padding: .2rem; border: 0; border-right: 1px solid var(--text-on-dark); border-bottom: 1px solid var(--text-on-dark);
   text-align: center; vertical-align: middle; white-space: normal; }
 .sc-table col.c-name { width: 118px; }
 .sc-table col.c-tot { width: 50px; }
@@ -39,24 +39,26 @@
 .sc-tot-h { background: var(--yellow) !important; color: var(--ink) !important; }
 .sc-key-mini { font-size: .78rem; font-weight: 800; color: var(--grey); text-align: left !important; line-height: 1.3; }
 .sc-par { width: 100%; text-align: center; font-weight: 900 !important; }
-.sc-pars td { background: #fef3c7; }
-.sc-sub td, .sc-sub th { font-size: .72rem; font-weight: 900; text-transform: uppercase; color: var(--grey); background: #f9fafb; }
+.sc-pars td { background: var(--cream); }
+.sc-sub td, .sc-sub th { font-size: .8rem; font-weight: 900; text-transform: uppercase; color: var(--grey); background: #f9fafb; }
 .sc-sub td { display: table-cell; }
 .sc-sub td span { display: inline-block; width: 50%; }
 .sc-sub th:not(.sc-lab) { color: var(--ink); }
-.sc-name input { width: 100%; }
+.sc-name input { width: 100%; min-height: 44px; }
 .sc-score { white-space: nowrap; }
-.sc-score input { width: calc(50% - 2px); padding: .25rem 0; text-align: center; font-weight: 900; }
+.sc-score input { width: calc(50% - 2px); min-height: 44px; padding: .25rem 0; text-align: center; font-weight: 900; }
 .sc-score .sc-sips { margin-right: 2px; }
 .sc-score .sc-pen { border-style: dashed; background: #fefce8; }
 .sc-out { font-weight: 900; background: #f9fafb; }
 .sc-out output { display: block; min-height: 1.4em; }
 .sc-big { font-size: 1.05rem; }
 .sc-partot output::before { content: "Par "; font-size: .75rem; color: var(--grey); }
-.sc-player.sc-leader .sc-name { background: #bbf7d0; }
+.sc-player.sc-leader .sc-name { background: var(--green-pale); }
 .sc-player.sc-leader .sc-name input { border-color: #15803d; }
 .sc-tv output { white-space: nowrap; }
-.sc-player.sc-leader .sc-tv output::after { content: "⛳"; font-size: .8em; }
+.sc-player.sc-leader .sc-tv output::after { content: ""; display: inline-block; width: .9em; height: .9em; margin-left: .15em; vertical-align: -.1em; background: var(--green);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4M5 4h11l-2 4 2 4H5'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4M5 4h11l-2 4 2 4H5'/%3E%3C/svg%3E") center / contain no-repeat; }
 .sc-foot { margin-top: .7rem; font-size: .85rem; line-height: 1.45; }
 .sc-rules b { font-weight: 900; }
 .sc-sign { display: flex; flex-wrap: wrap; gap: .4rem 2rem; margin-top: .5rem; font-weight: 900; }
@@ -77,30 +79,30 @@
 
 @media print {
   @page { size: A4 landscape; margin: 8mm; }
-  html, body { background: #fff !important; }
+  html, body { background: var(--white) !important; }
   .sc *:focus, .sc *:focus-visible { outline: none !important; }
   main { max-width: none; padding: 0; }
   .guide { max-width: none; margin: 0; }
   .g-head, .g-hero, .g-faq, .g-body > :not(.sc):not(:has(.sc)), .g-sec:has(.sc) > :not(.sc) { display: none !important; }
-  .g-sec:has(.sc) { border: 0 !important; padding: 0 !important; background: #fff !important; box-shadow: none !important; }
-  .g-body { background: #fff; padding: 0; margin: 0; font-size: 10pt; }
+  .g-sec:has(.sc) { border: 0 !important; padding: 0 !important; background: var(--white) !important; box-shadow: none !important; }
+  .g-body { background: var(--white); padding: 0; margin: 0; font-size: 10pt; }
   .sc { position: static; width: auto; transform: none; }
-  .sc, .sc * { color: #000 !important; box-shadow: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sc, .sc * { color: var(--black) !important; box-shadow: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .sc-card { border: 0; border-radius: 0; padding: 0; break-inside: avoid; }
   .sc-top { margin-bottom: 2.5mm; flex-wrap: nowrap; }
   .sc-title { flex: 0 0 auto; font-size: 17pt; margin-right: 4mm; }
   .sc-f { font-size: 10pt; }
   .sc-f-crawl { flex: 1; } .sc-f-date { flex: 0 0 45mm; }
-  .sc input, .sc textarea { border: 1px solid #000 !important; border-radius: 1mm; background: #fff !important; font-size: 10pt; }
+  .sc input, .sc textarea { border: 1px solid var(--black) !important; border-radius: 1mm; background: var(--white) !important; font-size: 10pt; }
   .sc ::placeholder { color: transparent !important; }
-  .sc-scroll { overflow: visible; border: 2px solid #000; border-radius: 0; }
+  .sc-scroll { overflow: visible; border: 2px solid var(--black); border-radius: 0; }
   .g-body .sc-table { min-width: 0; width: 100%; font-size: 9pt; }
-  .g-body .sc-table th, .g-body .sc-table td { border-color: #000; border-width: 0 .4mm .45mm 0; border-style: solid; padding: .9mm; }
+  .g-body .sc-table th, .g-body .sc-table td { border-color: var(--black); border-width: 0 .4mm .45mm 0; border-style: solid; padding: .9mm; }
   .sc-table col.c-name { width: 34mm; } .sc-table col.c-tot { width: 13mm; }
-  .sc-table .sc-lab, .sc-table .sc-name { position: static; background: #fff !important; border-right: 2px solid #000; }
-  .sc-holes th, .g-body .sc-table .sc-holes .sc-lab { background: #000 !important; color: #fff !important; font-size: 11pt; }
-  .sc-tot-h { background: #000 !important; color: #fff !important; }
-  .sc-pars td, .sc-sub td, .sc-sub th, .sc-out, .sc-player.sc-leader .sc-name { background: #fff !important; }
+  .sc-table .sc-lab, .sc-table .sc-name { position: static; background: var(--white) !important; border-right: 2px solid var(--black); }
+  .sc-holes th, .g-body .sc-table .sc-holes .sc-lab { background: var(--black) !important; color: var(--white) !important; font-size: 11pt; }
+  .sc-tot-h { background: var(--black) !important; color: var(--white) !important; }
+  .sc-pars td, .sc-sub td, .sc-sub th, .sc-out, .sc-player.sc-leader .sc-name { background: var(--white) !important; }
   .sc-pubs textarea, .sc-drinks textarea { height: 10mm; font-size: 8.5pt; border: 0 !important; padding: 0; text-align: center; }
   .sc-par { height: 7mm; border: 0 !important; font-size: 11pt; }
   .sc-player th, .sc-player td { height: 11.5mm; }
@@ -115,3 +117,4 @@
   /* "Print a blank card": keep the course, hide names and scores */
   .sc-blank .sc-name input, .sc-blank .sc-score input, .sc-blank .sc-player output { color: transparent !important; }
 }
+@media print { .sc-score input, .sc-name input { min-height: 0 !important; } }
