@@ -21,7 +21,7 @@ const NEWCASTLE = { lat: 54.9738, lng: -1.6132 };
 function drinkFilter(mk: any) {
   const C = mk.PointOfInterestCategory;
   if (!C || !mk.PointOfInterestFilter) return null;
-  const cats = [C.Nightlife, C.Brewery, C.Winery, C.Distillery, C.Restaurant].filter(Boolean);
+  const cats = [C.Nightlife, C.Brewery, C.Winery, C.Distillery].filter(Boolean);
   return cats.length ? mk.PointOfInterestFilter.including(cats) : null;
 }
 
