@@ -10,6 +10,8 @@ Storage (same folder and Photo rows as before, so old crawls keep working):
 Capture time and GPS (if the phone had them) go in the Photo row, not in the file.
 
 Anyone in the crawl can upload (players, guests, refs) as long as the crawl's plan includes photos.
+Free crawls: photos for hunt photo missions still upload (the hunt needs them; the ref sees them in the judging queue),
+but the shared gallery, zip download and old photo list are locked until the crawl is unlocked (_gallery_locked).
 """
 import json
 import os
@@ -179,6 +181,20 @@ def _finish(file_uuid, src_path, ext, user_id, event_id, meta):
           pass
 
 
+def _mission_photo(event_id, f):
+  """A photo (not a video) for one of this crawl's photo missions: allowed on every plan."""
+  mid = f.get('hunt_mission_id')
+  ext = os.path.splitext(f.get('name', ''))[1].lower()
+  return bool(mid and ext in PHOTO_EXT and
+              _run("SELECT 1 FROM HuntMission WHERE id = %s AND event_id = %s AND kind = 'photo'", [mid, event_id]))
+
+
+def _gallery_locked(event_id):
+  """None if this crawl's plan includes the photo gallery, else the 402 upgrade response."""
+  from .plans import media_blocked
+  return media_blocked(event_id)
+
+
 def _float_or_none(v):
   try:
     return float(v) if v not in (None, '', 'null') else None
@@ -197,7 +213,7 @@ def upload_chunk():
     return jsonify({"status": "failed", "received": "Forbidden"}), 403
   from .plans import media_blocked
   blocked = media_blocked(event_id)
-  if blocked:
+  if blocked and not _mission_photo(event_id, f):
     return blocked
   if not UUID_RE.match(file_uuid):
     return jsonify({"status": "failed", "received": "Bad upload id"}), 400
@@ -295,6 +311,10 @@ def list_media():
   if not _can_view(event_id):
     return jsonify({"status": "failed", "received": "Forbidden"}), 403
   rows = _run("SELECT name FROM Event WHERE id = %s", [event_id]) or [{'name': ''}]
+  if _gallery_locked(event_id):  # free crawl: only say how many hunt photos are waiting behind the unlock
+    n = (_run("SELECT COUNT(*) AS n FROM Photo WHERE event_id = %s", [event_id]) or [{'n': 0}])[0]['n']
+    return jsonify({"status": "success", "received": {
+      "items": [], "locked": True, "locked_count": int(n), "event_name": rows[0]['name'], "can_manage": bool(_can_manage(event_id))}})
   return jsonify({"status": "success", "received": {
     "items": _items(event_id), "event_name": rows[0]['name'], "can_manage": bool(_can_manage(event_id))}})
 
@@ -358,6 +378,9 @@ def zip_media():
   event_id = request.form.get('event_id') or (request.get_json(silent=True) or {}).get('event_id')
   if not _can_view(event_id):
     return jsonify({"status": "failed", "received": "Forbidden"}), 403
+  locked = _gallery_locked(event_id)
+  if locked:
+    return locked
   try:
     wanted = set(json.loads(request.form.get('ids') or '[]'))
   except ValueError:

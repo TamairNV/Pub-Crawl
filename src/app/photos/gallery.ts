@@ -100,6 +100,9 @@ export class GalleryComponent implements OnInit, OnDestroy {
 
   get saveWord() { return this.platform === 'ios' ? 'Save to Photos' : this.platform === 'android' ? 'Save to phone' : 'Download'; }
 
+  /** Free crawl: hunt mission photos exist but the gallery is locked. */
+  lockedCount = 0;
+
   ngOnInit() {
     this.route.paramMap.subscribe(p => {
       this.eventId = p.get('id') || '';
@@ -121,6 +124,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
         this.items = r.items || [];
         this.eventName = r.event_name || '';
         this.canManage = !!r.can_manage;
+        this.lockedCount = r.locked ? (r.locked_count || 0) : 0;
         this.groups = this.group(this.items);
         this.loaded = true;
         this.cdr.detectChanges();

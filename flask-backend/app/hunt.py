@@ -213,6 +213,9 @@ def state():
          'pubs': [{'id': p['id'], 'name': p['name']} for p in pubs], 'my_team': my_team, 'my_status': {k: v[1] for k, v in mine.items()}, 'my_bonus': my_bonus,
          'board': sorted(board.values(), key=lambda b: -b['points']), 'can_manage': manager,
          'feed': [sub_out(s) for s in subs if s['photo_id'] and s['status'] != 'rejected'][:40]}
+  from .plans import media_blocked
+  if not manager and media_blocked(event_id):
+    out['feed'] = []  # free crawl: the photo wall is part of the paid gallery
   if manager:
     out['queue'] = [sub_out(s) for s in subs if s['status'] == 'pending'] + \
                    [sub_out(s) for s in subs if s['status'] == 'approved' and s['photo_id']][:20]

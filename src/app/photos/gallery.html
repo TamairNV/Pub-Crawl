@@ -3,7 +3,7 @@
     <button type="button" class="g-btn light small" (click)="back()" aria-label="Back"><app-icon name="arrowLeft"></app-icon> Back</button>
     <div class="gal-title">
       <h1>Photos</h1>
-      <small *ngIf="loaded">{{ items.length }} {{ items.length === 1 ? 'photo' : 'photos' }}<ng-container *ngIf="eventName"> · {{ eventName }}</ng-container></small>
+      <small *ngIf="loaded">{{ lockedCount ? 'Locked' : items.length + (items.length === 1 ? ' photo' : ' photos') }}<ng-container *ngIf="eventName"> · {{ eventName }}</ng-container></small>
     </div>
   </header>
 
@@ -15,8 +15,9 @@
   <section class="notice" *ngIf="loaded && !photosOn">
     <app-icon name="lock"></app-icon>
     <div>
-      <strong>{{ photosLocked ? 'Photos come with a Group or Society crawl' : 'Photos are switched off for this crawl' }}</strong>
-      <p *ngIf="photosLocked && canManage">Unlock the crawl on its setup page to let everyone share photos.</p>
+      <strong class="waiting" *ngIf="lockedCount">{{ lockedCount }} hunt {{ lockedCount === 1 ? 'photo is' : 'photos are' }} waiting</strong>
+      <strong>{{ photosLocked ? 'The photo gallery comes with a Group or Society crawl' : 'Photos are switched off for this crawl' }}</strong>
+      <p *ngIf="photosLocked">{{ canManage ? 'Unlock the crawl on its setup page and everyone can see, share and save every photo.' : 'Ask your organiser to unlock the crawl to see, share and save them.' }}</p>
       <a *ngIf="canManage" class="g-btn small" [routerLink]="['/event-details', eventId]">Crawl setup</a>
     </div>
   </section>

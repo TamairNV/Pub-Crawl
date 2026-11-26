@@ -88,3 +88,6 @@
 @media (pointer: coarse) { .v-nav { display: none; } }
 .share-link { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; padding: .7rem .9rem; background: #fff; color: #111827; border: 3px solid #111827; border-radius: 14px; font-weight: 900; text-decoration: none; --icon-size: 1.5rem; box-shadow: 3px 3px 0 #bfdbfe; } .share-link span { flex: 1; }
 .ready-tip { margin: 0; color: #f0f8ff; font-weight: 800; } .viewer + .ready, .ready { z-index: 70; }
+
+/* Free crawl: hunt photos waiting behind the unlock */
+.notice .waiting { display: block; font-size: 1.25rem; color: #c2410c; margin-bottom: .35rem; }

@@ -20,11 +20,11 @@ def mkapi(pg):
 
 buf = io.BytesIO(); Image.new('RGB', (64, 64), (200, 80, 40)).save(buf, 'JPEG'); JPG = list(buf.getvalue())
 
-def upload(pg, ev, mission_id):
-    return pg.evaluate("""async ([ev, mid, bytes]) => { const blob = new Blob([new Uint8Array(bytes)], {type: 'image/jpeg'});
+def upload(pg, ev, mission_id, name='x.jpg'):
+    return pg.evaluate("""async ([ev, mid, bytes, name]) => { const blob = new Blob([new Uint8Array(bytes)], {type: 'image/jpeg'});
       const fd = new FormData(); fd.append('event_id', ev); fd.append('file_uuid', crypto.randomUUID()); fd.append('chunk_index', '0');
-      fd.append('total_chunks', '1'); fd.append('size', String(blob.size)); fd.append('name', 'x.jpg'); fd.append('hunt_mission_id', mid);
-      fd.append('chunk', blob, 'x.jpg'); const r = await fetch('/api/media/upload-chunk', {method: 'POST', body: fd}); return r.status; }""", [ev, mission_id, JPG])
+      fd.append('total_chunks', '1'); fd.append('size', String(blob.size)); fd.append('name', name); if (mid) fd.append('hunt_mission_id', mid);
+      fd.append('chunk', blob, name); const r = await fetch('/api/media/upload-chunk', {method: 'POST', body: fd}); return r.status; }""", [ev, mission_id, JPG, name])
 
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -39,7 +39,6 @@ with sync_playwright() as p:
         pubs = api('/api/hunt/route', {'event_id': ev})['body']['received']['pubs']
         side = api('/api/hunt/mission', {'event_id': ev, 'title': 'Pub dog', 'kind': 'photo', 'points': 3})['body']['received']['id']
         loc = api('/api/hunt/mission', {'event_id': ev, 'title': 'Crown task', 'kind': 'ref', 'points': 2, 'pub_id': pubs[0]['id']})['body']['received']['id']
-        og.wait_for_timeout(2500)  # the runner marks this crawl paid (photos need a paid plan)
         token = api('/api/join-info', {'event_id': ev})['body']['received']['token']
 
         pc = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); pp = pc.new_page(); pa = mkapi(pp)
@@ -50,6 +49,9 @@ with sync_playwright() as p:
         def score():
             st = pa('/api/hunt/state', {'event_id': ev})['body']['received']
             return (st['board'][0]['points'] if st['board'] else 0), st
+        # --- free crawl: mission photos upload, the gallery stays locked ---
+        check('free: plain gallery photo refused (402)', upload(pp, ev, None) == 402)
+        check('free: video for a mission refused (402)', upload(pp, ev, side, 'x.mp4') == 402)
         # --- photo waits for the ref ---
         check('photo upload accepted', upload(pp, ev, side) == 200); pp.wait_for_timeout(2500)
         pts, st = score()
@@ -84,6 +86,17 @@ with sync_playwright() as p:
         api('/api/hunt/judge', {'submission_id': q[0]['id'], 'action': 'bonus', 'bonus': 0})
         pts, _ = score(); check('bonus taken back (3)', pts == 3, pts)
 
+        # --- free crawl: gallery, zip and old photo list locked; the ref still sees the photo to judge ---
+        ml = pa('/api/media/list', {'event_id': ev})['body']['received']
+        check('free: gallery locked, 0 items, says 2 hunt photos waiting', ml.get('locked') and ml['items'] == [] and ml['locked_count'] == 2, ml)
+        check('free: zip refused (402)', pa('/api/media/zip', {'event_id': ev})['status'] == 402)
+        check('free: old photo list refused (402)', pa('/api/get-event-photos', {'event_id': ev})['status'] == 402)
+        check('free: players get no photo feed', pa('/api/hunt/state', {'event_id': ev})['body']['received']['feed'] == [])
+        pp.goto(BASE + f'/map-view/{ev}'); pp.wait_for_timeout(2000)
+        gt = pp.locator('.notice').inner_text() if pp.locator('.notice').count() else ''
+        check('free: gallery page shows "2 hunt photos are waiting"', '2 hunt photos are waiting' in gt, gt)
+        pp.screenshot(path=f'{OUT}/gallery_locked.png')
+        pp.goto(BASE + f'/event-play/{ev}'); pp.wait_for_timeout(2500)
         # --- check-in shows the location task at once ---
         check('location task hidden before check-in', 'Crown task' not in pp.locator('app-hunt').inner_text())
         pp.click('app-hunt-route button.go:has-text("We\'re here")'); pp.wait_for_timeout(1500)

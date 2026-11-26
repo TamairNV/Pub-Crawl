@@ -994,6 +994,10 @@ def get_event_photos():
   event_id = data['event_id']
   if not can_view_event(event_id):
     return jsonify({"status": "failed", "received": "Forbidden"}), 403
+  from .plans import media_blocked
+  locked = media_blocked(event_id)
+  if locked:  # free crawl: the gallery is a paid feature (hunt mission photos still upload)
+    return locked
   out = get_photos_from_event(event_id)
   if out:
     return jsonify({"status": "success", "received": out})

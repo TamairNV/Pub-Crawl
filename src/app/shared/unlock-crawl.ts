@@ -74,7 +74,7 @@ export interface PaymentState {
                 </li>
               }
               <li [class.locked]="!lim(s).media">
-                <span class="m-name">Photos &amp; videos</span>
+                <span class="m-name">Photo gallery &amp; videos</span>
                 <span class="m-val">@if (lim(s).media) { <app-icon name="check"></app-icon> Included } @else { <app-icon name="lock"></app-icon> Locked }</span>
               </li>
             </ul>
@@ -247,7 +247,7 @@ export class UnlockCrawlComponent implements OnInit, OnDestroy {
     if (!p) return [];
     const n = (v: number | null, word: string) => v === null ? `Unlimited ${word}` : `Up to ${v} ${word}`;
     const out = [p.teams === null ? 'Unlimited teams' : `Up to ${p.teams} teams`, n(p.players, 'players'),
-      p.refs === null ? 'Unlimited refs' : `${p.refs} refs (you + ${p.refs - 1})`, 'Photos & videos'];
+      p.refs === null ? 'Unlimited refs' : `${p.refs} refs (you + ${p.refs - 1})`, 'Photo gallery & videos'];
     if (this.tierGives(key) === 'society') out.push("Your society's name on the reveal, recap and poster");
     if (key !== 'upgrade') out.push(`Open for ${s.lock_days || 20} days from payment`);
     if (key === 'upgrade') return out.filter(x => !x.startsWith('Photos'));

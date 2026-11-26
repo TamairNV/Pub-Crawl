@@ -1,7 +1,7 @@
 """What each plan gets, in one place. Limits only bite when PAYMENTS_ENFORCE=1 (otherwise every crawl
 behaves like Society, so going live "free first" blocks nobody).
 
-  free    : FREE limits below, no photos/videos
+  free    : FREE limits below; photos only for hunt photo missions (gallery, zip, videos locked: media.py)
   group   : paid £9.99, up to 10 players and 2 refs (organiser + 1 co-ref), unlimited teams, photos
   society : paid £15, unlimited everything, plus the society's name on the reveal/recap/poster
   code    : unlocked with a free-access code = society
@@ -85,7 +85,7 @@ def media_blocked(event_id):
   key, plan = limits(event_id)
   if plan['media']:
     return None
-  return upgrade_response(key, 'media', "Photos and videos come with a Group or Society crawl.")
+  return upgrade_response(key, 'media', "The photo gallery and videos come with a Group or Society crawl.")
 
 
 def upgrade_response(key, what, message):
