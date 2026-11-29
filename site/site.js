@@ -3,7 +3,15 @@
   'use strict';
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function $(id) { return document.getElementById(id); }
-  function pop(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  // Restart a one-off animation, and take the class back off when it ends: the
+  // leaderboard re-appends all of its rows on every tap, and re-inserting an
+  // element replays an animation class still sitting on it, which made every
+  // row bounce at once once each had been tapped.
+  function unpop(e) { if (e.target === e.currentTarget) e.currentTarget.classList.remove(e.currentTarget._pop); }
+  function pop(el, cls) {
+    if (el._pop !== cls) { el._pop = cls; el.addEventListener('animationend', unpop); el.addEventListener('animationcancel', unpop); }
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  }
   function buzz() { try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) { /* not supported */ } }
 
   // Floating "+1" over a button
@@ -31,18 +39,24 @@
       float(btn.querySelector('em'), '+1');
       buzz();
       var items = Array.prototype.slice.call(board.children);
-      items.forEach(function (li) { li.dataset.top = li.getBoundingClientRect().top; });
+      // offsetTop, not getBoundingClientRect: offsetTop is the layout position and
+      // ignores transforms, so a bump still scaling or a slide still running from
+      // the last tap can't skew the measurement and leave rows sitting crooked.
+      var was = new Map();
+      items.forEach(function (li) { was.set(li, li.offsetTop); });
       // stable sort: ties keep their order, so a tap never jumps a team past an equal one
       items.sort(function (a, b) { return b.querySelector('.ph-team').dataset.pts - a.querySelector('.ph-team').dataset.pts; });
       items.forEach(function (li, i) { board.appendChild(li); li.querySelector('.ph-rank').textContent = i + 1; });
       if (!calm) {
-        // FLIP: slide rows from where they were to where they are now
+        // FLIP: slide rows from where they were to where they are now. The slide goes
+        // on `translate`, not `transform`, so it composes with the bump's
+        // `transform: scale` instead of the two overwriting one another.
         items.forEach(function (li) {
-          var dy = +li.dataset.top - li.getBoundingClientRect().top;
+          var dy = was.get(li) - li.offsetTop;
           if (!dy) return;
           li.style.transition = 'none';
-          li.style.transform = 'translateY(' + dy + 'px)';
-          requestAnimationFrame(function () { requestAnimationFrame(function () { li.style.transition = ''; li.style.transform = ''; }); });
+          li.style.translate = '0 ' + dy + 'px';
+          requestAnimationFrame(function () { requestAnimationFrame(function () { li.style.transition = ''; li.style.translate = ''; }); });
         });
       }
       pop(btn.parentNode, 'bump');

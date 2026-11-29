@@ -206,7 +206,8 @@ a.who-card:hover { transform: translate(-2px, -2px); }
 
 /* Playable previews (site.js) */
 :where(.phone, .ref-demo, .demo) button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.ph-board li { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+/* `translate` carries the re-sort slide (site.js), `transform` the press offset below */
+.ph-board li { transition: transform .35s cubic-bezier(.2,.8,.2,1), translate .35s cubic-bezier(.2,.8,.2,1); }
 .ph-team { all: unset; display: flex; align-items: center; gap: .5rem; flex: 1; cursor: pointer; }
 .ph-team:focus-visible, .ph-pop:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; border-radius: 6px; }
 .ph-board li:active { transform: translate(2px, 2px); }
