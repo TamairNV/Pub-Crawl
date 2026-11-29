@@ -85,12 +85,19 @@ def can_view_event(event_id):
 
 @main.route('/api/healthz')
 def healthz():
-  """Liveness + DB check for Docker healthchecks and smoke tests."""
+  """Liveness + DB check for Docker healthchecks and smoke tests.
+
+  stripe_webhook reports whether THIS PROCESS has a signing secret, which is the thing
+  you cannot tell by looking at the .env: container environments are fixed at creation,
+  so an edited .env plus `docker restart` leaves the old value in place. Informational
+  only - a missing secret must not mark the app unhealthy and trigger restarts.
+  """
+  extra = {"stripe_webhook": "set" if os.getenv("STRIPE_WEBHOOK_SECRET", "") else "missing"}
   try:
     _run("SELECT 1", [])
-    return jsonify({"status": "ok"})
+    return jsonify({"status": "ok", **extra})
   except Exception:
-    return jsonify({"status": "db-down"}), 503
+    return jsonify({"status": "db-down", **extra}), 503
 
 
 def shared_read_cache(f):

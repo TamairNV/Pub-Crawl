@@ -36,9 +36,11 @@ services:
       SECRET_KEY: ${STAGING_SECRET_KEY:?}
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://app.pub-crawler.uk}
       APP_BASE_URL: ${PUBLIC_BASE_URL:-https://app.pub-crawler.uk}
-      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
-      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
-      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      # :? (not :-) so the stack refuses to start rather than running with payments
+      # silently broken. Same guard as DB_PASSWORD/SECRET_KEY above. See docs/08 section 5a.
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:?}
+      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:?}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:?}
       MAPKIT_TEAM_ID: ${MAPKIT_TEAM_ID:-}
       MAPKIT_KEY_ID: ${MAPKIT_KEY_ID:-}
       MAPKIT_PRIVATE_KEY: ${MAPKIT_PRIVATE_KEY:-}
