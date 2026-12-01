@@ -72,7 +72,7 @@ interface GState { pubs: GPub[]; current_pub_id: string | null; scores: Record<s
 
       <!-- ref: everyone at this hole -->
       <div class="ref-list" *ngIf="mode === 'ref'">
-        <div class="r-row" *ngFor="let p of s.players; trackBy: trackUser">
+        <div class="r-row" *ngFor="let p of refRows; trackBy: trackUser">
           <span class="dot" [style.background]="p.colour || '#d1d5db'"></span>
           <span class="r-name">{{ p.name }}<small>{{ p.holes ? fmt(p.vs_par) : "no score yet" }}</small></span>
           <button type="button" class="st minus" (click)="bump(p.user_id, 'strokes', -1)" aria-label="One fewer sip">−</button>
@@ -192,6 +192,12 @@ export class PubGolfComponent implements OnInit, OnChanges, OnDestroy {
   get holeNumber() { return this.s && this.hole ? this.s.pubs.indexOf(this.hole) + 1 : 0; }
   get mine() { return this.s?.players.find(p => p.user_id === this.s!.me); }
   get isPlaying() { return !!this.mine; }
+  /** The ref's entry list keeps a fixed order (team, then name). It used to be the ranked board, which re-sorted on
+   *  every tap, so a second tap on the same spot landed on a different player. */
+  get refRows() {
+    return [...(this.s?.players || [])].sort((a, b) =>
+      String(a.team || '').localeCompare(String(b.team || '')) || String(a.name).localeCompare(String(b.name)));
+  }
   get shownBoard() { return this.all ? this.s!.players : this.s!.players.slice(0, 8); }
 
   score(uid: string) { const h = this.hole; return (h && this.s?.scores[uid]?.[h.id]) || { strokes: 0, penalties: 0 }; }
