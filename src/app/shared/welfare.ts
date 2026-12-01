@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from './icon';
+import { OfflineService } from '../offline/offline.service';
 
 // Welfare kit. mode 'setup': plan details + welfare contact + link to the printable event plan.
 // mode 'ref': headcount at this pub (tap to tick people in) and who has gone home / got home safe.
@@ -141,10 +142,12 @@ export class WelfareComponent implements OnInit, OnChanges, OnDestroy {
 
   private http = inject(HttpClient);
   private cdr = inject(ChangeDetectorRef);
+  private offline = inject(OfflineService);
   plan: WPlan = { date: '', start_time: '', meeting_point: '', finish_time: '', welfare_name: '', welfare_phone: '', notes: '' };
   contact: Partial<WPlan> = {};
   hc: { pub_id: string; people: Person[]; here: number; still_out: number; me: Person | null } | null = null;
   me: Person | null = null;
+  private myPub: string | null = null;  // the pub 'I'm here' means, even if it's sent later
   open = false;
   saved = false;
   private timer: any;
@@ -177,7 +180,10 @@ export class WelfareComponent implements OnInit, OnChanges, OnDestroy {
 
   loadHeadcount() {
     this.http.post<any>('/api/welfare/headcount', { event_id: this.eventId, pub_id: this.pubId }).subscribe({
-      next: (r) => { const x = r?.received; if (this.mode === 'ref') this.hc = x; this.me = x?.me || null; this.cdr.detectChanges(); },
+      next: (r) => { const x = r?.received; if (this.mode === 'ref') this.hc = x;
+        // a tap still waiting for signal beats the (cached) server answer
+        if (!(this.mode === 'player' && this.offline.pending())) this.me = x?.me || null;
+        this.myPub = x?.pub_id || null; this.cdr.detectChanges(); },
       error: () => {},
     });
   }
@@ -189,8 +195,12 @@ export class WelfareComponent implements OnInit, OnChanges, OnDestroy {
       .subscribe({ error: () => this.loadHeadcount() });
   }
 
+  // Player taps go through the offline queue: no signal on the walk home must not lose "heading home" / "home safe".
+  // The button flips straight away; the queue sends it (once) when there's signal.
   imHere() {
-    this.http.post('/api/welfare/check', { event_id: this.eventId, here: true }).subscribe({ next: () => this.loadHeadcount() });
+    if (this.me) { this.me = { ...this.me, here: true }; this.cdr.detectChanges(); }
+    this.offline.send('/api/welfare/check', { event_id: this.eventId, pub_id: this.myPub, here: true }, `here:${this.eventId}:${this.myPub}`)
+      .then(() => { if (!this.offline.pending()) this.loadHeadcount(); });
     try { navigator.vibrate?.(20); } catch { /* not supported */ }
   }
 
@@ -200,6 +210,9 @@ export class WelfareComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setLeaving(state: 'heading_home' | 'home_safe' | 'back') {
-    this.http.post('/api/welfare/leaving', { event_id: this.eventId, state }).subscribe({ next: () => this.loadHeadcount() });
+    const me: any = this.me || {};
+    this.me = { ...me, left: state !== 'back', home_safe: state === 'home_safe' };
+    this.cdr.detectChanges();
+    this.offline.send('/api/welfare/leaving', { event_id: this.eventId, state }).then(() => { if (!this.offline.pending()) this.loadHeadcount(); });
   }
 }

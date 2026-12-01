@@ -9,13 +9,15 @@ const CACHED = [
   '/api/get-event-details', '/api/get-user-points', '/api/get-base-rules', '/api/get-locations-rules',
   '/api/player-live-state', '/api/ref-live-state', '/api/get-current-pub', '/api/get-mini-events',
   '/api/get-user-events', '/api/get-events', '/api/me',
+  // which extras are on (without it an offline reload hides welfare, photos, golf...) and the welfare card itself
+  '/api/event-features', '/api/welfare/headcount', '/api/welfare/plan',
 ];
 const PREFIX = 'crawlr-cache:';
 
 export const offlineInterceptor: HttpInterceptorFn = (req, next) => {
   const offline = inject(OfflineService);
   const path = req.url.split('?')[0];
-  const cacheable = CACHED.includes(path);
+  const cacheable = CACHED.includes(path) && !(req.body as any)?.plan;  // saving a welfare plan is a write
   const key = PREFIX + path + ':' + JSON.stringify(req.body ?? '');
 
   return next(req).pipe(
