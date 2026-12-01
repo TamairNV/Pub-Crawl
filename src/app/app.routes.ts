@@ -1,13 +1,11 @@
-import { GalleryComponent } from './photos/gallery';
 import { Routes } from '@angular/router';
 import {CreateAccountComponent} from './account/create_account'
 import {LoginComponent} from './account/login';
-import {RefComponent} from './admin/ref';
-import {PlayerDashboard} from './player/playerDashboard';
-import {EventPlay} from './player/eventPlay';
 import {JoinComponent} from './join/join';
 import {LandingComponent} from './landing/landing';
 
+// The join link is the first thing most phones open, often on bad signal: only the small entry pages (join, login,
+// sign-up, landing) are in the first download; Ref Mode, the player screen and photos load when they're opened.
 export const routes: Routes = [
   { path: 'create-account', component: CreateAccountComponent }, // Home/Login page
   { path: 'admin-dashboard', loadComponent: () => import('./admin/dashboard').then(m => m.AdminDashboardComponent) }, // Where they go after create_account
@@ -23,11 +21,11 @@ export const routes: Routes = [
   { path: 'terms', loadComponent: () => import('./legal/terms').then(m => m.TermsComponent) },
   { path: 'privacy', loadComponent: () => import('./legal/privacy').then(m => m.PrivacyComponent) },
   { path: 'event-details/:id', loadComponent: () => import('./admin/event-details').then(m => m.EventDetailsComponent) },
-  { path: 'ref/:id', component: RefComponent },
-  { path: 'player-dashboard', component: PlayerDashboard },
-  { path: 'event-play/:id', component: EventPlay },
-  { path: 'map-view/:id', component: GalleryComponent },
+  { path: 'ref/:id', loadComponent: () => import('./admin/ref').then(m => m.RefComponent) },
+  { path: 'player-dashboard', loadComponent: () => import('./player/playerDashboard').then(m => m.PlayerDashboard) },
+  { path: 'event-play/:id', loadComponent: () => import('./player/eventPlay').then(m => m.EventPlay) },
+  { path: 'map-view/:id', loadComponent: () => import('./photos/gallery').then(m => m.GalleryComponent) },
   { path: 'plan/:id', loadComponent: () => import('./plan/plan-doc').then(m => m.PlanDocComponent) },
-  { path: 'upload/:id', component: GalleryComponent },
+  { path: 'upload/:id', loadComponent: () => import('./photos/gallery').then(m => m.GalleryComponent) },
   { path: '**', redirectTo: '/login' }
 ];

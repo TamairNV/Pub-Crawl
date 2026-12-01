@@ -9,13 +9,13 @@ PID=$!
 while kill -0 $PID 2>/dev/null; do
   if [ -f $OUT/paywait_lock ] && [ ! -f $OUT/paydone_lock ]; then
     EV=$(cat $OUT/paywait_lock)
-    docker exec pub-crawl-staging-db-1 sh -c "mariadb -uroot -p\"\$MARIADB_ROOT_PASSWORD\" pub_crawl -e \"UPDATE Event SET paid_at=NOW() - INTERVAL 21 DAY, started_at=NOW() - INTERVAL 21 DAY WHERE id='$EV' AND name='E2E plans test'\""
+    docker exec ${QA_DB_CONTAINER:-pub-crawl-staging-db-1} sh -c "mariadb -uroot -p\"\$MARIADB_ROOT_PASSWORD\" pub_crawl -e \"UPDATE Event SET paid_at=NOW() - INTERVAL 21 DAY, started_at=NOW() - INTERVAL 21 DAY WHERE id='$EV' AND name='E2E plans test'\""
     touch $OUT/paydone_lock
   fi
   for t in group upgrade; do
     if [ -f $OUT/paywait_$t ] && [ ! -f $OUT/paydone_$t ]; then
       EV=$(cat $OUT/paywait_$t); TIER=$([ $t = upgrade ] && echo society || echo group)
-      docker exec pub-crawl-staging-db-1 sh -c "mariadb -uroot -p\"\$MARIADB_ROOT_PASSWORD\" pub_crawl -e \"UPDATE Event SET paid_at=COALESCE(paid_at,NOW()), paid_tier='$TIER' WHERE id='$EV' AND name='E2E plans test'\""
+      docker exec ${QA_DB_CONTAINER:-pub-crawl-staging-db-1} sh -c "mariadb -uroot -p\"\$MARIADB_ROOT_PASSWORD\" pub_crawl -e \"UPDATE Event SET paid_at=COALESCE(paid_at,NOW()), paid_tier='$TIER' WHERE id='$EV' AND name='E2E plans test'\""
       touch $OUT/paydone_$t
     fi
   done
