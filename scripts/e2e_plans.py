@@ -101,9 +101,12 @@ with sync_playwright() as p:
             pg.wait_for_timeout(2600); pg.screenshot(path=f'{OUT}/e2e_reveal_shown.png')
             pg.click('.r-btn.light >> text=Skip'); pg.wait_for_timeout(1200); pg.screenshot(path=f'{OUT}/e2e_reveal_done.png', full_page=True)
             pg.goto(BASE + f'/event-details/{ev}'); pg.wait_for_timeout(2500); pg.screenshot(path=f'{OUT}/e2e_setup_society.png', full_page=True)
-            # 20-day lock: the runner script backdates this test crawl's paid_at by 21 days
+            # 20-day lock: the runner script backdates this test crawl's paid_at and started_at by 21 days
             s = api('/api/payments/status', {'event_id': ev})['body']['received']
-            check('lock: open-until date shown', s.get('locks_at') and not s.get('locked'), s)
+            check('lock: not started yet -> no lock date (the 20 days count from the start)', s.get('locks_at') is None and not s.get('locked'), s)
+            api('/api/start-crawl', {'event_id': ev}); pg.wait_for_timeout(500)
+            s = api('/api/payments/status', {'event_id': ev})['body']['received']
+            check('lock: started -> open-until date shown', s.get('locks_at') and not s.get('locked'), s)
             open(f'{OUT}/paywait_lock', 'w').write(ev)
             for _ in range(60):
                 if os.path.exists(f'{OUT}/paydone_lock'): break
