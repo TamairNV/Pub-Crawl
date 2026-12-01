@@ -1,12 +1,14 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
 import { IconComponent } from './icon';
 
 // Lobby + start button (backend: flask-backend/app/lobby.py).
 // 'player': until the crawl starts, a checklist (you're in, your team, account, notifications) and then a countdown.
 // 'ref': who's here, who has no team, who can't get notifications, and the big Start button (undo if pressed by mistake).
 interface LobbyState {
+  ended?: boolean; ended_at?: string | null;
   started: boolean; starts_in_ms: number; started_at: string | null; game_type: string;
   me: { name: string; guest: boolean; team: string | null; colour: string | null; push: boolean } | null;
   manage?: { players: number; guests: number; no_team: string[]; no_push: number; pubs: number; riddles?: boolean; no_clue?: string[]; can_undo: boolean;
@@ -16,7 +18,7 @@ interface LobbyState {
 @Component({
   selector: 'app-lobby',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [CommonModule, IconComponent, RouterLink],
   template: `
   <ng-container *ngIf="s">
     <!-- Countdown (both modes) -->
@@ -26,6 +28,13 @@ interface LobbyState {
       <span>Get your team together!</span>
     </section>
     <section class="lb go" *ngIf="showGo || confirming"><strong>GO!</strong><span>{{ isHunt ? 'Your first riddle is below.' : "The crawl's on." }}</span></section>
+
+    <!-- PLAYER: the ref ended the night -->
+    <section class="lb wrap" *ngIf="mode === 'player' && s.ended">
+      <strong>That's a wrap!</strong>
+      <span>Thanks for playing. Here's who won, the awards and the photos.</span>
+      <a class="start" [routerLink]="['/recap', eventId]"><app-icon name="trophy"></app-icon> See the results</a>
+    </section>
 
     <!-- PLAYER: waiting -->
     <section class="lb" *ngIf="mode === 'player' && !s.started && left <= 0">
@@ -78,11 +87,19 @@ interface LobbyState {
         </button>
         <p class="err" *ngIf="err">{{ err }}</p>
       </ng-container>
-      <div class="started" *ngIf="s.started">
+      <div class="started" *ngIf="s.started && !s.ended">
         <app-icon name="check"></app-icon>
         <span>Started at {{ s.started_at }}</span>
         <button type="button" class="ghost" *ngIf="m.can_undo" (click)="undo()" [disabled]="busy">Undo start</button>
+        <button type="button" class="ghost end" *ngIf="!m.can_undo" (click)="end()" [disabled]="busy"><app-icon name="flag"></app-icon> End the crawl</button>
       </div>
+      <div class="started ended" *ngIf="s.ended">
+        <app-icon name="trophy"></app-icon>
+        <span>Ended at {{ s.ended_at }}</span>
+        <a class="ghost" [routerLink]="['/recap', eventId]" [queryParams]="{ from: 'ref' }">See the recap</a>
+        <button type="button" class="ghost" (click)="reopen()" [disabled]="busy">Reopen</button>
+      </div>
+      <p class="err" *ngIf="err && s.started">{{ err }}</p>
     </section>
   </ng-container>
   `,
@@ -125,6 +142,14 @@ interface LobbyState {
     .ghost { margin-left: auto; min-height: 40px; padding: 0 .8rem; border: 2px solid #111827; border-radius: 10px; background: #fff; font: inherit; font-weight: 900; cursor: pointer; }
     .ghost:not(:disabled):active { transform: translate(2px, 2px); }
     .err { margin: .5rem 0 0; color: #b91c1c; font-weight: 900; }
+    .started { flex-wrap: wrap; }
+    .ghost { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; color: #111827; text-decoration: none; --icon-size: 1.1rem; }
+    .ghost + .ghost { margin-left: 0; }
+    .ghost.end { background: #fbbf24; }
+    .wrap { text-align: center; background: #111827; color: #f0f8ff; box-shadow: 4px 4px 0 #fbbf24; display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+    .wrap strong { font-size: 2.6rem; font-weight: 900; color: #fbbf24; line-height: 1.05; }
+    .wrap span { font-weight: 800; }
+    .wrap .start { background: #fbbf24; text-decoration: none; margin-top: .3rem; }
   `]
 })
 export class LobbyComponent implements OnInit, OnDestroy {
@@ -241,6 +266,23 @@ export class LobbyComponent implements OnInit, OnDestroy {
     this.http.post<any>('/api/unstart-crawl', { event_id: this.eventId }).subscribe({
       next: (r) => { this.busy = false; this.startsAt = 0; this.confirming = false; this.wasStarted = false; this.apply(r.received, true); this.schedule(); },
       error: (e) => { this.busy = false; this.err = e?.error?.received || "Couldn't undo."; this.cdr.detectChanges(); },
+    });
+  }
+
+  end() {
+    if (!confirm("End the crawl? Every phone switches to the results. You can still fix scores, and Reopen if it's a mistake.")) return;
+    this.busy = true; this.err = '';
+    this.http.post<any>('/api/end-crawl', { event_id: this.eventId }).subscribe({
+      next: (r) => { this.busy = false; this.apply(r.received); },
+      error: (e) => { this.busy = false; this.err = e?.error?.received || "Couldn't end it. Try again."; this.cdr.detectChanges(); },
+    });
+  }
+
+  reopen() {
+    this.busy = true; this.err = '';
+    this.http.post<any>('/api/reopen-crawl', { event_id: this.eventId }).subscribe({
+      next: (r) => { this.busy = false; this.apply(r.received); },
+      error: (e) => { this.busy = false; this.err = e?.error?.received || "Couldn't reopen."; this.cdr.detectChanges(); },
     });
   }
 

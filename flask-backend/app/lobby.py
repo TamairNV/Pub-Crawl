@@ -32,6 +32,14 @@ def started_at(event_id):
     return datetime(2000, 1, 1)  # column missing (old DB): behave as before, always started
 
 
+def ended_at(event_id):
+  """When the ref ended the crawl (None while it's on). Tolerates a DB without migration 0020."""
+  try:
+    return (_run("SELECT ended_at FROM Event WHERE id = %s", [event_id]) or [{}])[0].get('ended_at')
+  except Exception:
+    return None
+
+
 def is_started(event_id):
   s = started_at(event_id)
   return s is not None and s <= datetime.now()
@@ -94,7 +102,10 @@ def _state(event_id):
   players = [r for r in rows if r['userID'] in playing]
   teams = _run("SELECT id, name, colour FROM Team WHERE eventID = %s ORDER BY created_at", [event_id]) or []
   mine = next((r for r in rows if r['userID'] == me), None)
+  e = ended_at(event_id) if s is not None else None
   out = {
+    'ended': e is not None,
+    'ended_at': e.strftime('%H:%M') if e else None,
     'started': s is not None and s <= now,
     'starts_in_ms': int((s - now).total_seconds() * 1000) if s and s > now else 0,
     'started_at': s.strftime('%H:%M') if s else None,
@@ -163,6 +174,35 @@ def start_crawl():
   out = _state(event_id)
   out['placed'] = moved
   return jsonify({"status": "success", "received": out})
+
+
+@lobby.route('/api/end-crawl', methods=['POST'])
+def end_crawl():
+  """End of the night: every phone swaps to 'That's a wrap! See the results'. Scores can still be fixed after."""
+  event_id = (request.get_json(silent=True) or {}).get('event_id')
+  if not _can(event_id, manage=True):
+    return jsonify({"status": "failed", "received": "Only the organiser or a ref can end the crawl"}), 403
+  s = started_at(event_id)
+  if s is None or s > datetime.now():
+    return jsonify({"status": "failed", "received": "It hasn't started yet"}), 409
+  if ended_at(event_id) is None:
+    _run("UPDATE Event SET ended_at = NOW() WHERE id = %s AND ended_at IS NULL", [event_id])
+    try:
+      from .push import notify_event
+      notify_event(event_id, "That's a wrap!", "Open the app to see who won.", f'/recap/{event_id}', exclude=session.get('user_id'))
+    except Exception as e:
+      print(f"end push failed: {e}")
+  return jsonify({"status": "success", "received": _state(event_id)})
+
+
+@lobby.route('/api/reopen-crawl', methods=['POST'])
+def reopen_crawl():
+  """Ended it by mistake (or the night carried on): back to live."""
+  event_id = (request.get_json(silent=True) or {}).get('event_id')
+  if not _can(event_id, manage=True):
+    return jsonify({"status": "failed", "received": "Forbidden"}), 403
+  _run("UPDATE Event SET ended_at = NULL WHERE id = %s", [event_id])
+  return jsonify({"status": "success", "received": _state(event_id)})
 
 
 @lobby.route('/api/unstart-crawl', methods=['POST'])
