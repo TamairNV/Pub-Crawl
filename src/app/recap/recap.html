@@ -11,23 +11,23 @@
     <h2 class="recap-title">{{ r.event.name }}</h2>
     <p class="recap-date" *ngIf="r.event.date">{{ r.event.date | date:'EEEE d MMMM yyyy' }}</p>
 
-    <div class="champ" *ngIf="r.teams[0] as w" [style.--c]="w.colour">
+    <div class="champ" *ngIf="champ as w" [style.--c]="w.colour">
       <small>Champions</small>
       <strong>{{ w.name }}</strong>
-      <span>{{ w.points }} points</span>
+      <span>{{ w.line }}</span>
     </div>
 
-    <section class="card">
-      <h3>Final standings</h3>
-      <div class="row" *ngFor="let t of r.teams; let i = index">
+    <section class="card" *ngIf="standings.length">
+      <h3>{{ isGolf ? 'Final standings (vs par, per player)' : 'Final standings' }}</h3>
+      <div class="row" *ngFor="let t of standings; let i = index">
         <span class="pos"><app-icon *ngIf="i < 3" name="medal" [rank]="i + 1"></app-icon><ng-container *ngIf="i >= 3">#{{ i + 1 }}</ng-container></span>
         <span class="dot" [style.background]="t.colour"></span>
         <span class="name">{{ t.name }}</span>
-        <span class="pts">{{ t.points }}</span>
+        <span class="pts">{{ t.score }}</span>
       </div>
     </section>
 
-    <section class="card" *ngIf="r.top_players.length">
+    <section class="card" *ngIf="!isGolf && r.top_players.length">
       <h3>Top players</h3>
       <div class="row" *ngFor="let p of r.top_players; let i = index">
         <span class="pos"><app-icon *ngIf="i < 3" name="medal" [rank]="i + 1"></app-icon><ng-container *ngIf="i >= 3">#{{ i + 1 }}</ng-container></span><span class="name">{{ p.name }} <small>{{ p.team }}</small></span><span class="pts">{{ p.points }}</span>

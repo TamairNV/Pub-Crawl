@@ -51,6 +51,8 @@ export class RefComponent implements OnInit, OnDestroy {
   @ViewChild(HuntRouteComponent) huntRouteCmp?: HuntRouteComponent;
   @ViewChild(HuntComponent) huntCmp?: HuntComponent;
   onStarted() { setTimeout(() => { this.huntRouteCmp?.load(); this.huntCmp?.load(); }); }
+  /** Pub golf: strokes in the golf card are the one score, so no +/- points or points standings. */
+  get golf() { return !!(this.features as any)['pub_golf']; }
   get isHunt() { return (this.features as any)['_game_type'] === 'hunt'; }
   dealing = false;
   missionNote = '';

@@ -152,7 +152,8 @@ export class EventDetailsComponent implements OnInit {
 
   /** Extras the organiser can switch. The crawl type owns some: a hunt always has teams and missions. */
   get shownFeatures() {
-    return this.featureList.filter(f => !(this.gameType === 'hunt' && (f.key === 'hunt' || f.key === 'teams')));
+    return this.featureList.filter(f => !(this.gameType === 'hunt' && (f.key === 'hunt' || f.key === 'teams'))
+      && !(this.gameType === 'golf' && (f.key === 'wheel' || f.key === 'secret_missions')));  // golf: strokes are the only score
   }
 
   /** Setup steps for the jump bar: only what this crawl uses. */

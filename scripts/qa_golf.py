@@ -42,7 +42,14 @@ with sync_playwright() as p:
         for _ in range(3): me.locator('.st.plus').first.click(); jo.wait_for_timeout(150)
         jo.wait_for_timeout(2500); shot(jo, '07_player_self_scored', note=jo.locator('app-pub-golf').first.inner_text()[:300].replace('\n', ' | '))
     org.wait_for_timeout(9000); shot(org, '08_ref_after_self_score', note=org.locator('app-pub-golf').first.inner_text()[:300].replace('\n', ' | '))
-    jo.goto(f'{BASE}/recap/{ev}'); jo.wait_for_timeout(3000); shot(jo, '09_recap')
+    one = {'ref +/- points': org.locator('button[aria-label="Give a point"]').count(),
+           'ref points standings': org.locator('text=Team Standings').count(),
+           'ref wheel/missions': org.locator('text=Deal secret missions').count(),
+           'player points you-card': jo.locator('.me-card').count(),
+           'player points leaderboard': jo.locator('.team-card').count()}
+    print('golf one-score check (all should be 0):', one)
+    if any(one.values()): bad_taps.append(True)
+    jo.goto(f'{BASE}/recap/{ev}'); jo.wait_for_timeout(3000); shot(jo, '09_recap', note=jo.locator('app-recap').inner_text()[:300].replace('\n', ' | '))
     done()
     if any(bad_taps): raise SystemExit('FAIL: golf taps landed on the wrong player')
     print('PASS golf: repeated taps stay on one player')

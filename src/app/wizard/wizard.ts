@@ -81,7 +81,7 @@ export class NewCrawlWizardComponent implements OnInit, OnDestroy {
     window.visualViewport?.removeEventListener('scroll', this.onViewport);
   }
   /** Extras that apply to this kind of crawl (a hunt always has teams). */
-  get shownFeatures() { return this.featureList.filter(f => !(this.gameType === 'hunt' && f.key === 'teams')); }
+  get shownFeatures() { return this.featureList.filter(f => !(this.gameType === 'hunt' && f.key === 'teams') && !(this.gameType === 'golf' && (f.key === 'wheel' || f.key === 'secret_missions'))); }
 
   ngOnInit() {
     // Not signed in (e.g. 'Start a crawl' on a recap): make an account first, then come straight back here

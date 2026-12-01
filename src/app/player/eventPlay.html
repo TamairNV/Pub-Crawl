@@ -20,7 +20,7 @@
   </button>
 
   <!-- You, at a glance -->
-  <div class="me-card" *ngIf="myTeam() as mine">
+  <div class="me-card" *ngIf="!golfOn && myTeam() as mine">
     <div class="me-rank">#{{ mine.rank }}</div>
     <div class="me-info">
       <strong><span class="me-dot" [style.background]="mine.team.colour || '#d1d5db'"></span>{{ mine.team.teamName }}</strong>
@@ -81,6 +81,8 @@
   <app-claim-account></app-claim-account>
   <app-notify></app-notify>
 
+  <!-- golf: the golf card above is the leaderboard -->
+  <ng-container *ngIf="!golfOn">
   <div *ngIf="leaderboardData.length > 0; else loading">
     <div *ngFor="let team of leaderboardData; let i = index" class="dashboard-card team-card" [class.mine]="team.teamID === myTeamId()">
       <h3 class="team-head">
@@ -104,6 +106,7 @@
       <p>Please wait while we calculate the scores.</p>
     </div>
   </ng-template>
+  </ng-container>
 
   <!-- Rules that apply all night -->
   <div class="dashboard-card" *ngIf="on('general_rules')">

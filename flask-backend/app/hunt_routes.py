@@ -374,15 +374,20 @@ def apply_game_type(event_id, g):
   """Set the game type and the matching feature switches."""
   from .setup_wizard import set_features
   # Each type owns its scoring switch; leaving the hunt gives pub rules back (the hunt turns them off).
+  # Pub golf has ONE score (strokes): the extras that give points (wheel, secret missions) go off, and come back
+  # when the crawl leaves golf (Tamair 2026-12-01: 'in pub golf points should all be in one thing').
   prev = game_type(event_id)
   _run("UPDATE Event SET game_type = %s WHERE id = %s", [g, event_id])
+  back = {**({'pub_rules': True} if prev == 'hunt' else {}), **({'wheel': True, 'secret_missions': True} if prev == 'golf' else {})}
   if g == 'golf':
-    set_features(event_id, {'pub_golf': True, 'hunt': False, **({'pub_rules': True} if prev == 'hunt' else {})})
+    set_features(event_id, {'pub_golf': True, 'hunt': False, 'wheel': False, 'secret_missions': False,
+                            **({'pub_rules': True} if prev == 'hunt' else {})})
   elif g == 'hunt':
-    set_features(event_id, {'hunt': True, 'teams': True, 'pub_golf': False, 'pub_rules': False})
+    set_features(event_id, {'hunt': True, 'teams': True, 'pub_golf': False, 'pub_rules': False,
+                            **({'wheel': True, 'secret_missions': True} if prev == 'golf' else {})})
     build_routes(event_id, keep_progress=True)
   else:
-    set_features(event_id, {'pub_golf': False, 'hunt': False, **({'pub_rules': True} if prev == 'hunt' else {})})
+    set_features(event_id, {'pub_golf': False, 'hunt': False, **back})
 
 
 @hunt_routes.route('/api/set-game-type', methods=['POST'])
