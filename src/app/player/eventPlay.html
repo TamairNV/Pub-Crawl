@@ -20,7 +20,7 @@
   <div class="me-card" *ngIf="myTeam() as mine">
     <div class="me-rank">#{{ mine.rank }}</div>
     <div class="me-info">
-      <strong [style.color]="mine.team.colour">{{ mine.team.teamName }}</strong>
+      <strong><span class="me-dot" [style.background]="mine.team.colour || '#d1d5db'"></span>{{ mine.team.teamName }}</strong>
       <span>{{ mine.team.totalPoints }} team pts · you {{ mine.mePoints }}</span>
     </div>
   </div>
