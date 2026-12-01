@@ -19,6 +19,18 @@
   </section>
 
   <section class="admin-card">
+    <h2>Society invites</h2>
+    <p class="hint">One society per line (e.g. "Durham Hiking Soc"). Each gets its own code, so you can see who used it.
+      Then tap <strong>Copy invite</strong> on a code below: it copies a short message with the link {{ link('CODE') }}, ready to paste in a DM or email.</p>
+    <form class="code-make" (ngSubmit)="makeBulk()">
+      <label class="wide">Societies <textarea class="form-control" name="bulk" [(ngModel)]="bulk" rows="5" placeholder="Durham Hiking Soc&#10;Newcastle Uni Rugby&#10;Leeds Film Society"></textarea></label>
+      <label>Uses per code <input class="form-control" type="number" min="1" max="1000" name="bulkUses" [(ngModel)]="bulkUses"></label>
+      <label>Expires in (days, blank = never) <input class="form-control" type="number" min="1" name="bulkDays" [(ngModel)]="bulkDays"></label>
+      <button type="submit" class="btn btn-primary" [disabled]="bulkBusy">{{ bulkBusy ? 'Making…' : 'Make codes' }}</button>
+    </form>
+  </section>
+
+  <section class="admin-card">
     <h2>Codes ({{ codes.length }})</h2>
     <div class="list-container">
       <div class="list-item code-row" *ngFor="let c of codes" [class.off]="!c.active || c.expired">
@@ -29,6 +41,8 @@
         <div class="code-meta">
           <strong>{{ c.uses }}/{{ c.max_uses }} used</strong>
           <span *ngIf="c.expires_at">· {{ c.expired ? 'expired' : 'expires' }} {{ c.expires_at | date:'d MMM yyyy' }}</span>
+          <button type="button" class="btn btn-small btn-primary" *ngIf="c.active && !c.expired && c.uses < c.max_uses" (click)="copyInvite(c)">Copy invite</button>
+          <button type="button" class="btn btn-small btn-secondary" *ngIf="c.active && !c.expired && c.uses < c.max_uses" (click)="copyLink(c)">Link</button>
           <button type="button" class="btn btn-small" [class.btn-danger]="c.active" [class.btn-secondary]="!c.active" (click)="toggle(c)">{{ c.active ? 'Turn off' : 'Turn on' }}</button>
         </div>
         <ul class="uses" *ngIf="c.used_by?.length">

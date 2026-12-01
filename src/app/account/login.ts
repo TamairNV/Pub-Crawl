@@ -2,7 +2,8 @@ import {Component, inject, signal} from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import {Router, RouterLink} from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import { safeNext } from '../shared/pending-code';
 import { IconComponent } from '../shared/icon';
 import {AuthService, UserProfile} from '../auth';
 
@@ -17,6 +18,9 @@ export class LoginComponent {
   http = inject(HttpClient);
   authService = inject(AuthService);
   router = inject(Router);
+  route = inject(ActivatedRoute);
+  /** Where to go after logging in (e.g. /new-crawl from an invite link); same-site paths only */
+  next = safeNext(this.route.snapshot.queryParamMap.get('next'));
 
   userName = '';
   userPasskey = '';
@@ -50,7 +54,9 @@ export class LoginComponent {
             };
             console.log(profile)
             this.authService.setSession(profile);
-            if(response.received.role == 'player'){
+            if (this.next) {
+              this.router.navigateByUrl(this.next).then(r => {});
+            } else if(response.received.role == 'player'){
               this.router.navigate(['/player-dashboard']).then(r => {});
             }else{
               this.router.navigate(['/admin-dashboard']).then(r => {

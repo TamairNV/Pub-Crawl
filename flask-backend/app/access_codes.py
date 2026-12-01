@@ -85,6 +85,27 @@ def redeem():
   return jsonify({"status": "success", "received": "Unlocked"})
 
 
+@access_codes.route('/api/check-access-code', methods=['POST'])
+def check_code():
+  """Public: is this invite code still good? Used by the /try/:code welcome page before anyone has an account.
+  Says only valid or not (never the label or who it is for), and shares the redeem throttle against guessing."""
+  data = request.get_json(silent=True) or {}
+  code = _norm(data.get('code'))
+  throttle = 'code:' + client_ip()
+  if login_blocked(throttle, 10):
+    return too_many_tries()
+  if len(code) < 6:
+    return jsonify({"status": "success", "received": {"valid": False, "code": code}})
+  rows = _run(
+    "SELECT expires_at FROM AccessCode WHERE code = %s AND active = 1 AND uses < max_uses "
+    "AND (expires_at IS NULL OR expires_at > NOW())", [code]) or []
+  if not rows:
+    record_login(throttle, False)
+  exp = rows[0].get('expires_at') if rows else None
+  return jsonify({"status": "success", "received": {
+    "valid": bool(rows), "code": code, "expires_at": exp.isoformat() if exp else None}})
+
+
 # ---- super-admin (OWNER) ----
 
 @access_codes.route('/api/access-codes', methods=['POST'])

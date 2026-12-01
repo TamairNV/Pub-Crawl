@@ -49,3 +49,8 @@
 
 .wiz-btn, .wiz-option { transition: transform .08s ease, box-shadow .08s ease; }
 .wiz-btn:not(:disabled):active, .wiz-option:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
+
+.wiz-banner { display: flex; gap: .7rem; align-items: flex-start; margin: 0 0 1rem; padding: .8rem 1rem; background: #fbbf24; color: #111827;
+  border: 3px solid #111827; border-radius: 14px; box-shadow: 4px 4px 0 #111827; font-weight: 700; --icon-size: 1.8rem; }
+.wiz-banner.again { background: #bfdbfe; }
+.wiz-banner strong { display: block; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; }

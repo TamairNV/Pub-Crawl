@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from './icon';
 import { PlanPromptService } from './plan-prompt';
+import { getPendingCode, clearPendingCode } from './pending-code';
 
 export interface PlanLimits { label: string; teams: number | null; players: number | null; refs: number | null; media: boolean }
 export interface PaymentState {
@@ -45,10 +46,17 @@ export interface PaymentState {
             @if (justPaid() && s.paid) {
               <div class="celebrate">
                 <app-icon name="party"></app-icon>
-                <div>
-                  <h3>Payment received. Crawl unlocked!</h3>
-                  <p>Stripe has emailed you a receipt.</p>
-                </div>
+                @if (s.tier === 'code') {
+                  <div>
+                    <h3>Your free code worked!</h3>
+                    <p>This is a Society crawl: unlimited teams, players and refs, photos, and your society's name below.</p>
+                  </div>
+                } @else {
+                  <div>
+                    <h3>Payment received. Crawl unlocked!</h3>
+                    <p>Stripe has emailed you a receipt.</p>
+                  </div>
+                }
               </div>
             }
 
@@ -108,7 +116,7 @@ export interface PaymentState {
 
             @if (!s.paid) {
               <form class="code-form" (submit)="redeem($event, codeInput.value)">
-                <input #codeInput class="code-input" name="code" placeholder="Got a code?" autocomplete="off" autocapitalize="characters">
+                <input #codeInput class="code-input" name="code" placeholder="Got a code?" [value]="pendingCode" autocomplete="off" autocapitalize="characters">
                 <button type="submit" class="small-btn" [disabled]="busy()">Use code</button>
               </form>
             }
@@ -197,6 +205,7 @@ export class UnlockCrawlComponent implements OnInit, OnDestroy {
   savedSociety = signal(false);
   error = signal('');
   societyDraft = '';
+  pendingCode = getPendingCode();
   private pollTimer: any = null;
   private polls = 0;
 
@@ -204,6 +213,10 @@ export class UnlockCrawlComponent implements OnInit, OnDestroy {
     const q = this.route.snapshot.queryParamMap;
     const paid = q.get('paid');
     this.cancelled.set(paid === '0');
+    if (q.get('unlocked') === 'code') {
+      this.justPaid.set(true);
+      this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
+    }
     if (paid === '1') {
       this.waiting.set(true);
       const sessionId = q.get('session_id');
@@ -249,7 +262,7 @@ export class UnlockCrawlComponent implements OnInit, OnDestroy {
     const out = [p.teams === null ? 'Unlimited teams' : `Up to ${p.teams} teams`, n(p.players, 'players'),
       p.refs === null ? 'Unlimited refs' : `${p.refs} refs (you + ${p.refs - 1})`, 'Photo gallery & videos'];
     if (this.tierGives(key) === 'society') out.push("Your society's name on the reveal, recap and poster");
-    if (key !== 'upgrade') out.push(`Open for ${s.lock_days || 20} days from payment`);
+    if (key !== 'upgrade') out.push(`Open for ${s.lock_days || 20} days from when it starts`);
     if (key === 'upgrade') return out.filter(x => !x.startsWith('Photos'));
     return out;
   }
@@ -259,7 +272,7 @@ export class UnlockCrawlComponent implements OnInit, OnDestroy {
     if (!code.trim() || this.busy()) return;
     this.busy.set(true); this.error.set('');
     this.http.post<any>('/api/redeem-access-code', { event_id: this.eventId, code }).subscribe({
-      next: () => { this.busy.set(false); this.justPaid.set(true); this.load(); },
+      next: () => { this.busy.set(false); this.justPaid.set(true); clearPendingCode(); this.pendingCode = ''; this.load(); },
       error: (err) => { this.busy.set(false); this.error.set(err?.error?.received || "That code doesn't work."); },
     });
   }

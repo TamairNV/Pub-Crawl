@@ -6,6 +6,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { IconComponent } from '../shared/icon';
 import { IdeasComponent } from '../shared/ideas';
+import { getPendingCode, clearPendingCode } from '../shared/pending-code';
+import { AuthService } from '../auth';
 
 // New crawl in a few taps: name → what you want → teams + pubs → rule pack → go.
 @Component({
@@ -20,6 +22,7 @@ export class NewCrawlWizardComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private cdr = inject(ChangeDetectorRef);
+  private auth = inject(AuthService);
 
   step = 1;
   name = '';
@@ -59,6 +62,12 @@ export class NewCrawlWizardComponent implements OnInit, OnDestroy {
   photosLocked = false;
   get maxTeams() { return this.freeTeams ?? 8; }
 
+  /** Free code from a /try/:code invite link: the new crawl is unlocked with it straight after it's made. */
+  code = getPendingCode();
+  /** 'Run it again': the crawl this one is copied from (?again=<id>) and its team names */
+  againFrom = '';
+  templateTeams: string[] = [];
+
   /** Height of the on-screen keyboard. iPad/iPhone Safari draws it over position:fixed bars, so the Next bar sits this far up. */
   kb = 0;
   private onViewport = () => {
@@ -75,13 +84,20 @@ export class NewCrawlWizardComponent implements OnInit, OnDestroy {
   get shownFeatures() { return this.featureList.filter(f => !(this.gameType === 'hunt' && f.key === 'teams')); }
 
   ngOnInit() {
+    // Not signed in (e.g. 'Start a crawl' on a recap): make an account first, then come straight back here
+    if (!this.auth.currentUser()) {
+      this.router.navigate(['/create-account'], { queryParams: { next: location.pathname + location.search }, replaceUrl: true });
+      return;
+    }
     window.visualViewport?.addEventListener('resize', this.onViewport);
     window.visualViewport?.addEventListener('scroll', this.onViewport);
     this.name = this.route.snapshot.queryParamMap.get('name') || '';
+    const again = this.route.snapshot.queryParamMap.get('again');
+    if (again) this.loadTemplate(again);
     this.http.get('/api/plans').subscribe({
       next: (res: any) => {
         const r = res?.received;
-        if (r?.enforced && r.plans?.free) {
+        if (r?.enforced && r.plans?.free && !this.code) {
           this.freeTeams = r.plans.free.teams;
           this.freePlayers = r.plans.free.players;
           this.photosLocked = !r.plans.free.media;
@@ -100,6 +116,32 @@ export class NewCrawlWizardComponent implements OnInit, OnDestroy {
       },
       error: () => {},
     });
+  }
+
+  /** Prefill every step from an earlier crawl. Rule pack stays the organiser's pick. */
+  private loadTemplate(eventId: string) {
+    this.http.post<any>('/api/crawl-template', { event_id: eventId }).subscribe({
+      next: (res) => {
+        const t = res?.received;
+        if (!t) return;
+        this.againFrom = t.name;
+        this.name = this.nextName(t.name);
+        if (t.game_type === 'rules' || t.game_type === 'golf' || t.game_type === 'hunt') this.pickGame(t.game_type);
+        for (const k of Object.keys(this.features)) if (k in (t.features || {})) this.features[k] = !!t.features[k];
+        if (this.photosLocked) this.features['photos'] = false;
+        this.templateTeams = t.teams || [];
+        if (this.templateTeams.length) this.teamCount = Math.max(2, Math.min(this.templateTeams.length, this.maxTeams));
+        this.pubsText = (t.pubs || []).join('\n');
+        this.cdr.detectChanges();
+      },
+      error: () => {},
+    });
+  }
+
+  /** "Spring Social" -> "Spring Social #2", "Spring Social #2" -> "Spring Social #3" */
+  private nextName(name: string) {
+    const m = /^(.*?)\s*#(\d+)$/.exec(name || '');
+    return (m ? `${m[1]} #${+m[2] + 1}` : `${name} #2`).slice(0, 80);
   }
 
   inSeason(p: any) {
@@ -141,9 +183,19 @@ export class NewCrawlWizardComponent implements OnInit, OnDestroy {
       const made: any = await firstValueFrom(this.http.post('/api/create-crawl', { name: this.name.trim() }));
       if (made.status !== 'success') throw { error: made };
       const eventId = made.received;
+      // Use the invite code BEFORE adding teams, so the free team cap doesn't trim them
+      let unlocked = false;
+      if (this.code) {
+        try {
+          const r: any = await firstValueFrom(this.http.post('/api/redeem-access-code', { event_id: eventId, code: this.code }));
+          unlocked = r?.status === 'success';
+        } catch { /* wrong/used code: the crawl stays free and the code box on Crawl Setup still has it */ }
+        if (unlocked) clearPendingCode();
+      }
+      const sameTeams = this.templateTeams.length === this.teamCount;
       await firstValueFrom(this.http.post('/api/quick-setup', {
         event_id: eventId,
-        teams: this.features['teams'] ? this.teamCount : 0,
+        teams: this.features['teams'] ? (sameTeams ? this.templateTeams : this.teamCount) : 0,
         pubs: this.pubs,
         pack_id: this.wantsRules ? this.packId : null,
         wheel: this.features['wheel'],
@@ -151,7 +203,7 @@ export class NewCrawlWizardComponent implements OnInit, OnDestroy {
         features: this.features,
         game_type: this.gameType,
       }));
-      this.router.navigate(['/event-details', eventId]);
+      this.router.navigate(['/event-details', eventId], unlocked ? { queryParams: { unlocked: 'code' } } : {});
     } catch (err: any) {
       this.busy = false;
       this.error = err?.error?.received || "Couldn't create the crawl. Try again.";

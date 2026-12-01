@@ -4,6 +4,11 @@
     <span class="wiz-steps">Step {{ step }} of {{ lastStep }}</span>
   </div>
 
+  <p class="wiz-banner" *ngIf="code && step === 1"><app-icon name="party" tone="orange"></app-icon>
+    <span><strong>Free Society crawl</strong> Your code {{ code }} unlocks this crawl when you create it: unlimited teams and players, photos and your society's name on everything.</span></p>
+  <p class="wiz-banner again" *ngIf="againFrom && step === 1"><app-icon name="shuffle" tone="orange"></app-icon>
+    <span><strong>Running it again</strong> Teams, pubs and extras are copied from “{{ againFrom }}”. Change anything as you go.</span></p>
+
   <section class="wiz-card" *ngIf="step === 1">
     <h2>Name your crawl</h2>
     <div class="with-idea">

@@ -223,6 +223,25 @@ def quick_setup():
     "teams": made_teams, "pubs": len(pubs), "pack": pack["id"] if pack else None, "extras": extras, "note": note}})
 
 
+@wizard.route('/api/crawl-template', methods=['POST'])
+@event_manager_required
+def crawl_template():
+  """'Run it again': what the new-crawl wizard needs to copy a crawl (name, teams, pubs in order, switches, type).
+  Nothing is written; the organiser goes through the wizard and gets a fresh crawl."""
+  data = request.get_json(silent=True) or {}
+  event_id = data.get('event_id')
+  ev = (_run("SELECT name FROM Event WHERE id = %s AND deleted_at IS NULL", [event_id]) or [None])[0]
+  if not ev:
+    return jsonify({"status": "failed", "received": "Crawl not found"}), 404
+  teams = [t['name'] for t in (_run("SELECT name FROM Team WHERE eventID = %s ORDER BY name", [event_id]) or [])]
+  pubs = [p['name'] for p in (_run("SELECT name FROM Pub WHERE eventID = %s ORDER BY order_index", [event_id]) or [])]
+  from .hunt_routes import game_type
+  from .plans import society_name
+  return jsonify({"status": "success", "received": {
+    "name": ev['name'], "teams": teams, "pubs": pubs, "features": get_features(event_id),
+    "game_type": game_type(event_id), "society_name": society_name(event_id)}})
+
+
 # ---- feature switches ----
 
 import json

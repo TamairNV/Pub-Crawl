@@ -2,7 +2,9 @@ import {Component, inject, signal} from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import {Router, RouterLink} from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import { AuthService } from '../auth';
+import { safeNext } from '../shared/pending-code';
 import { IconComponent } from '../shared/icon';
 
 @Component({
@@ -15,6 +17,9 @@ import { IconComponent } from '../shared/icon';
 export class CreateAccountComponent {
   http = inject(HttpClient);
   router = inject(Router);
+  route = inject(ActivatedRoute);
+  auth = inject(AuthService);
+  next = safeNext(this.route.snapshot.queryParamMap.get('next'));
 
   userName = '';
   userPasskey = '';
@@ -49,7 +54,7 @@ export class CreateAccountComponent {
           if (response.received == "Taken") {
             this.userNameTaken.set('Username is taken. Please try another one.');
           } else {
-            this.router.navigate(['/login']).then(r => {});
+            this.logIn(newUser);
             console.log('User created successfully!', response);
           }
         },
@@ -59,5 +64,20 @@ export class CreateAccountComponent {
           console.error('Flask request failed:', err);
         }
       });
+  }
+
+  /** Log straight in after signing up (no second form), then go on to ?next= or the dashboard. */
+  private logIn(creds: { name: string; passkey: string }) {
+    this.isLoading = true;
+    this.http.post<any>('/api/login-user', creds).subscribe({
+      next: (res) => {
+        this.isLoading = false;
+        const r = res?.received;
+        if (!r || r === 'Wrong' || !r.id) { this.router.navigate(['/login'], { queryParams: this.next ? { next: this.next } : {} }); return; }
+        this.auth.setSession({ id: r.id, name: creds.name, role: r.role });
+        this.router.navigateByUrl(this.next || '/player-dashboard');
+      },
+      error: () => { this.isLoading = false; this.router.navigate(['/login'], { queryParams: this.next ? { next: this.next } : {} }); },
+    });
   }
 }

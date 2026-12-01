@@ -14,6 +14,7 @@ export const routes: Routes = [
   { path: 'admin-restore', loadComponent: () => import('./admin/restore').then(m => m.RestoreCrawlsComponent) },
   { path: 'login', component: LoginComponent },
   { path: 'join/:token', component: JoinComponent },
+  { path: 'try/:code', loadComponent: () => import('./try/try').then(m => m.TryComponent) }, // society invite link with a free code
   { path: 'new-crawl', loadComponent: () => import('./wizard/wizard').then(m => m.NewCrawlWizardComponent) },
   { path: 'reveal/:id', loadComponent: () => import('./reveal/reveal').then(m => m.TeamRevealComponent) },
   { path: 'admin-codes', loadComponent: () => import('./admin-codes/admin-codes').then(m => m.AdminCodesComponent) },

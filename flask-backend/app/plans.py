@@ -106,9 +106,11 @@ def society_name(event_id):
   return (rows[0].get('society_name') if rows else None) or None
 
 
-# ---- 20-day lock after paying ----
-# A paid (or code-unlocked) crawl becomes read-only LOCK_DAYS after it was unlocked, so it can't be reset and
-# reused as a new crawl. Viewing, the recap and photos keep working; the OWNER account can still change it.
+# ---- 20-day lock after the crawl starts ----
+# A paid (or code-unlocked) crawl becomes read-only LOCK_DAYS after it STARTED (Event.started_at, set by the Start
+# button or the first point), so it can't be reset and reused as a new crawl. It used to count from paid_at, which
+# locked crawls that were unlocked weeks ahead (a society redeeming a code in December for a February social).
+# A crawl that has not started never locks. Viewing, the recap and photos keep working; the OWNER can still change it.
 LOCK_DAYS = 20
 
 # POSTs that only read, or that are fine on a finished crawl
@@ -130,13 +132,14 @@ def lock_info(event_id):
   if not enforced() or not event_id:
     return {'locks_at': None, 'locked': False}
   try:
-    rows = _run("SELECT paid_at FROM Event WHERE id = %s", [event_id])
+    rows = _run("SELECT paid_at, started_at FROM Event WHERE id = %s", [event_id])
   except Exception:
     return {'locks_at': None, 'locked': False}
   paid_at = rows[0].get('paid_at') if rows else None
-  if not paid_at:
+  started = rows[0].get('started_at') if rows else None
+  if not paid_at or not started:
     return {'locks_at': None, 'locked': False}
-  locks_at = paid_at + timedelta(days=LOCK_DAYS)
+  locks_at = max(paid_at, started) + timedelta(days=LOCK_DAYS)
   return {'locks_at': locks_at, 'locked': datetime.now() >= locks_at}
 
 
@@ -174,7 +177,7 @@ def lock_guard():
           return None
       when = info['locks_at'].strftime('%-d %b %Y')
       return jsonify({"status": "failed",
-                      "received": f"This crawl finished on {when} ({LOCK_DAYS} days after it was unlocked), so it can't be "
+                      "received": f"This crawl finished on {when} ({LOCK_DAYS} days after it started), so it can't be "
                                   "changed any more. The recap and photos are still here. Start a new crawl for your next night out.",
                       "upgrade": {"plan": plan_key(eid), "need": "new", "limit": "locked"}}), 423
   return None

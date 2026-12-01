@@ -63,6 +63,16 @@
       <ol class="route"><li *ngFor="let p of r.pubs">{{ p }}</li></ol>
       <a class="r-btn light wide" *ngIf="r.stats.photos" [routerLink]="['/map-view', eventId]"><app-icon name="camera"></app-icon> See the photos</a>
     </section>
+    <section class="card again" *ngIf="r.can_manage">
+      <h3>Same again?</h3>
+      <p>Copy this crawl's teams, pubs and extras into a new one. Next social sorted in two minutes.</p>
+      <a class="r-btn wide" [routerLink]="['/new-crawl']" [queryParams]="{ again: eventId }"><app-icon name="shuffle"></app-icon> Run it again</a>
+    </section>
+    <section class="card again" *ngIf="!r.can_manage">
+      <h3>Run your own</h3>
+      <p>Your society, your mates, your stag or hen: set up a crawl like this one in two minutes. Free for up to 3 teams.</p>
+      <a class="r-btn wide" [routerLink]="['/new-crawl']"><app-icon name="cheers"></app-icon> Start a crawl</a>
+    </section>
     <p class="note" *ngIf="note">{{ note }}</p>
   </ng-container>
 </div>

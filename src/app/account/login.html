@@ -24,6 +24,6 @@
 
   <div class="divider"></div>
 
-  <a routerLink="/create-account" class="link-as-button">Need an account? Create one</a>
+  <a routerLink="/create-account" [queryParams]="next ? { next: next } : {}" class="link-as-button">Need an account? Create one</a>
 </div>
 </div>
