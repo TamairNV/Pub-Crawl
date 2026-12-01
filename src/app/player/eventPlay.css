@@ -229,3 +229,9 @@
 .event-play-container { width: 100%; box-sizing: border-box; }
 .event-play-container > * { min-width: 0; }
 .society-kicker { margin: .4rem 0 0; text-align: center; color: #fbbf24; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+
+/* Organisers and co-refs: one big way into Ref Mode from the player screen */
+.ref-link { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 56px; margin: .8rem 0 .4rem; padding: .6rem 1rem;
+  background: #fbbf24; color: #111827; border: 3px solid #111827; border-radius: 14px; box-shadow: 4px 4px 0 #111827;
+  font-weight: 900; font-size: 1.05rem; text-decoration: none; text-align: center; }
+.ref-link:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #111827; }

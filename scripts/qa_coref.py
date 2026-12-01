@@ -27,7 +27,7 @@ with sync_playwright() as p:
     shot(org, '05_org_add_ref_ok', note=refsec.inner_text()[-200:].replace('\n', ' | '))
 
     # co-ref: how do they find Ref Mode? Their crawl screen first (no reload), then after a reload, then Events.
-    pg.wait_for_timeout(4000); shot(pg, '06_coref_crawl_screen_no_reload', note='ref link visible: ' + str(pg.locator('a[href*="/ref/"]').count()))
+    pg.wait_for_timeout(22000); shot(pg, '06_coref_crawl_screen_no_reload', note='ref link visible: ' + str(pg.locator('a[href*="/ref/"]').count()))
     pg.reload(); pg.wait_for_timeout(3000); shot(pg, '07_coref_crawl_screen_reload', note='ref link visible: ' + str(pg.locator('a[href*="/ref/"]').count()))
     pg.click('text=Events'); pg.wait_for_timeout(2500); shot(pg, '08_coref_events', note='ref link visible: ' + str(pg.locator('a[href*="/ref/"]').count()))
     if pg.locator('a[href*="/ref/"]').count():

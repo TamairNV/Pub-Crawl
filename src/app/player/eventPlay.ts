@@ -57,6 +57,7 @@ export class EventPlay implements OnInit, OnDestroy {
       // Now that we HAVE the ID, fetch the data!
       this.getEventDetails();
       this.loadFeatures();
+      this.loadMyRole(); clearInterval(this.roleTimer); this.roleTimer = setInterval(() => this.loadMyRole(), 20000);
       this.getPoints();
       this.getBaseRules();
       this.getLocationRules();
@@ -285,6 +286,22 @@ export class EventPlay implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.stopLocationPolling();
+    clearInterval(this.roleTimer);
+  }
+
+  /** Organiser or co-ref of this crawl? Then the player screen links straight to Ref Mode (a co-ref added mid-crawl
+   *  used to have to find it via Events). Checked again every 20 s so a new co-ref sees it without a reload. */
+  myRole: 'organiser' | 'ref' | 'player' = 'player';
+  private roleTimer: any;
+  loadMyRole() {
+    this.http.post('/api/get-user-events', {}).subscribe({
+      next: (r: any) => {
+        const ev = Array.isArray(r?.received) ? r.received.find((e: any) => e.id === this.currentEventID) : null;
+        const role = ev?.my_role || 'player';
+        if (role !== this.myRole) { this.myRole = role; this.cdr.detectChanges(); }
+      },
+      error: () => {},
+    });
   }
 
   // locationsRules has one row per rule, so a pub with two rules shows up twice: group them
