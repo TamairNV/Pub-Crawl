@@ -50,3 +50,19 @@ def api(pg, path, body=None):
 
 def done():
     json.dump(report, open(f'{OUT}/report.json', 'w'), indent=1)
+
+
+def make_crawl(b, code, run, name='QA Player Night', pubs='The Crown\nThe Ship\nThe Anchor\nThe Bridge', shots=False):
+    """Organiser on a phone: /try/<code> -> sign up -> wizard defaults -> Crawl Setup. Returns (page, event_id, join_path)."""
+    import re
+    c = b.new_context(**PHONE); pg = attach(c.new_page(), 'org')
+    pg.goto(f'{BASE}/try/{code}'); pg.wait_for_load_state('networkidle'); pg.click('text=Claim it'); pg.wait_for_timeout(600)
+    pg.fill('input[name=username]', f'qa_org_{run}'); pg.fill('input[name=password]', 'Social' + run[-4:] + 'x')
+    pg.click('button[type=submit]'); pg.wait_for_url('**/new-crawl**'); pg.wait_for_timeout(500)
+    pg.fill('.wiz-input', name)
+    for _ in range(3): pg.click('.wiz-btn.go'); pg.wait_for_timeout(300)
+    pg.fill('textarea.wiz-input', pubs); pg.click('.wiz-btn.go'); pg.wait_for_timeout(300); pg.click('.wiz-btn.go')
+    pg.wait_for_url(re.compile(r'.*/event-details/.*'), timeout=20000); pg.wait_for_timeout(1500)
+    ev = re.search(r'/event-details/([0-9a-f-]+)', pg.url).group(1)
+    join = pg.locator('.invite-box input').first.input_value()
+    return pg, ev, re.sub(r'^https?://[^/]+', '', join)

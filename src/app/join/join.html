@@ -1,6 +1,6 @@
 <div class="auth-page-wrapper">
   <div class="auth-card">
-    <p class="join-kicker">You're invited to</p>
+    <p class="join-kicker" *ngIf="crawl || loading">You're invited to</p>
     <h2 *ngIf="crawl">{{ crawl.name }}</h2>
     <h2 *ngIf="!crawl && loading">Loading…</h2>
 
@@ -13,13 +13,14 @@
 
       <div class="team-pick" *ngIf="crawl.teams?.length">
         <p class="team-pick-label">Pick your team</p>
-        <button type="button" class="team-chip" [class.on]="teamId === null" (click)="teamId = null">Put me anywhere</button>
+        <button type="button" class="team-chip any" [class.on]="teamId === null" (click)="teamId = null">Put me anywhere</button>
         <button type="button" class="team-chip" *ngFor="let t of crawl.teams" [class.on]="teamId === t.id"
                 [style.--team]="t.colour || '#fbbf24'" (click)="teamId = t.id">
-          <span class="dot"></span>{{ t.name }} <small>{{ t.players }}</small>
+          <span class="dot"></span><span class="team-chip-name">{{ t.name }}</span> <small>{{ t.players }}</small>
         </button>
       </div>
 
+      <p class="error-message join-error" *ngIf="error" role="alert">{{ error }}</p>
       <button class="btn-primary join-go" (click)="joinCrawl()" [disabled]="joining">
         <ng-container *ngIf="joining">Joining…</ng-container><ng-container *ngIf="!joining">Let's go <app-icon name="cheers"></app-icon></ng-container>
       </button>
@@ -27,7 +28,7 @@
     </ng-container>
 
     <p class="error-message" *ngIf="crawl?.full">This crawl is full. Ask your organiser to raise the player limit.</p>
-    <div class="error-message">{{ error }}</div>
+    <div class="error-message" *ngIf="!crawl || crawl.full">{{ error }}</div>
 
     <div class="divider"></div>
     <a routerLink="/login" class="link-as-button">Have an account? Log in first</a>

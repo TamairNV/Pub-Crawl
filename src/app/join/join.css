@@ -3,13 +3,26 @@
 .join-as { font-size: 1.15rem; font-weight: 700; }
 .join-go { width: 100%; font-size: 1.5rem !important; padding: 1.1rem !important; margin-top: .5rem; }
 .join-small { font-size: .9rem; font-weight: 700; color: #4b5563; margin-top: .9rem; }
-.team-pick { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin: .5rem 0 1rem; }
-.team-pick-label { width: 100%; margin: 0; font-weight: 800; }
+/* Two columns so 4-6 teams don't push Let's go below the fold (or under the keyboard) */
+.team-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin: .5rem 0 .75rem; }
+.team-pick-label { grid-column: 1 / -1; margin: 0; font-weight: 800; }
+.team-chip.any { grid-column: 1 / -1; justify-content: center; }
 .team-chip {
-  display: inline-flex; align-items: center; gap: .45rem; min-height: 48px; padding: .5rem .9rem;
-  border: 3px solid #111827; border-radius: 999px; background: #fff; color: #111827;
+  display: flex; align-items: center; gap: .45rem; min-height: 52px; padding: .45rem .7rem; min-width: 0; text-align: left;
+  border: 3px solid #111827; border-radius: 14px; background: #fff; color: #111827;
   font-weight: 800; font-size: 1rem; cursor: pointer; box-shadow: 3px 3px 0 #111827;
 }
 .team-chip.on { background: #fbbf24; transform: translate(2px, 2px); box-shadow: 1px 1px 0 #111827; }
 .team-chip .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--team, #fbbf24); border: 2px solid #111827; }
-.team-chip small { opacity: .7; }
+.team-chip small { opacity: .7; margin-left: auto; }
+.team-chip-name { min-width: 0; overflow-wrap: break-word; hyphens: auto; line-height: 1.15; }
+.team-chip .dot { flex: none; }
+.join-error { margin: .25rem 0 0; font-weight: 800; }
+
+/* Phones: less frame around the card so name, teams and Let's go fit one screen (SE included) */
+@media (max-width: 480px) {
+  .auth-page-wrapper { padding: .75rem .75rem 1.5rem; min-height: 0; justify-content: flex-start; }
+  .auth-card { padding: 1.25rem 1rem 1.5rem; }
+  .auth-card h2 { font-size: 2rem; margin: .2rem 0 .8rem; line-height: 1.1; text-wrap: balance; }
+  .team-chip { padding: .4rem .55rem; gap: .35rem; font-size: .95rem; }
+}
