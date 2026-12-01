@@ -267,6 +267,28 @@ def restore_event_sql(event_id):
         pass
 
 
+# Guest accounts belong to one crawl (they joined by QR with just a name). When that crawl is purged, the guest and the
+# loose rows only they have go too: a guest's name and phone push address must not outlive the crawl.
+GUEST_LOOSE_TABLES = ('PushSubscription', 'GolfScore', 'Checkin', 'HuntSubmission', 'PlayerTask', 'EventAwardVote')
+
+
+def delete_guests(cursor, guest_ids):
+  """Delete these guest users (role 'guest', in no crawl any more) and their loose rows. Returns how many went."""
+  ids = [g for g in guest_ids if g]
+  if not ids:
+    return 0
+  marks = ', '.join(['%s'] * len(ids))
+  for table in GUEST_LOOSE_TABLES:
+    col = 'voter_user_id' if table == 'EventAwardVote' else 'user_id'
+    try:
+      cursor.execute(f"DELETE FROM {table} WHERE {col} IN ({marks})", ids)
+    except Exception as e:  # table not there on an older schema
+      print(f"guest cleanup skipped {table}: {e}")
+  cursor.execute(f"DELETE FROM User WHERE role = 'guest' AND id IN ({marks}) "
+                 f"AND id NOT IN (SELECT userID FROM Participant)", ids)
+  return cursor.rowcount
+
+
 def delete_event_sql(event_id, only_deleted=False):
   connection = None
   try:
@@ -292,6 +314,8 @@ def delete_event_sql(event_id, only_deleted=False):
       cursor.execute("DELETE FROM MiniWheelItem WHERE wheel_id IN (SELECT id FROM MiniWheel WHERE event_id = %s)", [event_id])
       cursor.execute("DELETE FROM MiniWheel WHERE event_id = %s", [event_id])
       cursor.execute("DELETE FROM Point WHERE eventID = %s", [event_id])
+      cursor.execute("SELECT u.id FROM User u JOIN Participant p ON p.userID = u.id WHERE p.eventID = %s AND u.role = 'guest'", [event_id])
+      guests = [r['id'] for r in cursor.fetchall()]
       cursor.execute("DELETE FROM Participant WHERE eventID = %s", [event_id])
       cursor.execute("DELETE FROM Rule WHERE event_id = %s", [event_id])
       cursor.execute("DELETE FROM Pub WHERE eventID = %s", [event_id])
@@ -299,6 +323,8 @@ def delete_event_sql(event_id, only_deleted=False):
       cursor.execute("DELETE FROM Team WHERE eventID = %s", [event_id])
       cursor.execute("DELETE FROM Event WHERE id = %s", [event_id])
       deleted = cursor.rowcount
+      if deleted > 0:
+        delete_guests(cursor, guests)
     connection.commit()
     if deleted <= 0:
       return None

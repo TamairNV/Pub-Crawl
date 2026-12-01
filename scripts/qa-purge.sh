@@ -18,7 +18,8 @@ with sync_playwright() as p:
             pg.evaluate(J, ["/api/delete-event", {"event_id": e["id"]}])
             print("purged", e["name"], pg.evaluate(J, ["/api/purge-event", {"event_id": e["id"]}]).get("status"))
 PY'
-echo "DELETE cu FROM AccessCodeUse cu JOIN AccessCode c ON c.id = cu.code_id WHERE c.label = 'QA walk'; DELETE FROM AccessCode WHERE label = 'QA walk';
+echo "SELECT CONCAT('QA guests still there after the purge (should be 0): ', COUNT(*)) FROM User WHERE role = 'guest' AND name LIKE 'QA %';
+DELETE cu FROM AccessCodeUse cu JOIN AccessCode c ON c.id = cu.code_id WHERE c.label = 'QA walk'; DELETE FROM AccessCode WHERE label = 'QA walk';
 DELETE FROM EventRef WHERE user_id IN (SELECT id FROM User WHERE name LIKE 'qa\_%' OR name REGEXP '^e2e(_inv_)?[0-9]+$'); DELETE FROM User WHERE name LIKE 'qa\_%' OR name REGEXP '^e2e(_inv_)?[0-9]+$';
 DELETE u FROM User u WHERE u.role = 'guest' AND u.name LIKE 'QA %' AND NOT EXISTS (SELECT 1 FROM Participant p WHERE p.userID = u.id);
 SELECT CONCAT('left: QA crawls ', (SELECT COUNT(*) FROM Event WHERE name LIKE 'QA %'), ', qa users ', (SELECT COUNT(*) FROM User WHERE name LIKE 'qa\_%'));" | SQL

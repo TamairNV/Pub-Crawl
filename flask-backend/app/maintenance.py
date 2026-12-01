@@ -2,6 +2,8 @@
 
   python -m app.maintenance media            # dry run: what media retention would delete
   python -m app.maintenance media --apply    # delete it
+  python -m app.maintenance guests           # dry run: guest accounts left behind by deleted crawls
+  python -m app.maintenance guests --apply   # delete them (and their push addresses etc.)
 
 Media retention: photos/videos of a crawl are deleted MEDIA_RETENTION_DAYS (default 90) after the crawl's
 last activity (latest of Event.updated_at and its newest Point). MEDIA_RETENTION_DAYS=0 turns it off.
@@ -38,7 +40,33 @@ def delete_media(event_id):
   return len(rows), freed
 
 
+def orphan_guests():
+  return _run("SELECT u.id, u.name FROM User u WHERE u.role = 'guest' "
+              "AND NOT EXISTS (SELECT 1 FROM Participant p WHERE p.userID = u.id)") or []
+
+
+def guests_main(apply):
+  rows = orphan_guests()
+  if not apply:
+    print(f"would delete {len(rows)} guest accounts that are in no crawl any more")
+    return 0
+  from .SQL_manager import get_db, delete_guests
+  conn = get_db()
+  try:
+    with conn.cursor() as cur:
+      n = 0
+      for i in range(0, len(rows), 200):
+        n += delete_guests(cur, [r['id'] for r in rows[i:i + 200]])
+    conn.commit()
+  finally:
+    conn.close()
+  print(f"deleted {n} guest accounts that were in no crawl")
+  return 0
+
+
 def main(argv):
+  if len(argv) >= 2 and argv[1] == 'guests':
+    return guests_main('--apply' in argv)
   if len(argv) < 2 or argv[1] != 'media':
     print(__doc__)
     return 2
