@@ -3,7 +3,7 @@
 S=$(cd "$(dirname "$0")" && pwd); OUT=${OUT:-/tmp/pc-e2e}; mkdir -p $OUT
 rm -f $OUT/paywait_* $OUT/paydone_*
 set -a; . ~/businesses/pub-crawl-staging/.env; set +a
-docker run --rm --network host -e PW="$STAGING_OWNER_PASSWORD" -v $S:/s:ro -v $OUT:/out mcr.microsoft.com/playwright/python:v1.49.1-noble \
+docker run --rm --network host -e BASE=${BASE:-} -e PW="$STAGING_OWNER_PASSWORD" -v $S:/s:ro -v $OUT:/out mcr.microsoft.com/playwright/python:v1.49.1-noble \
   sh -c 'pip install -q playwright==1.49.1 2>/dev/null; python /s/e2e_plans.py' &
 PID=$!
 while kill -0 $PID 2>/dev/null; do

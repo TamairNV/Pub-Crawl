@@ -3,7 +3,7 @@ without a reload, stuck teams can take a hint or give up, routes pick up new pub
 Run with scripts/e2e-hunt-fixes.sh (STAGING only: creates an "E2E hunt fixes" crawl)."""
 import os, time
 from playwright.sync_api import sync_playwright
-BASE = 'http://127.0.0.1:8109'
+BASE = __import__('os').environ.get('BASE') or 'http://127.0.0.1:8109'
 OUT = '/out'
 results = []
 def check(name, cond, extra=''):

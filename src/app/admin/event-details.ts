@@ -329,6 +329,17 @@ export class EventDetailsComponent implements OnInit {
     });
   }
 
+  /** Phones: the share sheet (WhatsApp, Instagram...). Anywhere else, or if they back out of it: copy the link. */
+  shareJoinUrl() {
+    const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
+    if (nav.share) {
+      nav.share({ title: this.eventName || 'Pub crawl', text: `Join ${this.eventName || 'the crawl'} on CRAWLR:`, url: this.joinUrl })
+        .catch((e: any) => { if (e?.name !== 'AbortError') this.copyJoinUrl(); });
+    } else {
+      this.copyJoinUrl();
+    }
+  }
+
   regenerateJoinLink() {
     if (!confirm('Make a new invite link? The old QR code and link stop working.')) return;
     this.http.post('/api/regenerate-join-link', { event_id: this.currentEventID }).subscribe({

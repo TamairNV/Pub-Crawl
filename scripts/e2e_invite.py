@@ -3,7 +3,7 @@ with more teams than Free allows, land on Crawl Setup unlocked, then 'Run it aga
 Run with scripts/e2e-invite.sh (it makes the code + cleans up; creates an 'E2E invite' crawl and account)."""
 import os, re
 from playwright.sync_api import sync_playwright
-BASE = 'http://127.0.0.1:8109'; OUT = '/out'; results = []
+BASE = __import__('os').environ.get('BASE') or 'http://127.0.0.1:8109'; OUT = '/out'; results = []
 CODE = os.environ['CODE']; USER = os.environ['USER_NAME']; PW = 'Invite' + os.environ['CODE'][-4:] + '9x'
 
 

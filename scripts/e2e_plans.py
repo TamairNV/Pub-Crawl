@@ -3,7 +3,7 @@ Run with scripts/e2e-plans.sh (STAGING only: it creates an "E2E plans test" craw
 because paying on Stripe's hosted page needs a human)."""
 import os, json, re, time, sys
 from playwright.sync_api import sync_playwright
-BASE = 'http://127.0.0.1:8109'
+BASE = __import__('os').environ.get('BASE') or 'http://127.0.0.1:8109'
 OUT = '/out'
 PUBLIC = 'https://staging.pub-crawler.uk'
 results = []

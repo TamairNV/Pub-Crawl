@@ -6,7 +6,7 @@ import io, os, uuid
 from playwright.sync_api import sync_playwright
 from PIL import Image
 
-BASE = 'http://127.0.0.1:8109'
+BASE = __import__('os').environ.get('BASE') or 'http://127.0.0.1:8109'
 OUT = '/out'
 results = []
 def check(name, cond, extra=''):

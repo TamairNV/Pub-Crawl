@@ -7,7 +7,7 @@ set -a; . ~/businesses/pub-crawl-staging/.env; set +a
 SQL() { docker exec -i pub-crawl-staging-db-1 sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -N pub_crawl'; }
 CODE=E2EINV$(tr -dc 'A-HJ-NP-Z2-9' </dev/urandom | head -c 6); USER_NAME=e2e_inv_$(date +%s)
 echo "INSERT INTO AccessCode (id, code, label, max_uses) VALUES (UUID(), '$CODE', 'E2E invite test', 1);" | SQL
-docker run --rm --network host -e CODE=$CODE -e USER_NAME=$USER_NAME -v $S:/s:ro -v $OUT:/out mcr.microsoft.com/playwright/python:v1.49.1-noble \
+docker run --rm --network host -e BASE=${BASE:-} -e CODE=$CODE -e USER_NAME=$USER_NAME -v $S:/s:ro -v $OUT:/out mcr.microsoft.com/playwright/python:v1.49.1-noble \
   sh -c 'pip install -q playwright==1.49.1 2>/dev/null; python /s/e2e_invite.py'
 RC=$?
 # Clean up: the test crawls through the app's own soft delete + purge (as the OWNER), then code and account

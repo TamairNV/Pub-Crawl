@@ -2,7 +2,7 @@
 Run with scripts/e2e-console.sh (STAGING only)."""
 import os
 from playwright.sync_api import sync_playwright
-BASE = 'http://127.0.0.1:8109'; OUT = '/out'; results = []
+BASE = __import__('os').environ.get('BASE') or 'http://127.0.0.1:8109'; OUT = '/out'; results = []
 def check(name, cond, extra=''):
     results.append(bool(cond)); print(('PASS ' if cond else 'FAIL ') + name + (('  ' + str(extra)[:300]) if extra and not cond else ''))
 with sync_playwright() as p:

@@ -4,7 +4,7 @@ everyone's first stop is a riddle, and a rules crawl starts by itself when the r
 Run with scripts/e2e-lobby.sh (STAGING only: creates "E2E lobby" crawls)."""
 import os, time
 from playwright.sync_api import sync_playwright
-BASE = 'http://127.0.0.1:8109'; OUT = '/out'; results = []
+BASE = __import__('os').environ.get('BASE') or 'http://127.0.0.1:8109'; OUT = '/out'; results = []
 def check(name, cond, extra=''):
     results.append(bool(cond)); print(('PASS ' if cond else 'FAIL ') + name + (('  ' + str(extra)[:300]) if extra and not cond else ''))
 def mkapi(pg):

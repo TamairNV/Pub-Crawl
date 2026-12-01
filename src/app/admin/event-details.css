@@ -420,6 +420,9 @@ textarea.form-control {
 .hdr-btn.locked { background: #e5e7eb; color: #4b5563; }
 .hdr-btn.big { min-height: 58px; font-size: 1.2rem; padding: .6rem 1.2rem; }
 .ready-banner .hdr-btn { flex: 1 1 12rem; }
+.next-banner .next-copy { flex: 1 1 100%; display: flex; flex-direction: column; gap: .25rem; }
+.next-banner .next-copy strong { font-size: 1.25rem; font-weight: 900; color: #111827; }
+.next-banner .next-copy span { font-weight: 700; color: #374151; line-height: 1.4; }
 
 /* Plan limits next to each section */
 .plan-note { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin: -.25rem 0 .9rem; padding: .5rem .7rem;

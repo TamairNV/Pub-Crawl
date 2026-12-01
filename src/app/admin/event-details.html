@@ -14,6 +14,16 @@
 
   <h2 class="crawl-name" *ngIf="eventName">{{ eventName }}</h2>
 
+  <!-- Straight after Create crawl the next job is getting people in: say so up here, not 3 screens down -->
+  <div class="ready-banner next-banner" *ngIf="!userDetails.length && joinUrl && features['qr_join']">
+    <div class="next-copy">
+      <strong>Next: get your people in</strong>
+      <span>Send the link to your group chat, or show the QR code at the first pub. They type a name and they're in.</span>
+    </div>
+    <button type="button" class="hdr-btn go big" (click)="shareJoinUrl()"><app-icon name="share"></app-icon> {{ copied ? 'Link copied' : 'Share invite link' }}</button>
+    <button type="button" class="hdr-btn big" (click)="scrollTo('players')"><app-icon name="users"></app-icon> Show QR code</button>
+  </div>
+
   <app-unlock-crawl *ngIf="currentEventID" [eventId]="currentEventID" (stateChange)="onPlanState($event)"></app-unlock-crawl>
 
   <!-- What this crawl uses: switched-off features disappear from this page and from the players' screens -->
