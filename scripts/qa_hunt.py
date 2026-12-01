@@ -40,7 +40,12 @@ with sync_playwright() as p:
         shot(pl, '08_wrong_guess', note=pl.locator('app-hunt-route').first.inner_text()[-150:].replace('\n', ' | '))
         pl.fill('app-hunt-route input[name=a]', (clue or 'The Crown').lower().replace('the ', '')); pl.locator('app-hunt-route form.ans button[type=submit]').click(); pl.wait_for_timeout(2000)
         shot(pl, '09_right_guess', note=pl.locator('app-hunt-route').first.inner_text()[:150].replace('\n', ' | '))
-        mate = team[1]; mate.wait_for_timeout(4000); shot(mate, '10_teammate_sees', note=mate.locator('app-hunt-route').first.inner_text()[:150].replace('\n', ' | '))
+        mate = team[1]; t_solve = time.time(); seen = None
+        for _ in range(30):
+            mate.wait_for_timeout(500)
+            if "We're here" in mate.locator('app-hunt-route .next').first.inner_text(): seen = round(time.time() - t_solve, 1); break
+        print('teammate saw the solve after', seen, 's')
+        shot(mate, '10_teammate_sees', note=mate.locator('app-hunt-route').first.inner_text()[:150].replace('\n', ' | '))
         here = pl.locator("app-hunt-route button", has_text="We're here")
         if here.count():
             here.first.click(); pl.wait_for_timeout(2500); shot(pl, '11_checked_in', note=pl.locator('app-hunt-route').first.inner_text()[:200].replace('\n', ' | '))

@@ -195,12 +195,16 @@ export class HuntRouteComponent implements OnInit, OnChanges, OnDestroy {
   ngOnInit() {
     this.load();
     if (this.mode !== 'setup') {
-      this.timer = setInterval(() => this.load(), 10000);
+      // Players poll faster so a teammate's solve reaches every phone in the team within ~5 s (was 10 s), and a phone
+      // coming back out of a pocket refreshes at once instead of showing the old riddle.
+      this.timer = setInterval(() => this.load(), this.mode === 'player' ? 5000 : 10000);
       this.tick = setInterval(() => this.cdr.detectChanges(), 30000);
+      document.addEventListener('visibilitychange', this.onVisible);
     }
   }
+  private onVisible = () => { if (document.visibilityState === 'visible') this.load(); };
   ngOnChanges(c: SimpleChanges) { if (c['pubsKey'] && !c['pubsKey'].firstChange) this.load(); }
-  ngOnDestroy() { clearInterval(this.timer); clearInterval(this.tick); }
+  ngOnDestroy() { clearInterval(this.timer); clearInterval(this.tick); document.removeEventListener('visibilitychange', this.onVisible); }
 
   /** Tell the missions card something changed (check-in unlocks location tasks). */
   private changed() { try { window.dispatchEvent(new Event('crawlr:hunt-changed')); } catch { /* old browser */ } }
