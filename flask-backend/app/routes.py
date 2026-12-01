@@ -180,7 +180,7 @@ def set_user_role():
   return jsonify({"status": "success", "received": {"user_id": user_id, "role": role}})
 
 @main.route('/api/get-users')
-@admin_required
+@login_required  # any organiser (self-serve ones are role 'player'): the list is only people they've crawled with
 def get_users():
   """People the organiser can add to a crawl: only accounts they've been on a crawl with (as player, organiser or ref).
   Never the whole user list (it's other people's data), never guests (a guest belongs to one crawl)."""
