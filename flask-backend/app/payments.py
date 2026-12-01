@@ -198,7 +198,7 @@ def create_checkout():
           # The advertised price is what people pay: VAT (if any) is inside it, not added on top
           'tax_behavior': 'inclusive',
           'product_data': {
-            'name': f"Pub Crawl: {price['label']}",
+            'name': f"CRAWLR: {price['label']}",  # the line on Stripe Checkout and the receipt
             'description': f"{TIER_BLURB[tier]} for \"{state['event_name']}\""[:250],
             'tax_code': TAX_CODE,
           },

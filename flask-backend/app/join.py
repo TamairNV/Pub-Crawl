@@ -23,7 +23,7 @@ join = Blueprint('join', __name__)
 
 DEFAULT_MAX_PLAYERS = 60
 HARD_MAX_PLAYERS = 300
-MAX_JOINS_PER_IP = 80  # a whole society can be on one wifi
+MAX_JOINS_PER_IP = 250  # joins per 15 min from one IP: a 200-strong freshers crawl can share one SU / pub wifi
 
 
 def public_base_url():
