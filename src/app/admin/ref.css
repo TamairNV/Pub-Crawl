@@ -294,7 +294,11 @@
   .user-grid { grid-template-columns: 1fr; gap: .6rem; }
   .player-card { display: flex; align-items: center; gap: .5rem; padding: .5rem; text-align: left; box-shadow: 3px 3px 0 #bfdbfe; }
   .player-name-btn { flex: 1; min-width: 0; margin: 0; align-items: flex-start; min-height: 56px; justify-content: center; }
-  .player-name { font-size: 1.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Long names without spaces (usernames like jamie.henderson2004) used to push + off the screen and make the page
+     scroll sideways: the name line may shrink, and the name wraps onto a second line before it is cut. */
+  .name-line { display: flex; max-width: 100%; min-width: 0; }
+  .player-name { font-size: 1.15rem; min-width: 0; overflow: hidden; overflow-wrap: anywhere; line-height: 1.15; text-align: left;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
   .points-control { gap: .35rem; flex: none; }
   .btn-circle { width: 56px; height: 56px; font-size: 2rem; border-width: 3px; }
   .points-display { min-width: 2.2ch; text-align: center; font-size: 1.7rem; }
