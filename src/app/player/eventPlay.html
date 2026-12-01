@@ -27,9 +27,6 @@
 
   <app-lobby *ngIf="currentEventID" mode="player" [eventId]="currentEventID" (started)="onStarted()" (state)="crawlStarted = $event"></app-lobby>
 
-  <app-claim-account></app-claim-account>
-  <app-notify></app-notify>
-
   <!-- Scavenger hunt: each team's own route replaces "where the crawl is now" -->
   <app-hunt-route *ngIf="isHuntGame && currentEventID" mode="player" [eventId]="currentEventID"></app-hunt-route>
 
@@ -74,6 +71,11 @@
     [showAwards]="on('awards')"
     (stateChanged)="loadLiveState()"
   ></app-player-mini-events>
+
+  <!-- Housekeeping after the game itself: the riddle / current pub must be the first thing on screen.
+       (The lobby checklist already offers both before the start.) -->
+  <app-claim-account></app-claim-account>
+  <app-notify></app-notify>
 
   <div *ngIf="leaderboardData.length > 0; else loading">
     <div *ngFor="let team of leaderboardData; let i = index" class="dashboard-card team-card" [class.mine]="team.teamID === myTeamId()">
