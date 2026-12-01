@@ -36,6 +36,7 @@ with sync_playwright() as p:
 
     pg.goto(BASE + f'/event-details/{ev}'); pg.wait_for_timeout(2500)
     # --- welfare grid: no input overlaps another, every input stays inside the card ---
+    pg.locator('summary.fold-head', has_text='Plan').click(); pg.wait_for_timeout(300)  # the welfare card is folded by default
     card = pg.locator('app-welfare section.wf').bounding_box()
     boxes = [pg.locator('app-welfare .grid input, app-welfare .grid textarea').nth(i).bounding_box()
              for i in range(pg.locator('app-welfare .grid input, app-welfare .grid textarea').count())]

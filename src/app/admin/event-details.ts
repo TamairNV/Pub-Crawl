@@ -446,7 +446,23 @@ export class EventDetailsComponent implements OnInit {
   }
 
   scrollTo(sectionId: string) {
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const el = document.getElementById(sectionId);
+    const fold = el?.closest('details') as HTMLDetailsElement | null;
+    if (fold && !fold.open) { fold.open = true; this.cdr.detectChanges(); }  // the step bar opens a folded card
+    setTimeout(() => (el || document.getElementById(sectionId))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), fold ? 50 : 0);
+  }
+
+  /** Optional cards start folded to one line so the page is mostly what needs doing (rules come from the pack). */
+  folds: Record<string, boolean> = { rules: false, welfare: false, mini: false };
+  ruleCount() {
+    const f = this.features;
+    return (f['general_rules'] ? this.baseRules.length : 0) + (f['pub_rules'] ? this.pubsWithRules().length : 0);
+  }
+  miniSummary() {
+    const bits: string[] = [];
+    if (this.features['wheel']) bits.push(this.wheelCount ? `${this.wheelCount} ${this.wheelCount === 1 ? 'wheel' : 'wheels'} ready` : 'no wheels yet');
+    if (this.features['awards']) bits.push(this.awardCount ? `${this.awardCount} ${this.awardCount === 1 ? 'award' : 'awards'}` : 'no awards yet');
+    return bits.join(' · ') + (bits.length ? ': optional' : '');
   }
 
   flash(text: string) {

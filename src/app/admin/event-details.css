@@ -452,3 +452,17 @@ textarea.form-control {
 .game-type { display: flex; flex-direction: column; align-items: center; gap: .3rem; min-height: 72px; padding: .5rem; border: 3px solid #111827; border-radius: 12px;
   background: #fff; font-weight: 900; font-family: inherit; color: #111827; cursor: pointer; --icon-size: 1.6rem; text-align: center; }
 .game-type.on { background: #fef3c7; box-shadow: 3px 3px 0 #111827; }
+
+/* Folded optional cards: one chunky line until tapped (same card look as .admin-card) */
+.fold { margin-bottom: 2rem; }
+.fold-head { list-style: none; display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'title cta' 'sum cta';
+  align-items: center; gap: .15rem .8rem; min-height: 64px; padding: .9rem 1.1rem; cursor: pointer;
+  background: #f0f8ff; color: #111827; border: 3px solid #111827; border-radius: 12px; box-shadow: 4px 4px 0 #fbbf24; }
+.fold-head::-webkit-details-marker { display: none; }
+.fold-title { grid-area: title; display: flex; align-items: center; gap: .5rem; font-size: 1.3rem; font-weight: 900; --icon-size: 1.3rem; }
+.fold-sum { grid-area: sum; font-weight: 700; color: #374151; font-size: .95rem; }
+.fold-cta { grid-area: cta; min-height: 44px; display: inline-flex; align-items: center; padding: 0 1rem; border: 2px solid #111827;
+  border-radius: 10px; background: #fbbf24; font-weight: 900; }
+.fold-head:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #fbbf24; }
+.fold[open] > .fold-head { margin-bottom: .8rem; }
+.fold[open] > .fold-head .fold-cta { background: #fff; }

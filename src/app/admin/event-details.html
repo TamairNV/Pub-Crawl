@@ -303,8 +303,12 @@
   <app-hunt-route id="hunt-route" *ngIf="gameType === 'hunt' && currentEventID" mode="setup" [eventId]="currentEventID" [pubsKey]="pubsKey"></app-hunt-route>
   <app-hunt id="hunt-missions" *ngIf="features['hunt'] && currentEventID" mode="setup" [eventId]="currentEventID"></app-hunt>
 
-  <!-- 4. Rules -->
-  <section class="admin-card" id="rules" *ngIf="features['general_rules'] || features['pub_rules']">
+  <!-- 4. Rules: folded to one line (the pack already filled them in); opens on tap or from the step bar -->
+  <details class="fold" *ngIf="features['general_rules'] || features['pub_rules']" [open]="folds['rules']" (toggle)="folds['rules'] = $any($event.target).open">
+  <summary class="fold-head"><span class="fold-title"><app-icon name="note"></app-icon> Rules</span>
+    <span class="fold-sum">{{ ruleCount() ? ruleCount() + (ruleCount() === 1 ? ' rule' : ' rules') + ' ready' : 'None yet: optional' }}</span>
+    <span class="fold-cta">{{ folds['rules'] ? 'Close' : 'Edit' }}</span></summary>
+  <section class="admin-card" id="rules">
     <h2><span class="num">4</span> Rules <small class="optional">{{ features['general_rules'] && features['pub_rules'] ? 'whole crawl or per pub' : (features['general_rules'] ? 'for the whole crawl' : 'one per pub') }}</small></h2>
 
     <div class="list-container" *ngIf="(features['general_rules'] && baseRules.length) || (features['pub_rules'] && pubsWithRules().length)">
@@ -356,12 +360,21 @@
       </button>
     </form>
   </section>
+  </details>
 
-
+  <details class="fold" *ngIf="features['welfare'] && currentEventID" [open]="folds['welfare']" (toggle)="folds['welfare'] = $any($event.target).open">
+  <summary class="fold-head"><span class="fold-title"><app-icon name="hand"></app-icon> Plan &amp; welfare</span>
+    <span class="fold-sum">Event plan for your SU, headcount, home-safe check-ins</span>
+    <span class="fold-cta">{{ folds['welfare'] ? 'Close' : 'Edit' }}</span></summary>
   <app-welfare *ngIf="features['welfare'] && currentEventID" mode="setup" [eventId]="currentEventID"
                [headcount]="features['headcount'] !== false" (headcountToggle)="toggleFeature('headcount')"></app-welfare>
+  </details>
 
-  <!-- 5 & 6. Mini Events (Spin the Wheel & Awards) -->
+  <!-- 5 & 6. Mini Events (Spin the Wheel & Awards), folded: ready-made wheels come with the pack -->
+  <details class="fold" *ngIf="currentEventID && (features['wheel'] || features['awards'])" [open]="folds['mini']" (toggle)="folds['mini'] = $any($event.target).open">
+  <summary class="fold-head"><span class="fold-title"><app-icon name="wheel"></app-icon> {{ features['wheel'] && features['awards'] ? 'Wheel & awards' : (features['wheel'] ? 'Spin the wheel' : 'Awards') }}</span>
+    <span class="fold-sum">{{ miniSummary() }}</span>
+    <span class="fold-cta">{{ folds['mini'] ? 'Close' : 'Edit' }}</span></summary>
   <app-mini-events-setup
     *ngIf="currentEventID"
     [eventId]="currentEventID"
@@ -369,6 +382,7 @@
     [showAwards]="features['awards']"
     (countsChanged)="onMiniCountsChanged($event)">
   </app-mini-events-setup>
+  </details>
 </div>
 
 <div class="toast" *ngIf="message">{{ message }}</div>
