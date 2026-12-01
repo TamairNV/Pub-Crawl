@@ -224,7 +224,7 @@ export class EventPlay implements OnInit, OnDestroy {
   baseRules: any[] = [];
   locationsRules: any[] = [];
   currentPubId: string | null = null;
-  currentStop: { pubName: string; order_index: number; rules: any[] } | null = null;
+  currentStop: { id: string; pubName: string; order_index: number; rules: any[] } | null = null;
   private pollTimer: any = null;
 
   getBaseRules() {
@@ -316,7 +316,7 @@ export class EventPlay implements OnInit, OnDestroy {
       const known = this.locationsRules.some((l: any) => l.id === this.currentPubId);
       const pubId = known ? this.currentPubId : this.locationsRules[0].id;
       const rows = this.locationsRules.filter((l: any) => l.id === pubId);
-      this.currentStop = { pubName: rows[0].pubName, order_index: rows[0].order_index, rules: rows };
+      this.currentStop = { id: pubId, pubName: rows[0].pubName, order_index: rows[0].order_index, rules: rows };
     }
     this.cdr.detectChanges();
   }

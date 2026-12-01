@@ -53,7 +53,8 @@
     </ng-template>
   </div>
 
-  <app-route-maker *ngIf="currentEventID && !isHuntGame" mode="next" [eventId]="currentEventID"></app-route-maker>
+  <!-- once it has started, "next" means after the pub shown above (before the ref first moves on, that is pub 1, not "First pub: pub 1") -->
+  <app-route-maker *ngIf="currentEventID && !isHuntGame" mode="next" [eventId]="currentEventID" [pubId]="crawlStarted ? (currentStop?.id || null) : null"></app-route-maker>
 
   <app-welfare *ngIf="welfareOn && currentEventID" mode="player" [eventId]="currentEventID" [headcount]="on('headcount')"></app-welfare>
 
