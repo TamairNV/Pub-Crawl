@@ -164,13 +164,16 @@ export class EventPlay implements OnInit, OnDestroy {
     return me ? me.teamID : null;
   }
 
+  /** Teams on the same points share a place (at the start everyone is joint 1st, not '#4'). */
+  teamRank(team: any) { return this.leaderboardData.filter(t => (t.totalPoints || 0) > (team.totalPoints || 0)).length + 1; }
+
   myTeam() {
     const id = this.myTeamId();
     const i = this.leaderboardData.findIndex(t => t.teamID === id);
     if (i < 0) return null;
     const team = this.leaderboardData[i];
     const me = team.members.find((m: any) => m.userID === this.currentUser?.id);
-    return { rank: i + 1, team, mePoints: me ? me.points : 0 };
+    return { rank: this.teamRank(team), team, mePoints: me ? me.points : 0 };
   }
 
   scrollToStop() {

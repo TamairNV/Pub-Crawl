@@ -91,7 +91,7 @@ interface GState { pubs: GPub[]; current_pub_id: string | null; scores: Record<s
     <ng-container *ngIf="mode !== 'setup' && s.players.length">
       <h3>Golf table</h3>
       <div class="teams" *ngIf="s.teams.length > 1">
-        <span *ngFor="let t of s.teams; let i = index" class="t-chip" [style.--c]="t.colour">#{{ i + 1 }} {{ t.team }} <b>{{ fmt(t.avg_vs_par) }}</b></span>
+        <span *ngFor="let t of s.teams; let i = index" class="t-chip" [style.--c]="t.colour">#{{ teamRank(t) }} {{ t.team }} <b>{{ fmt(t.avg_vs_par) }}</b></span>
       </div>
       <ol class="board">
         <li *ngFor="let p of shownBoard; let i = index" [class.me]="p.user_id === s.me">
@@ -202,6 +202,7 @@ export class PubGolfComponent implements OnInit, OnChanges, OnDestroy {
 
   score(uid: string) { const h = this.hole; return (h && this.s?.scores[uid]?.[h.id]) || { strokes: 0, penalties: 0 }; }
   fmt(v: number) { return v === 0 ? 'E' : (v > 0 ? `+${v}` : `${v}`).replace('-', '−'); }
+  teamRank(t: GTeam) { return this.s!.teams.filter(x => x.avg_vs_par < t.avg_vs_par).length + 1; }
   rank(p: GPlayer) { return this.s!.players.filter(x => x.holes && x.vs_par < p.vs_par).length + 1; }
   trackUser = (_: number, p: GPlayer) => p.user_id;
 

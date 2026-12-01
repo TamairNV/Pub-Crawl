@@ -83,7 +83,7 @@
   <div *ngIf="leaderboardData.length > 0; else loading">
     <div *ngFor="let team of leaderboardData; let i = index" class="dashboard-card team-card" [class.mine]="team.teamID === myTeamId()">
       <h3 class="team-head">
-        <span class="team-rank">#{{ i + 1 }}</span>
+        <span class="team-rank">#{{ teamRank(team) }}</span>
         <span class="team-name" [style.color]="team.colour">{{ team.teamName }}</span>
         <span class="team-pts">{{ team.totalPoints }}<small>pts</small></span>
       </h3>
