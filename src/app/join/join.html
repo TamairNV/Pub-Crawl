@@ -27,7 +27,7 @@
       <p class="join-small">No account needed. Stay on this phone and you stay in.<br>18+ only · <a routerLink="/terms">Terms</a> · <a routerLink="/privacy">Privacy</a></p>
     </ng-container>
 
-    <p class="error-message" *ngIf="crawl?.full">This crawl is full. Ask your organiser to raise the player limit.</p>
+    <p class="error-message" *ngIf="crawl?.full">{{ crawl.full_message || "This crawl is full. Tell your organiser: they can make room on Crawl Setup." }}</p>
     <div class="error-message" *ngIf="!crawl || crawl.full">{{ error }}</div>
 
     <div class="divider"></div>

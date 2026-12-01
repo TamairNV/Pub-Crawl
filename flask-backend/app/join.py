@@ -62,6 +62,16 @@ def _cap(ev):
   return min(cap, plan_cap) if plan_cap is not None else cap
 
 
+def _full_message(ev):
+  """Tell the person at the door what their organiser can actually do: on a plan's cap 'raise the limit' is not an option."""
+  from .plans import limits
+  cap = _cap(ev)
+  plan_cap = limits(ev['id'])[1]['players'] if ev.get('id') else None
+  fix = ("they can unlock room for more people on Crawl Setup" if plan_cap is not None and plan_cap <= cap
+         else "they can raise the player limit on Crawl Setup")
+  return f"This crawl is full ({cap} players). Tell your organiser: {fix}."
+
+
 def _teams(event_id):
   return _run(
     "SELECT t.id, t.name, t.colour, COUNT(p.userID) AS players FROM Team t "
@@ -148,7 +158,7 @@ def join_preview():
     already = bool(rows)
   return jsonify({"status": "success", "received": {
     "event_id": ev['id'], "name": ev['name'], "teams": _teams(ev['id']),
-    "players": count, "full": count >= _cap(ev), "already_joined": already,
+    "players": count, "full": count >= _cap(ev), "full_message": _full_message(ev), "already_joined": already,
     "logged_in": bool(session.get('user_id'))}})
 
 
@@ -171,7 +181,7 @@ def join_crawl():
     return jsonify({"status": "success", "received": {"event_id": event_id, "profile": user}})
 
   if _player_count(event_id) >= _cap(ev):
-    return jsonify({"status": "failed", "received": "This crawl is full. Ask your organiser to raise the player limit."}), 409
+    return jsonify({"status": "failed", "received": _full_message(ev)}), 409
 
   if not user_id:
     name = ' '.join(str(data.get('name') or '').split())[:40]
