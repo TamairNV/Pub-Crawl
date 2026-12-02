@@ -82,7 +82,7 @@ export class EventDetailsComponent implements OnInit {
     this.http.post<any>('/api/delete-team', { team_id: team.id }).subscribe({
       next: (res) => {
         this.busy = false; this.editingTeamId = null;
-        this.getEventDetails(); this.getUsers(); this.loadStarted();
+        this.getEventDetails(); this.getUsers();
         const moved = res?.received?.moved || 0;
         this.flash(moved ? `${team.name} removed, ${moved} moved` : `${team.name} removed`);
       },
@@ -260,6 +260,9 @@ export class EventDetailsComponent implements OnInit {
       this.loadRefs();
       this.loadJoinInfo();
       this.loadFeatures();
+      // started? (Reset scores) and, in a hunt, which pubs still need a riddle (re-checked while the page is open)
+      this.loadStarted();
+      clearInterval(this.clueTimer); this.clueTimer = setInterval(() => { if (this.gameType === 'hunt') this.loadStarted(); }, 8000);
     });
   }
 
@@ -454,11 +457,28 @@ export class EventDetailsComponent implements OnInit {
 
   /** Has the crawl started? Before that there are no scores, so 'Reset scores' would only confuse a new organiser. */
   crawlStarted = false;
+  /** Hunt pubs with no riddle yet (riddles are how a hunt works): drives the 'write the riddles' banner up top. */
+  noClue: string[] = [];
+  private clueTimer: any;
+  ngOnDestroy() { clearInterval(this.clueTimer); }
   loadStarted() {
     this.http.post<any>('/api/lobby', { event_id: this.currentEventID }).subscribe({
-      next: (r) => { this.crawlStarted = !!r?.received?.started_at; this.cdr.detectChanges(); },
+      next: (r) => {
+        const st = r?.received || {};
+        this.crawlStarted = !!st.started_at;
+        this.noClue = st.manage?.riddles ? (st.manage.no_clue || []) : [];
+        this.cdr.detectChanges();
+      },
       error: () => {},
     });
+  }
+
+  /** Straight to the first pub still missing a riddle (not just the top of the hunt card), with its box focused. */
+  scrollToRiddles() {
+    const empty = document.querySelector('app-hunt-route .clue-row input.empty') as HTMLInputElement | null;
+    const target = (empty?.closest('.clue-row') || document.querySelector('app-hunt-route .clue-row') || document.getElementById('hunt-route')) as HTMLElement | null;
+    target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => empty?.focus({ preventScroll: true }), 400);
   }
 
   /** Optional cards start folded to one line so the page is mostly what needs doing (rules come from the pack). */

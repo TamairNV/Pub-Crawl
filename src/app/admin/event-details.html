@@ -24,6 +24,15 @@
     <button type="button" class="hdr-btn big" (click)="scrollTo('players')"><app-icon name="users"></app-icon> Show QR code</button>
   </div>
 
+  <!-- Hunts run on riddles; the riddle boxes are far down this page, so say what's missing up here -->
+  <div class="ready-banner next-banner" *ngIf="gameType === 'hunt' && noClue.length && pubs.length">
+    <div class="next-copy">
+      <strong>Write a riddle for each pub</strong>
+      <span>{{ noClue.length }} of {{ pubs.length }} still to do. Teams solve the riddle to find their next pub; a pub without one just shows its name.</span>
+    </div>
+    <button type="button" class="hdr-btn go big" (click)="scrollToRiddles()"><app-icon name="note"></app-icon> Write the riddles</button>
+  </div>
+
   <app-unlock-crawl *ngIf="currentEventID" [eventId]="currentEventID" (stateChange)="onPlanState($event)"></app-unlock-crawl>
 
   <!-- What this crawl uses: switched-off features disappear from this page and from the players' screens -->

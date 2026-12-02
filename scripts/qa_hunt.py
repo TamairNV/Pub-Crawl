@@ -10,7 +10,10 @@ RIDDLES = {'The Crown': 'A royal head-wear', 'The Ship': 'Sailors sail me', 'The
 with sync_playwright() as p:
     b = p.chromium.launch()
     org, ev, jpath = make_crawl(b, CODE, RUN, name='QA Hunt Night', pubs='\n'.join(PUBS), shots=True, game='Scavenger')
-    shot(org, '01_setup')
+    shot(org, '01_setup', note='riddle banner: ' + str(org.locator('.next-banner', has_text='riddle').count()))
+    if org.locator('.next-banner', has_text='riddle').count():
+        org.locator('.next-banner', has_text='riddle').locator('button').click(); org.wait_for_timeout(1200)
+        print('banner button lands on the riddles: first riddle box top at', org.evaluate("() => Math.round(document.querySelector('app-hunt-route .clue-row').getBoundingClientRect().top)"), 'px of 844')
     y = org.evaluate("() => { const e = document.querySelector('app-hunt-route .clue-row'); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; }")
     print('first riddle box at y =', y, '(phone screens:', round(y / 844, 1) if y else None, ')')
     rows = org.locator('app-hunt-route .clue-row'); n = rows.count(); print('riddle rows', n)
@@ -18,7 +21,7 @@ with sync_playwright() as p:
         name = rows.nth(i).inner_text().split('\n')[0]
         key = next((k for k in RIDDLES if k in rows.nth(i).inner_text()), None)
         inp = rows.nth(i).locator('input').first; inp.fill(RIDDLES.get(key, 'A pub')); inp.blur(); org.wait_for_timeout(500)
-    rows.first.scroll_into_view_if_needed(); shot(org, '02_riddles_written')
+    org.wait_for_timeout(9000); rows.first.scroll_into_view_if_needed(); shot(org, '02_riddles_written', note='riddle banner after writing all: ' + str(org.locator('.next-banner', has_text='riddle').count()))
 
     team = []
     for nm in ['QA Hal', 'QA Ivy']:
