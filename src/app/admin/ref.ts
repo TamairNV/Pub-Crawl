@@ -296,9 +296,13 @@ export class RefComponent implements OnInit, OnDestroy {
   // On load, start where the crawl actually is instead of at the first pub
   syncCurrentPub(){
     this.http.post('/api/get-current-pub', {event_id: this.currentEventID}).subscribe({
-      next: (response: any) => {
+      next: async (response: any) => {
         if (response.status !== 'success') return;
-        const i = this.locationsRules.findIndex((l: any) => l.id === response.received.pub_id);
+        // A move made with no signal and not sent yet beats the server's (possibly cached) answer: after an offline
+        // reload the ref used to land back on the old pub.
+        const pending = await this.offline.pendingPub(this.currentEventID);
+        const id = pending || response.received.pub_id;
+        const i = this.locationsRules.findIndex((l: any) => l.id === id);
         if (i >= 0) {
           this.currentPubIndex = i;
           this.cdr.detectChanges();

@@ -94,6 +94,16 @@ export class OfflineService {
     this.again = false;
   }
 
+  /** The pub the ref moved to while offline, if that move is still waiting to be sent (read straight from IndexedDB,
+   *  so it works on a fresh page load before the queue signal is filled). */
+  async pendingPub(eventId: string | null | undefined): Promise<string | null> {
+    try {
+      const acts = await idbAll<QueuedAction>(ACTIONS);
+      const a = acts.filter(x => x.url === '/api/set-current-pub' && x.body?.event_id === eventId).sort((x, y) => y.created - x.created)[0];
+      return a ? a.body.pub_id : null;
+    } catch { return null; }
+  }
+
   /** Points taps still waiting to be sent, per player, so screens can add them on top of server totals. */
   pendingPoints(eventId: string | null | undefined): Record<string, number> {
     const out: Record<string, number> = {};
