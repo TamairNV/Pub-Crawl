@@ -80,9 +80,10 @@ interface LobbyState {
           <li *ngIf="isHunt && m.riddles && m.no_clue?.length">{{ m.no_clue!.length === m.pubs ? 'No riddles written' : 'No riddle for ' + names(m.no_clue!) }}: teams will see {{ m.no_clue!.length === 1 ? 'that pub' : 'those pubs' }} by name. Write riddles in Crawl Setup.</li>
           <li *ngIf="isHunt && !m.teams.length" class="stop">A scavenger hunt needs teams. Add them in Crawl Setup.</li>
           <li *ngIf="!m.pubs" class="stop">Add at least one pub in Crawl Setup.</li>
+          <li *ngIf="!m.players" class="stop">Nobody's in yet. Share the invite link or QR code from Crawl Setup first.</li>
           <li class="calm">People can still join after the start: they land in the smallest team with its current riddle.</li>
         </ul>
-        <button type="button" class="start" (click)="start()" [disabled]="busy || !m.pubs || (isHunt && !m.teams.length)">
+        <button type="button" class="start" (click)="start()" [disabled]="busy || !m.pubs || !m.players || (isHunt && !m.teams.length)">
           <app-icon name="flag"></app-icon> {{ isHunt ? 'Start the hunt' : 'Start the crawl' }}
         </button>
         <p class="err" *ngIf="err">{{ err }}</p>
