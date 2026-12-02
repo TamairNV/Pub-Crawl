@@ -31,6 +31,8 @@
     <div class="error-message" *ngIf="!crawl || crawl.full">{{ error }}</div>
 
     <div class="divider"></div>
-    <a routerLink="/login" class="link-as-button">Have an account? Log in first</a>
+    <!-- a dead or full link must not be a dead end: people who already joined go straight to their crawls -->
+    <a *ngIf="!crawl || crawl.full" routerLink="/player-dashboard" class="link-as-button">Already joined? Open your crawls</a>
+    <a *ngIf="crawl && !crawl.full" routerLink="/login" class="link-as-button">Have an account? Log in first</a>
   </div>
 </div>

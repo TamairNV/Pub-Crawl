@@ -6,7 +6,8 @@
 
     <h2>Your Events</h2>
     <app-claim-account></app-claim-account>
-    <div>
+    <!-- guests can't organise or ref until they make an account (the card above): don't offer a page that can't work -->
+    <div *ngIf="authService.currentUser()?.role !== 'guest'">
       <a [routerLink]="['/admin-dashboard']" class="link-as-button">{{ authService.isAdmin() ? 'Go to Admin Dashboard' : 'Organise or ref a crawl' }}</a>
     </div>
   </div>
@@ -16,11 +17,11 @@
       <h3>{{ event.name }}</h3>
       <small *ngIf="event.created_at" style="color: #4b5563; font-weight: 700;">{{ event.created_at | date:'d MMM yyyy' }}</small>
       <span *ngIf="event.my_role !== 'player'" class="role-tag">{{ event.my_role === 'organiser' ? "You're organising" : "You're reffing" }}</span>
-      <p>{{ event.my_role === 'player' ? 'Your adventure awaits! Click below to join the fun.' : 'Run the crawl: score teams, move pubs, spin the wheel.' }}</p>
+      <p>{{ event.my_role === 'player' ? "You're in. Scores, the current pub and the results are inside." : 'Run the crawl: score teams, move pubs, spin the wheel.' }}</p>
       <div class="card-actions">
         <a *ngIf="event.my_role !== 'player'" [routerLink]="['/ref', event.id]" class="btn-primary">Ref Mode</a>
         <a *ngIf="event.my_role === 'organiser'" [routerLink]="['/event-details', event.id]" class="btn-primary btn-light">Set up</a>
-        <a *ngIf="event.my_role === 'player' || event.is_player" [routerLink]="['/event-play', event.id]" class="btn-primary" [class.btn-light]="event.my_role !== 'player'">{{ event.my_role === 'player' ? 'Go to Event' : 'Player view' }}</a>
+        <a *ngIf="event.my_role === 'player' || event.is_player" [routerLink]="['/event-play', event.id]" class="btn-primary" [class.btn-light]="event.my_role !== 'player'">{{ event.my_role === 'player' ? 'Open the crawl' : 'Player view' }}</a>
       </div>
     </div>
     <div *ngIf="events.length === 0" class="event-card">
