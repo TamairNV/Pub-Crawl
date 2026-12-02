@@ -16,16 +16,14 @@ with sync_playwright() as p:
     pg.fill('app-claim-account input[name=u]', REF); pg.fill('app-claim-account input[name=p]', 'Referee' + RUN[-4:] + 'x')
     pg.locator('app-claim-account button[type=submit]').click(); pg.wait_for_timeout(2000); shot(pg, '03_claim_done')
 
-    # organiser adds the ref. How far down is the Refs card on a phone?
-    org.reload(); org.wait_for_timeout(2500)
-    y = org.evaluate("() => { const h = [...document.querySelectorAll('h2')].find(e => e.innerText.startsWith('Refs')); return h ? Math.round(h.getBoundingClientRect().top + scrollY) : null; }")
-    print('Refs card at y =', y, 'px on a 844px phone (screens:', round(y / 844, 1) if y else None, ')')
-    org.fill('input[name=newRefName]', 'QA Sam'); org.locator('form.inline-form', has=org.locator('input[name=newRefName]')).locator('button[type=submit]').click(); org.wait_for_timeout(1500)
+    # organiser makes them a ref from the player list, WITHOUT reloading the page (they made the account while it was open)
+    org.wait_for_timeout(17000)
+    btn = org.locator('.list-item', has_text=REF).locator('button.make-ref')
+    print('Make ref shown on the new account without a reload:', btn.count())
+    if btn.count():
+        btn.scroll_into_view_if_needed(); shot(org, '04_org_make_ref_button'); btn.click(); org.wait_for_timeout(1500)
     refsec = org.locator('section', has=org.locator('h2', has_text='Refs')).first
-    refsec.scroll_into_view_if_needed(); shot(org, '04_org_add_ref_by_display_name', note=refsec.inner_text()[-160:].replace('\n', ' | '))
-    org.fill('input[name=newRefName]', REF); org.locator('form.inline-form', has=org.locator('input[name=newRefName]')).locator('button[type=submit]').click(); org.wait_for_timeout(1500)
-    shot(org, '05_org_add_ref_ok', note=refsec.inner_text()[-200:].replace('\n', ' | '))
-
+    shot(org, '05_org_ref_added', note=refsec.inner_text()[:200].replace('\n', ' | '))
     # co-ref: how do they find Ref Mode? Their crawl screen first (no reload), then after a reload, then Events.
     pg.wait_for_timeout(22000); shot(pg, '06_coref_crawl_screen_no_reload', note='ref link visible: ' + str(pg.locator('a[href*="/ref/"]').count()))
     pg.reload(); pg.wait_for_timeout(3000); shot(pg, '07_coref_crawl_screen_reload', note='ref link visible: ' + str(pg.locator('a[href*="/ref/"]').count()))

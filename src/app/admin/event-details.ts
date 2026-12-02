@@ -263,6 +263,9 @@ export class EventDetailsComponent implements OnInit {
       // started? (Reset scores) and, in a hunt, which pubs still need a riddle (re-checked while the page is open)
       this.loadStarted();
       clearInterval(this.clueTimer); this.clueTimer = setInterval(() => { if (this.gameType === 'hunt') this.loadStarted(); }, 8000);
+      // People join (and guests make accounts) while this page is open: show them without a reload, so the
+      // 'get your people in' banner goes away and 'Make ref' appears. Never while someone is typing or editing.
+      clearInterval(this.playersTimer); this.playersTimer = setInterval(() => this.quietRefresh(), 15000);
     });
   }
 
@@ -460,7 +463,14 @@ export class EventDetailsComponent implements OnInit {
   /** Hunt pubs with no riddle yet (riddles are how a hunt works): drives the 'write the riddles' banner up top. */
   noClue: string[] = [];
   private clueTimer: any;
-  ngOnDestroy() { clearInterval(this.clueTimer); }
+  private playersTimer: any;
+  ngOnDestroy() { clearInterval(this.clueTimer); clearInterval(this.playersTimer); }
+  private quietRefresh() {
+    const a = document.activeElement as HTMLElement | null;
+    const typing = !!a && ['INPUT', 'TEXTAREA', 'SELECT'].includes(a.tagName);
+    if (document.visibilityState !== 'visible' || typing || this.editingTeamId || this.busy) return;
+    this.getEventDetails(); this.loadRefs();
+  }
   loadStarted() {
     this.http.post<any>('/api/lobby', { event_id: this.currentEventID }).subscribe({
       next: (r) => {
