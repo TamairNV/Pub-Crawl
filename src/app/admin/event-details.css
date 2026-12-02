@@ -466,3 +466,10 @@ textarea.form-control {
 .fold-head:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #fbbf24; }
 .fold[open] > .fold-head { margin-bottom: .8rem; }
 .fold[open] > .fold-head .fold-cta { background: #fff; }
+
+/* Drunk-proof / thumb-sized: no tap target under 44px on Crawl Setup (copy link, save, small links, team chips) */
+.btn-small, .form-control.compact { min-height: 44px; }
+.btn-small { min-width: 44px; }
+.link-btn { min-height: 44px; display: inline-flex; align-items: center; }
+.team-chip.editable { min-height: 44px; }
+.invite-box .btn, .inline-form .btn { min-height: 44px; }

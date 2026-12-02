@@ -82,7 +82,7 @@ export class EventDetailsComponent implements OnInit {
     this.http.post<any>('/api/delete-team', { team_id: team.id }).subscribe({
       next: (res) => {
         this.busy = false; this.editingTeamId = null;
-        this.getEventDetails(); this.getUsers();
+        this.getEventDetails(); this.getUsers(); this.loadStarted();
         const moved = res?.received?.moved || 0;
         this.flash(moved ? `${team.name} removed, ${moved} moved` : `${team.name} removed`);
       },
@@ -450,6 +450,15 @@ export class EventDetailsComponent implements OnInit {
     const fold = el?.closest('details') as HTMLDetailsElement | null;
     if (fold && !fold.open) { fold.open = true; this.cdr.detectChanges(); }  // the step bar opens a folded card
     setTimeout(() => (el || document.getElementById(sectionId))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), fold ? 50 : 0);
+  }
+
+  /** Has the crawl started? Before that there are no scores, so 'Reset scores' would only confuse a new organiser. */
+  crawlStarted = false;
+  loadStarted() {
+    this.http.post<any>('/api/lobby', { event_id: this.currentEventID }).subscribe({
+      next: (r) => { this.crawlStarted = !!r?.received?.started_at; this.cdr.detectChanges(); },
+      error: () => {},
+    });
   }
 
   /** Optional cards start folded to one line so the page is mostly what needs doing (rules come from the pack). */

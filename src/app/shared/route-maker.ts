@@ -174,7 +174,7 @@ function drinkFilter(mk: any) {
     .t-row { display: flex; align-items: center; gap: .6rem; padding: .3rem 0; font-weight: 800; }
     .t-at { width: 3.2rem; font-variant-numeric: tabular-nums; color: #9a3412; } .t-nm { flex: 1; min-width: 0; }
     .t-stay { display: flex; align-items: center; gap: .3rem; white-space: nowrap; }
-    .t-stay button { width: 32px; height: 32px; border: 2px solid #111827; border-radius: 8px; background: #fff; font-weight: 900; cursor: pointer; }
+    .t-stay button { width: 44px; height: 44px; border: 2px solid #111827; border-radius: 8px; background: #fff; font-weight: 900; cursor: pointer; }
     .nx-head { display: flex; gap: .7rem; align-items: center; }
     .nx-txt { flex: 1; min-width: 0; }
     .nx-txt small { display: block; font-weight: 800; color: #c2410c; text-transform: uppercase; letter-spacing: .05em; font-size: .78rem; }
