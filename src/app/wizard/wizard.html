@@ -44,7 +44,8 @@
         <button type="button" (click)="moreTeams()" [class.capped]="teamCount >= maxTeams">+</button>
       </div>
       <p class="wiz-hint">Players get shared out evenly when they join. You can rename teams later.</p>
-      <p class="wiz-hint" *ngIf="freeTeams !== null">Free crawls have up to {{ freeTeams }} teams and {{ freePlayers }} players. Unlock for more once it's made.</p>
+      <p class="wiz-hint" *ngIf="freeTeams !== null && !(templateTeams.length > teamCount)">Free crawls have up to {{ freeTeams }} teams and {{ freePlayers }} players. Unlock for more once it's made.</p>
+      <p class="wiz-hint warn" *ngIf="freeTeams !== null && templateTeams.length > teamCount">Last time you had {{ templateTeams.length }} teams. Free crawls have up to {{ freeTeams }} teams and {{ freePlayers }} players, so this starts with {{ teamCount }}: unlock it on the next page to add the rest back.</p>
     </ng-container>
     <h2>Which pubs, in order?</h2>
     <p class="wiz-hint" *ngIf="gameType === 'hunt'">The last pub is everyone's final venue. Teams start at different pubs and meet there at the end.</p>

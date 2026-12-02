@@ -195,7 +195,8 @@ export class NewCrawlWizardComponent implements OnInit, OnDestroy {
       const sameTeams = this.templateTeams.length === this.teamCount;
       await firstValueFrom(this.http.post('/api/quick-setup', {
         event_id: eventId,
-        teams: this.features['teams'] ? (sameTeams ? this.templateTeams : this.teamCount) : 0,
+        // fewer teams than last time (e.g. Free caps it): keep the first names rather than losing them all
+        teams: this.features['teams'] ? (sameTeams ? this.templateTeams : (this.templateTeams.length > this.teamCount ? this.templateTeams.slice(0, this.teamCount) : this.teamCount)) : 0,
         pubs: this.pubs,
         pack_id: this.wantsRules ? this.packId : null,
         wheel: this.features['wheel'],

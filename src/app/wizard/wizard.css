@@ -6,6 +6,7 @@
 .wiz-card { background: #f0f8ff; border: 3px solid #111827; border-radius: 16px; box-shadow: 6px 6px 0 #fbbf24; padding: 1.2rem; }
 .wiz-card h2 { margin: .2rem 0 1rem; font-size: 1.6rem; font-weight: 900; text-transform: uppercase; }
 .wiz-hint { margin: .6rem 0 0; font-weight: 700; color: #4b5563; }
+.wiz-hint.warn { background: #fef3c7; color: #111827; border: 2px solid #111827; border-radius: 10px; padding: .55rem .7rem; }
 .wiz-input { width: 100%; box-sizing: border-box; font-weight: 800; font-size: max(16px, 1.3rem); font-family: inherit; padding: .9rem 1rem;
   border: 3px solid #111827; border-radius: 12px; box-shadow: 4px 4px 0 #111827; }
 .wiz-area { font-size: max(16px, 1.1rem); line-height: 1.5; resize: vertical; }
