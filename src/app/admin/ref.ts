@@ -188,7 +188,8 @@ export class RefComponent implements OnInit, OnDestroy {
     try { navigator.vibrate?.(15); } catch {}
     // Queued in IndexedDB with a client id, so a tap made with no signal is sent (once) later
     this.offline.send('/api/give-user-points', {event_id : this.currentEventID, points : n, user_id :id})
-      .then(() => { if (this.offline.pending() === 0) this.getPoints(); });
+      // also re-read the live state: it carries the points too, and its saved copy is what shows if the signal drops next
+      .then(() => { if (this.offline.pending() === 0) { this.getPoints(); this.loadLiveState(); } });
   }
   points  : any = []
   getPoints(){

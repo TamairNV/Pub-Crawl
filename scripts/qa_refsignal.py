@@ -15,9 +15,14 @@ with sync_playwright() as p:
     org.goto(f'{BASE}/ref/{ev}'); org.wait_for_timeout(2500); org.locator('app-lobby button.start').click(); org.wait_for_timeout(12000)
     print('sw controls ref page:', org.evaluate('!!navigator.serviceWorker.controller'))
     row = lambda nm: org.locator(f'xpath=//span[@class="player-name" and normalize-space()="{nm}"]/ancestor::button/..')
+    disp = lambda: row('QA Uma').locator('.points-display').inner_text()
     row('QA Uma').locator('button[aria-label="Give a point"]').click(); org.wait_for_timeout(1200)   # one point online
+    print('TRACE after online tap:', disp())
     org.context.set_offline(True); org.wait_for_timeout(1500)
-    for _ in range(3): row('QA Uma').locator('button[aria-label="Give a point"]').click(); org.wait_for_timeout(200)
+    print('TRACE 1.5 s after going offline:', disp())
+    for k in range(3):
+        row('QA Uma').locator('button[aria-label="Give a point"]').click(); org.wait_for_timeout(200); print(f'TRACE offline tap {k+1}:', disp())
+    org.wait_for_timeout(5000); print('TRACE 5 s later:', disp())
     row('QA Vic').locator('button[aria-label="Give a point"]').click(); org.wait_for_timeout(300)
     shot(org, '01_ref_offline_scored', note='Uma shows ' + row('QA Uma').locator('.points-display').inner_text() + ', Vic ' + row('QA Vic').locator('.points-display').inner_text())
     org.click('button[aria-label="Next pub"]'); org.wait_for_timeout(1000)
