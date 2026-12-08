@@ -144,6 +144,8 @@ export class MiniEventsSetupComponent implements OnChanges {
 
   deleteWheel(wheel: MiniWheel) {
     if (!this.eventId || this.busy) return;
+    // the bigger 44px button (#50) must not cost a whole wheel on a stray tap
+    if (!confirm(`Delete the wheel "${wheel.name || 'this wheel'}" and all its slices?`)) return;
     this.busy = true;
     this.http.post('/api/delete-wheel', { event_id: this.eventId, wheel_id: wheel.id }).subscribe({
       next: () => {

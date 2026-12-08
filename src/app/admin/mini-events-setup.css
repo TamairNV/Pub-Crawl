@@ -110,3 +110,6 @@
   font-weight: 800;
   margin-bottom: 1.25rem;
 }
+
+/* wheel and slice delete: a 44px square, not 35x32 (#50) */
+.x-btn { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }

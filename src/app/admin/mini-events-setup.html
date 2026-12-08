@@ -16,7 +16,7 @@
           <button type="button" class="btn btn-small btn-secondary" *ngIf="wheel.items.length === 0" (click)="seedWheelItems(wheel)" [disabled]="busy">
             + Starter tasks
           </button>
-          <button type="button" class="btn btn-small btn-danger" (click)="deleteWheel(wheel)" [disabled]="busy" title="Delete wheel">✕</button>
+          <button type="button" class="btn btn-small btn-danger x-btn" (click)="deleteWheel(wheel)" [disabled]="busy" title="Delete wheel" aria-label="Delete wheel">✕</button>
         </div>
       </div>
 
@@ -35,7 +35,7 @@
               <div class="desc" *ngIf="item.description">{{ item.description }}</div>
             </div>
           </div>
-          <button type="button" class="btn btn-small btn-danger" (click)="deleteWheelItem(item)" title="Remove slice">✕</button>
+          <button type="button" class="btn btn-small btn-danger x-btn" (click)="deleteWheelItem(item)" title="Remove slice" aria-label="Remove slice">✕</button>
         </div>
       </div>
 

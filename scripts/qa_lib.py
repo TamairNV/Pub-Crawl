@@ -11,7 +11,7 @@ AUDIT_JS = """() => {
   const small = [];
   for (const e of document.querySelectorAll('button, a[href], input:not([type=hidden]), select, textarea, [role=button]')) {
     if (!vis(e)) continue; const r = e.getBoundingClientRect();
-    if (r.height < 40 || (r.width < 40 && e.tagName !== 'INPUT')) small.push(`${e.tagName.toLowerCase()} "${(e.innerText || e.value || e.getAttribute('aria-label') || e.placeholder || '').trim().slice(0, 40)}" ${Math.round(r.width)}x${Math.round(r.height)}`);
+    if (r.height < 40 || (r.width < 40 && e.tagName !== 'INPUT')) small.push(`${e.tagName.toLowerCase()} "${(e.innerText || e.value || e.getAttribute('aria-label') || e.placeholder || e.title || ('.' + (e.className || '').toString().split(' ')[0])).trim().slice(0, 40)}" ${Math.round(r.width)}x${Math.round(r.height)}`);
   }
   return {sideways: document.documentElement.scrollWidth > innerWidth + 1, height: document.documentElement.scrollHeight, small};
 }"""
