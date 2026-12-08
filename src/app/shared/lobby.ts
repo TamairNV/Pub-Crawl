@@ -160,6 +160,8 @@ export class LobbyComponent implements OnInit, OnDestroy {
   @Output() started = new EventEmitter<void>();
   /** Fires on every lobby load with whether the crawl has started (the page hides game sections before). */
   @Output() state = new EventEmitter<boolean>();
+  /** Fires on every lobby load with whether the ref has ended the crawl (the page hides live-only sections after). */
+  @Output() ended = new EventEmitter<boolean>();
 
   private http = inject(HttpClient);
   private cdr = inject(ChangeDetectorRef);
@@ -214,6 +216,7 @@ export class LobbyComponent implements OnInit, OnDestroy {
     }
     if (st.started) this.confirming = false;
     this.state.emit(st.started);
+    this.ended.emit(!!st.ended);
     this.cdr.detectChanges();
   }
 

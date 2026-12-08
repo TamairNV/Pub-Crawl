@@ -9,18 +9,18 @@
       <app-icon name="whistle"></app-icon> {{ myRole === 'organiser' ? "You're running this crawl" : "You're a ref on this crawl" }}: open Ref Mode <app-icon name="arrowRight"></app-icon>
     </a>
     <p class="society-kicker" *ngIf="societyName">{{ societyName }}</p>
-    <h2>Live Leaderboard</h2>
+    <h2 *ngIf="crawlStarted && !crawlEnded">Live Leaderboard</h2>
   </div>
 
   <!-- Sticky: the pub we're at now -->
-  <button type="button" class="pub-bar" *ngIf="currentStop && !isHuntGame" (click)="scrollToStop()">
+  <button type="button" class="pub-bar" *ngIf="currentStop && !isHuntGame && crawlStarted && !crawlEnded" (click)="scrollToStop()">
     <span class="pub-bar-num">{{ currentStop.order_index }}</span>
     <span class="pub-bar-name"><small>Now at</small><strong>{{ currentStop.pubName }}</strong></span>
     <span class="pub-bar-more" *ngIf="on('pub_rules') && currentStop.rules?.[0]?.ruleName">Rule ▾</span>
   </button>
 
   <!-- You, at a glance -->
-  <div class="me-card" *ngIf="!golfOn && myTeam() as mine">
+  <div class="me-card" *ngIf="!golfOn && crawlStarted && myTeam() as mine">
     <div class="me-rank">#{{ mine.rank }}</div>
     <div class="me-info">
       <strong><span class="me-dot" [style.background]="mine.team.colour || '#d1d5db'"></span>{{ mine.team.teamName }}</strong>
@@ -28,13 +28,13 @@
     </div>
   </div>
 
-  <app-lobby *ngIf="currentEventID" mode="player" [eventId]="currentEventID" (started)="onStarted()" (state)="crawlStarted = $event"></app-lobby>
+  <app-lobby *ngIf="currentEventID" mode="player" [eventId]="currentEventID" (started)="onStarted()" (state)="crawlStarted = $event" (ended)="crawlEnded = $event"></app-lobby>
 
   <!-- Scavenger hunt: each team's own route replaces "where the crawl is now" -->
   <app-hunt-route *ngIf="isHuntGame && currentEventID" mode="player" [eventId]="currentEventID"></app-hunt-route>
 
   <!-- Where the crawl is now (the ref moves this on) -->
-  <div class="dashboard-card" id="current-stop" *ngIf="!isHuntGame && crawlStarted">
+  <div class="dashboard-card" id="current-stop" *ngIf="!isHuntGame && crawlStarted && !crawlEnded">
     <h3>Current Location</h3>
     <div *ngIf="currentStop; else noStop">
       <div class="pub-title">

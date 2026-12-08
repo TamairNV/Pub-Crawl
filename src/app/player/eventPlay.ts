@@ -81,6 +81,8 @@ export class EventPlay implements OnInit, OnDestroy {
   isHuntGame = false;
   /** False while the crawl waits in the lobby (the lobby card shows instead of the route and current pub). */
   crawlStarted = true;
+  /** True once the ref ends the night: the lobby's 'That's a wrap' card replaces the live pub sections. */
+  crawlEnded = false;
   @ViewChild(HuntRouteComponent) huntRouteCmp?: HuntRouteComponent;
   @ViewChild(HuntComponent) huntCmp?: HuntComponent;
   /** The leader pressed Start and the countdown ended: show the first riddles and missions now, not on the next poll. */
