@@ -473,3 +473,6 @@ textarea.form-control {
 .link-btn { min-height: 44px; display: inline-flex; align-items: center; }
 .team-chip.editable { min-height: 44px; }
 .invite-box .btn, .inline-form .btn { min-height: 44px; }
+
+/* the team colour swatch is a 48px target (was squashed to 38px tall, #56) */
+.inline-form .color-picker, .color-picker { flex: none; width: 48px; height: 48px; min-height: 48px; box-sizing: border-box; }
