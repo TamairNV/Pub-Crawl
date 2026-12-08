@@ -50,7 +50,7 @@
     <h2>Which pubs, in order?</h2>
     <p class="wiz-hint" *ngIf="gameType === 'hunt'">The last pub is everyone's final venue. Teams start at different pubs and meet there at the end.</p>
     <textarea class="wiz-input wiz-area" [(ngModel)]="pubsText" rows="6" placeholder="One per line, e.g.&#10;The Red Lion&#10;The Crown&#10;The Ship"></textarea>
-    <p class="wiz-hint">{{ pubs.length ? pubs.length + ' pubs' : 'Optional: you can add pubs later.' }}</p>
+    <p class="wiz-hint">{{ pubs.length ? pubs.length + (pubs.length === 1 ? ' pub' : ' pubs') + ' · one per line, first pub at the top' : 'One pub per line, first pub at the top. Optional: you can add pubs later.' }}</p>
   </section>
 
   <section class="wiz-card" *ngIf="step === 5">
