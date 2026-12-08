@@ -137,7 +137,7 @@ interface Route { stops: Stop[]; next_seq: number | null; here_seq: number | nul
     .here small, .next small { font-weight: 900; text-transform: uppercase; font-size: .75rem; letter-spacing: .05em; color: #c2410c; }
     .here strong, .next strong { font-size: 1.35rem; font-weight: 900; }
     .mo { font-weight: 800; color: #4b5563; } .mo.over, .over { color: #b91c1c; font-weight: 900; }
-    .back { align-self: flex-start; min-height: 36px; padding: 0 .7rem; border: 2px solid #111827; border-radius: 10px; background: #fff; font-weight: 800; font-family: inherit; color: #111827; cursor: pointer; font-size: .85rem; }
+    .back { align-self: flex-start; min-height: 44px; padding: 0 .7rem; border: 2px solid #111827; border-radius: 10px; background: #fff; font-weight: 800; font-family: inherit; color: #111827; cursor: pointer; font-size: .85rem; }
     .back:active { transform: translate(1px, 1px); }
     .go { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 54px; border: 3px solid #111827; border-radius: 12px; background: #fbbf24;
       font-weight: 900; font-size: 1.15rem; font-family: inherit; color: #111827; box-shadow: 3px 3px 0 #111827; cursor: pointer; }
