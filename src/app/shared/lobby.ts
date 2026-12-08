@@ -47,15 +47,22 @@ interface LobbyState {
           <span *ngIf="s.me?.team">Your team: <b><i class="dot" [style.background]="s.me?.colour"></i>{{ s.me?.team }}</b></span>
           <span *ngIf="!s.me?.team">No team yet. You'll be put in one when it starts.</span>
         </li>
-        <li [class.ok]="!s.me?.guest">
-          <app-icon [name]="s.me?.guest ? 'key' : 'check'"></app-icon>
-          <span *ngIf="!s.me?.guest">Account sorted</span>
-          <span *ngIf="s.me?.guest">Playing as a guest. <button type="button" class="link" (click)="jump('app-claim-account')">Make an account</button> to keep your scores and help ref.</span>
+        <li class="ok" *ngIf="!s.me?.guest"><app-icon name="check"></app-icon><span>Account sorted</span></li>
+        <!-- still to do: the whole row is the button (was a 23px inline link, #47) -->
+        <li class="act" *ngIf="s.me?.guest">
+          <button type="button" class="row-btn" (click)="jump('app-claim-account')">
+            <app-icon name="key"></app-icon>
+            <span>Playing as a guest. <u>Make an account</u> to keep your scores and help ref.</span>
+            <app-icon name="arrowRight" class="go"></app-icon>
+          </button>
         </li>
-        <li [class.ok]="s.me?.push">
-          <app-icon [name]="s.me?.push ? 'check' : 'megaphone'"></app-icon>
-          <span *ngIf="s.me?.push">Notifications on: you'll hear when it starts</span>
-          <span *ngIf="!s.me?.push">Turn on <button type="button" class="link" (click)="jump('app-notify')">notifications</button> so your phone buzzes when it starts.</span>
+        <li class="ok" *ngIf="s.me?.push"><app-icon name="check"></app-icon><span>Notifications on: you'll hear when it starts</span></li>
+        <li class="act" *ngIf="!s.me?.push">
+          <button type="button" class="row-btn" (click)="jump('app-notify')">
+            <app-icon name="megaphone"></app-icon>
+            <span>Turn on <u>notifications</u> so your phone buzzes when it starts.</span>
+            <app-icon name="arrowRight" class="go"></app-icon>
+          </button>
         </li>
       </ul>
     </section>
@@ -115,6 +122,12 @@ interface LobbyState {
       font-weight: 800; font-size: 1.05rem; --icon-size: 1.3rem; border-left-width: 8px; border-left-color: #f59e0b; }
     .check li.ok { border-left-color: #22c55e; }
     .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #111827; margin-right: .3rem; vertical-align: -1px; }
+    .check li.act { padding: 0; }
+    .row-btn { display: flex; gap: .6rem; align-items: center; width: 100%; min-height: 52px; padding: .6rem .7rem; border: 0; border-radius: 10px;
+      background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+    .row-btn u { font-weight: 900; color: #1d4ed8; }
+    .row-btn .go { margin-left: auto; flex: none; }
+    .row-btn:active { background: #fef3c7; }
     .link { border: none; background: none; padding: 0; font: inherit; font-weight: 900; color: #1d4ed8; text-decoration: underline; cursor: pointer; }
     .count, .go { text-align: center; background: #111827; color: #f0f8ff; box-shadow: 4px 4px 0 #fbbf24; display: flex; flex-direction: column; align-items: center; gap: .2rem; }
     .count small { font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: #fbbf24; }
