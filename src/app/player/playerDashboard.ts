@@ -44,6 +44,13 @@ export class PlayerDashboard implements OnInit {
   }
   events : any = []
 
+  /** A guest has no password: logging out loses their crawl on this phone, so check first (#42). */
+  logout() {
+    if (this.authService.currentUser()?.role === 'guest' &&
+        !confirm("You're playing as a guest, with no password. If you log out you can't get back into your crawl on this phone.\n\nLog out anyway? (Tap Cancel, then 'Playing as a guest' to make an account.)")) return;
+    this.router.navigate(['/login']);
+  }
+
   getUserEvents(){
     this.http.post('/api/get-user-events', {}).subscribe({
       next: (response: any) => {
