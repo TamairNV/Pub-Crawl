@@ -11,6 +11,10 @@ AUDIT_JS = """() => {
   const small = [];
   for (const e of document.querySelectorAll('button, a[href], input:not([type=hidden]), select, textarea, [role=button]')) {
     if (!vis(e)) continue; const r = e.getBoundingClientRect();
+    // WCAG 2.5.8 'inline' exception: a link inside a sentence (Terms, Privacy, an email address) is sized by the text
+    if (e.tagName === 'A' && e.parentElement && /^(P|SPAN|LI|SMALL)$/.test(e.parentElement.tagName) && (e.parentElement.innerText || '').trim().length > (e.innerText || '').trim().length + 3) continue;
+    // a checkbox inside its <label> is tapped through the label
+    if (e.type === 'checkbox' && e.closest('label') && e.closest('label').getBoundingClientRect().height >= 40) continue;
     if (r.height < 40 || (r.width < 40 && e.tagName !== 'INPUT')) small.push(`${e.tagName.toLowerCase()} "${(e.innerText || e.value || e.getAttribute('aria-label') || e.placeholder || e.title || ('.' + (e.className || '').toString().split(' ')[0])).trim().slice(0, 40)}" ${Math.round(r.width)}x${Math.round(r.height)}`);
   }
   return {sideways: document.documentElement.scrollWidth > innerWidth + 1, height: document.documentElement.scrollHeight, small};
