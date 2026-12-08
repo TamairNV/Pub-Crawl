@@ -28,3 +28,6 @@
 .foot a { color: #bfdbfe; }
 .feat app-icon { --icon-size: 2.4rem; margin-bottom: .35rem; }
 .big-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
+
+/* footer links: 44px targets (#67) */
+.foot a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; }
