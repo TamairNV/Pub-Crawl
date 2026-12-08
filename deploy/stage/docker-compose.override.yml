@@ -1,0 +1,18 @@
+# Pub Crawl TEST STAGING (compose project pub-crawl-stage): https://crawl-staging.isotopicstudios.co.uk
+# Its own DB, uploads and secrets; never touches the live app (which is compose project pub-crawl-staging,
+# app.pub-crawler.uk, despite the name). Layered on top of deploy/staging/docker-compose.yml.
+# Reached through caddy-proxy (external network `web`) behind Cloudflare Access "FPV owner only": no host port.
+# Run it with scripts/stage.sh. Secrets: ~/businesses/pub-crawl-stage/.env (chmod 600, not in git).
+name: pub-crawl-stage
+
+services:
+  web:
+    ports: !reset []
+    networks: [default, web]
+    labels:
+      caddy: http://crawl-staging.isotopicstudios.co.uk
+      caddy.reverse_proxy: "{{upstreams 80}}"
+
+networks:
+  web:
+    external: true
