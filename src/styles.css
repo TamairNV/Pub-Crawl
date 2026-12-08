@@ -58,6 +58,7 @@ button,
   background: transparent;
   border: 0;
   padding: 0.15rem 0;
+  min-height: 44px; /* a tipsy thumb on the setup player list (#49) */
   font: inherit;
   font-weight: 800;
   color: #111827;
