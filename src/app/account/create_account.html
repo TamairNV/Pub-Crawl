@@ -4,7 +4,12 @@
   <h2>Create Your Account</h2>
 
   <div class="auth-notice" role="note">
-    <strong>Heads up:</strong> Forget your password mid-crawl? Your ref can give you a new one. Don't reuse a password from anywhere else.
+    <ng-container *ngIf="next?.startsWith('/new-crawl'); else playerNote">
+      <strong>You're the organiser.</strong> Only you need an account: your mates join with just a name from your link or QR code. Don't reuse a password from anywhere else.
+    </ng-container>
+    <ng-template #playerNote>
+      <strong>Heads up:</strong> Forget your password mid-crawl? Your ref can give you a new one. Don't reuse a password from anywhere else.
+    </ng-template>
   </div>
 
   <form (ngSubmit)="createUser()">
