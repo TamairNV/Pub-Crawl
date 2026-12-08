@@ -107,6 +107,7 @@ import { setPendingCode, clearPendingCode } from '../shared/pending-code';
     .fine { margin: .8rem 0 0; font-weight: 700; color: #4b5563; }
     .responsible, .more { color: #e5e7eb; text-align: center; font-weight: 700; }
     .responsible a, .more a { color: #bfdbfe; }
+    .more a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .5rem; }
   `],
 })
 export class TryComponent implements OnInit {
