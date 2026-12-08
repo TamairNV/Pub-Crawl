@@ -6,7 +6,7 @@
 .cta { display: flex; flex-direction: column; align-items: center; gap: .8rem; margin-top: 1.3rem; }
 .big-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 72px; padding: 0 2.2rem; background: #fbbf24;
   border: 4px solid #111827; border-radius: 18px; box-shadow: 6px 6px 0 #000; font-size: 1.6rem; font-weight: 900; color: #111827; text-decoration: none; }
-.small-link { color: #bfdbfe; font-weight: 800; }
+.small-link { color: #bfdbfe; font-weight: 800; display: inline-flex; align-items: center; min-height: 44px; padding: 0 .5rem; }
 .card { background: #f0f8ff; border: 3px solid #111827; border-radius: 16px; box-shadow: 6px 6px 0 #fbbf24; padding: 1.1rem 1.2rem; margin: 1.4rem 0; }
 .card h3 { margin: 0 0 .7rem; font-size: 1.5rem; font-weight: 900; text-transform: uppercase; border-bottom: 3px solid #111827; padding-bottom: .3rem; }
 .how ol { margin: 0; padding-left: 1.3rem; font-size: 1.1rem; font-weight: 700; }
