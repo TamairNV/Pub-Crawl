@@ -45,7 +45,7 @@ function b64ToBytes(b64: string) {
     .txt small { display: block; color: #4b5563; font-weight: 700; font-size: .88rem; line-height: 1.3; }
     .go { min-height: 44px; padding: 0 .9rem; border: 3px solid #111827; border-radius: 12px; background: #fbbf24; font-weight: 900; color: #111827;
       box-shadow: 2px 2px 0 #111827; cursor: pointer; font-family: inherit; flex: none; }
-    .x { width: 34px; height: 34px; border: 0; background: none; color: #6b7280; cursor: pointer; --icon-size: 1rem; flex: none; }
+    .x { width: 44px; height: 44px; margin: -5px -5px -5px 0; border: 0; background: none; color: #6b7280; cursor: pointer; --icon-size: 1rem; flex: none; }
     .on-note { margin: 0 0 1rem; font-weight: 800; color: #bbf7d0; text-align: center; }
     /* Press-in like every other chunky button */
     button:not(:disabled), a.btn-go, a.btn-light { transition: transform .08s ease, box-shadow .08s ease; }
