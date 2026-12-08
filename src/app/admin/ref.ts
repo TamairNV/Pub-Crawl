@@ -28,6 +28,8 @@ import { LobbyComponent } from '../shared/lobby';
 
 export class RefComponent implements OnInit, OnDestroy {
   protected currentEventID: string | null | undefined;
+  /** The ref ended the crawl: the 'not seen here yet' headcount nag is noise now (#44). */
+  crawlEnded = false;
   http = inject(HttpClient);
   router = inject(Router);
   authService = inject(AuthService);

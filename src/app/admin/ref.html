@@ -7,7 +7,7 @@
   </header>
 
   <!-- Lobby: who's here, then the big Start button -->
-  <app-lobby *ngIf="currentEventID" mode="ref" [eventId]="currentEventID" (started)="onStarted()"></app-lobby>
+  <app-lobby *ngIf="currentEventID" mode="ref" [eventId]="currentEventID" (started)="onStarted()" (ended)="crawlEnded = $event"></app-lobby>
 
   <!-- Sticky: where we are now, with one-thumb prev/next -->
   <div class="pub-bar" *ngIf="locationsRules?.length && !isHunt">
@@ -50,7 +50,7 @@
 
   <app-route-maker *ngIf="currentEventID && !isHunt" mode="next" [eventId]="currentEventID" [pubId]="locationsRules[currentPubIndex]?.id || null"></app-route-maker>
 
-  <app-welfare *ngIf="features['welfare'] && currentEventID" mode="ref" [eventId]="currentEventID" [headcount]="features['headcount'] !== false"
+  <app-welfare *ngIf="features['welfare'] && currentEventID" mode="ref" [eventId]="currentEventID" [headcount]="features['headcount'] !== false && !crawlEnded"
                [pubId]="locationsRules[currentPubIndex]?.id || null"></app-welfare>
 
   <app-hunt-route *ngIf="isHunt && currentEventID" mode="ref" [eventId]="currentEventID"></app-hunt-route>
