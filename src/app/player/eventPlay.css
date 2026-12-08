@@ -25,7 +25,7 @@
   font-size: 2.8rem;
   font-weight: 900;
   color: #f0f8ff;
-  -webkit-text-stroke: 4px #111827; paint-order: stroke fill;
+  -webkit-text-stroke: 2px #111827;
   text-shadow: 4px 4px 0px #fbbf24, 5px 5px 0px #111827;
   text-transform: uppercase;
   letter-spacing: 2px;
@@ -64,7 +64,7 @@
   margin: 0 0 1.5rem 0;
   font-size: 1.6rem;
   font-weight: 900;
-  -webkit-text-stroke: 2px #111827; paint-order: stroke fill; /* Helps the dynamic team colors pop! */
+  -webkit-text-stroke: 1px #111827; /* Helps the dynamic team colors pop! */
   border-bottom: 3px solid #111827;
   padding-bottom: 0.5rem;
   text-transform: uppercase;
@@ -209,7 +209,7 @@
 
 .team-head { display: flex; align-items: center; gap: .6rem; margin: 0 0 .5rem; }
 .team-rank { font-weight: 900; color: #111827; }
-.team-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -webkit-text-stroke: 1.6px #111827; paint-order: stroke fill; }
+.team-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -webkit-text-stroke: .8px #111827; }
 .team-pts {
   flex: none; background: #111827; color: #fbbf24; border-radius: 10px; padding: .2rem .6rem;
   font-size: 1.4rem; font-weight: 900; -webkit-text-stroke: 0;
@@ -221,7 +221,7 @@
 @media (max-width: 640px) {
   .event-play-container { margin: .75rem auto 2rem; gap: 1rem; padding: 0 .75rem; }
   .header { gap: .6rem; margin-bottom: 0; }
-  .header h2 { font-size: 1.8rem; -webkit-text-stroke: 3px #111827; paint-order: stroke fill; text-shadow: 3px 3px 0 #fbbf24; }
+  .header h2 { font-size: 1.8rem; -webkit-text-stroke: 1.5px #111827; text-shadow: 3px 3px 0 #fbbf24; }
   .back-button { padding: .6rem .9rem; }
   .dashboard-card { padding: 1rem; }
   .team-head { font-size: 1.25rem; }

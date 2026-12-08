@@ -22,7 +22,7 @@
   font-size: 2.3rem;
   font-weight: 900;
   color: #f0f8ff;
-  -webkit-text-stroke: 4px #111827; paint-order: stroke fill;
+  -webkit-text-stroke: 2px #111827;
   text-shadow: 4px 4px 0 #fbbf24, 5px 5px 0 #111827;
   text-transform: uppercase;
 }

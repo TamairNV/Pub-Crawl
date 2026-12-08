@@ -31,7 +31,7 @@
   font-size: 1.9rem;
   line-height: 1;
   color: #ef4444;
-  -webkit-text-stroke: 4px #111827; paint-order: stroke fill;
+  -webkit-text-stroke: 2px #111827;
   filter: drop-shadow(0 2px 0 #111827);
   pointer-events: none;
 }
