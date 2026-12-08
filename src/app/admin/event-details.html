@@ -375,7 +375,7 @@
 
   <details class="fold" *ngIf="features['welfare'] && currentEventID" [open]="folds['welfare']" (toggle)="folds['welfare'] = $any($event.target).open">
   <summary class="fold-head"><span class="fold-title"><app-icon name="hand"></app-icon> Plan &amp; welfare</span>
-    <span class="fold-sum">Event plan for your SU, headcount, home-safe check-ins</span>
+    <span class="fold-sum">Event plan (handy for an SU or venue), headcount, home-safe check-ins</span>
     <span class="fold-cta">{{ folds['welfare'] ? 'Close' : 'Edit' }}</span></summary>
   <app-welfare *ngIf="features['welfare'] && currentEventID" mode="setup" [eventId]="currentEventID"
                [headcount]="features['headcount'] !== false" (headcountToggle)="toggleFeature('headcount')"></app-welfare>
