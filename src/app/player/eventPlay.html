@@ -3,7 +3,6 @@
     <div class="header-row">
       <a [routerLink]="['/player-dashboard']" class="back-button"><app-icon name="arrowLeft"></app-icon> Events</a>
       <a *ngIf="photosOn" [routerLink]="['/map-view', currentEventID]" class="back-button"><app-icon name="camera"></app-icon> Photos</a>
-      <a [routerLink]="['/recap', currentEventID]" class="back-button"><app-icon name="trophy"></app-icon> Recap</a>
     </div>
     <a *ngIf="myRole !== 'player'" [routerLink]="['/ref', currentEventID]" class="ref-link">
       <app-icon name="whistle"></app-icon> {{ myRole === 'organiser' ? "You're running this crawl" : "You're a ref on this crawl" }}: open Ref Mode <app-icon name="arrowRight"></app-icon>
