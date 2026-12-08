@@ -46,7 +46,9 @@
 .season { display: inline-block; margin-left: .35rem; padding: .05rem .45rem; border: 2px solid #111827; border-radius: 999px; background: #fb923c; font-size: .75rem; vertical-align: middle; }
 
 .wiz-option .tick.big { width: 48px; height: 48px; --icon-size: 1.8rem; background: #fff; }
-.wiz-option.game.on .tick.big { background: #fef3c7; }
+.wiz-option.game.on { background: #fbbf24; }
+.wiz-option.game.on .tick.big { background: #fff; }
+.wiz-option.game.on .opt-text small { color: #111827; }
 
 .wiz-btn, .wiz-option { transition: transform .08s ease, box-shadow .08s ease; }
 .wiz-btn:not(:disabled):active, .wiz-option:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
