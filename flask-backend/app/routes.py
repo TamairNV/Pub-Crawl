@@ -1040,8 +1040,8 @@ def set_current_pub():
   mark_started(event_id)
   if before != pub_id:
     try:
-      from .hunt import on_pub_change
-      on_pub_change(event_id, pub_id, session.get('user_id'))
+      from .hunt import schedule_pub_change
+      schedule_pub_change(event_id, pub_id, session.get('user_id'))
     except Exception as e:
       print(f"pub change notify failed: {e}")
   return jsonify({"status": "success", "received": {"pub_id": pub_id}})

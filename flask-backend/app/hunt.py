@@ -9,6 +9,8 @@ Points go to the team as TeamPoint rows (reason 'hunt:<submission>'), so the nor
 One counted submission per team per mission. Schema: migrations/0015_hunt.sql.
 """
 import json
+import os
+import threading
 import uuid
 from datetime import datetime, timedelta
 
@@ -421,6 +423,29 @@ def release():
   from .push import notify_event
   notify_event(event_id, f"New mission: {m['title']}", f"{int(m['points'])} pts. Open CRAWLR to take it on.", exclude=session.get('user_id'))
   return jsonify({"status": "success", "received": {"id": m['id'], "left": len(locked) - 1}})
+
+
+# A ref's stray tap on Next pub, undone at once, used to buzz every phone twice ('Next stop: The Ship', then
+# 'Next stop: The Crown'). The push now waits this long and only goes if the crawl is still at that pub (#55).
+PUB_PUSH_DELAY = float(os.getenv('PUB_PUSH_DELAY', '10'))
+
+
+def push_pub_change_if_current(event_id, pub_id, by_user=None):
+  row = (_run("SELECT current_pub_id FROM Event WHERE id = %s", [event_id]) or [{}])[0]
+  if row.get('current_pub_id') == pub_id:
+    on_pub_change(event_id, pub_id, by_user)
+
+
+def schedule_pub_change(event_id, pub_id, by_user=None, delay=None):
+  def go():
+    try:
+      push_pub_change_if_current(event_id, pub_id, by_user)
+    except Exception as e:
+      print(f"pub change notify failed: {e}")
+  t = threading.Timer(PUB_PUSH_DELAY if delay is None else delay, go)
+  t.daemon = True
+  t.start()
+  return t
 
 
 def on_pub_change(event_id, pub_id, by_user=None):
