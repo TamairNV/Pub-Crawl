@@ -26,7 +26,7 @@ const API_STEPS: Record<string, string> = {
   '/api/give-user-points': 'score_entered', '/api/golf/score': 'score_entered', '/api/hunt/judge': 'score_entered',
   '/api/hunt/submit': 'score_submitted', '/api/hunt/checkin': 'score_submitted', '/api/claim-task-done': 'score_submitted',
   '/api/set-current-pub': 'pub_advanced', '/api/cast-award-vote': 'vote_cast',
-  '/api/welfare/check': 'welfare_tap', '/api/welfare/headcount': 'welfare_tap', '/api/welfare/leaving': 'welfare_tap',
+  '/api/welfare/check': 'welfare_tap', '/api/welfare/leaving': 'welfare_tap',
   '/api/assign-player-task': 'mini_event_sent', '/api/spin-direct-wheel': 'mini_event_sent', '/api/deal-secret-missions': 'mini_event_sent',
   '/api/unstart-crawl': 'undo', '/api/hunt/undo-checkin': 'undo',
 };

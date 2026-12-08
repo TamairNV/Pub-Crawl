@@ -198,8 +198,15 @@ def feedback():
   if rating is None and text is None:
     return jsonify({"status": "failed", "received": "Pick a face or write something"}), 400
   uid, _, staff = _user_context()
+  sid, eid = _clean(data.get('sid'), 16), _id(data.get('event_id'))
+  if text and len(sid) >= 8:
+    # The rating card saves the tap first, then the text: add the text to that same row, so ratings count once
+    done = _run("UPDATE Feedback SET text = %s WHERE sid = %s AND kind = %s AND event_id <=> %s AND text IS NULL "
+                "AND rating <=> %s AND ts > NOW() - INTERVAL 1 HOUR ORDER BY id DESC LIMIT 1", [text, sid, kind, eid, rating])
+    if done:
+      return jsonify({"status": "success"})
   _run("INSERT INTO Feedback (sid,user_id,event_id,kind,screen,rating,text,staff) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
-       [_clean(data.get('sid'), 16), uid, _id(data.get('event_id')), kind, _clean(data.get('screen'), 80), rating, text,
+       [sid, uid, eid, kind, _clean(data.get('screen'), 80), rating, text,
         1 if staff or data.get('qa') is True else 0])
   return jsonify({"status": "success"})
 
