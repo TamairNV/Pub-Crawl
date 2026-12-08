@@ -40,7 +40,7 @@ with sync_playwright() as p:
         x.fill('.join-name', f'QA P{i}'); x.click('.join-go'); x.wait_for_timeout(700); gc.close()
     pg.reload(); pg.wait_for_timeout(2000); shot(pg, '11_setup_after_joins')
 
-    t0 = time.time(); pg.click('.header-actions >> text=Ref Mode'); pg.wait_for_timeout(2500); shot(pg, '12_ref_lobby', t0=t0)
+    t0 = time.time(); pg.click('.header-actions a.hdr-btn.go'); pg.wait_for_timeout(2500); shot(pg, '12_ref_lobby', t0=t0)
     start = pg.locator('app-lobby button', has_text=re.compile('Start', re.I)).first
     if start.count():
         start.click(); pg.wait_for_timeout(1500); shot(pg, '13_ref_after_start')

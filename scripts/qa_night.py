@@ -31,7 +31,7 @@ with sync_playwright() as p:
         x.fill('.join-name', f'QA P{i}'); x.click('.join-go'); x.wait_for_url(re.compile(r'.*/event-play/.*'), timeout=20000); phones.append(x)
     print('20 players in')
     taps_before_ref = taps
-    tap(org, '.header-actions >> text=Ref Mode'); org.wait_for_timeout(2500)
+    tap(org, '.header-actions a.hdr-btn.go'); org.wait_for_timeout(2500)
     shot(org, '01_ref_lobby', note=org.locator('app-lobby').inner_text()[:80].replace('\n', ' | '))
     tap(org, 'app-lobby button.start'); org.wait_for_timeout(12000)
     random.seed(1)

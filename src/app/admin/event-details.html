@@ -4,10 +4,11 @@
     <h1>Crawl Setup</h1>
     <div class="header-actions">
       <a [routerLink]="['/admin-dashboard']" class="hdr-btn"><app-icon name="arrowLeft"></app-icon> Crawls</a>
-      <a [routerLink]="['/ref', currentEventID]" class="hdr-btn go"><app-icon name="whistle"></app-icon> Ref Mode</a>
+      <!-- before the start this is where the night begins: say so (#58) -->
+      <a [routerLink]="['/ref', currentEventID]" class="hdr-btn go"><app-icon [name]="crawlStarted ? 'whistle' : 'flag'"></app-icon> {{ crawlStarted ? 'Ref Mode' : 'Start crawl' }}</a>
       <a *ngIf="features['photos']" [routerLink]="['/map-view', currentEventID]" class="hdr-btn"><app-icon name="camera"></app-icon> Photos</a>
       <button *ngIf="!features['photos'] && isLocked('photos')" type="button" class="hdr-btn locked" (click)="toggleFeature('photos')"><app-icon name="lock"></app-icon> Photos</button>
-      <a [routerLink]="['/recap', currentEventID]" class="hdr-btn"><app-icon name="trophy"></app-icon> Recap</a>
+      <a *ngIf="crawlStarted" [routerLink]="['/recap', currentEventID]" class="hdr-btn"><app-icon name="trophy"></app-icon> Recap</a>
       <button *ngIf="canChangeRefs && crawlStarted" type="button" class="hdr-btn danger" (click)="openResetModal()">Reset scores</button>
     </div>
   </header>
