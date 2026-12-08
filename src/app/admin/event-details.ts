@@ -149,6 +149,13 @@ export class EventDetailsComponent implements OnInit {
     { key: 'hunt' as const, icon: 'target', label: 'Scavenger hunt',
       blurb: 'Teams go at their own pace on their own route, unlock pubs with clues and race for missions. The last pub is everyone\'s finale.' },
   ];
+  get gameLabel() { return this.gameTypes.find(g => g.key === this.gameType)?.label || 'Crawl'; }
+  /** 'Wheel, Awards +2' for the folded Type & extras row. */
+  extrasSummary(): string {
+    const on = (this.shownFeatures || []).filter((f: any) => this.features[f.key]).map((f: any) => f.label);
+    if (!on.length) return 'no extras';
+    return on.length <= 2 ? on.join(', ') : on.slice(0, 2).join(', ') + ' +' + (on.length - 2);
+  }
   get gameBlurb() { return this.gameTypes.find(g => g.key === this.gameType)?.blurb || ''; }
 
   /** Extras the organiser can switch. The crawl type owns some: a hunt always has teams and missions. */
@@ -493,7 +500,7 @@ export class EventDetailsComponent implements OnInit {
   }
 
   /** Optional cards start folded to one line so the page is mostly what needs doing (rules come from the pack). */
-  folds: Record<string, boolean> = { rules: false, welfare: false, mini: false };
+  folds: Record<string, boolean> = { type: false, rules: false, welfare: false, mini: false };
   ruleCount() {
     const f = this.features;
     return (f['general_rules'] ? this.baseRules.length : 0) + (f['pub_rules'] ? this.pubsWithRules().length : 0);

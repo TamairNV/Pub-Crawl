@@ -63,6 +63,8 @@ with sync_playwright() as p:
     pg.screenshot(path=f'{OUT}/setup_hunt_ipad.png', full_page=True)
 
     # --- pub rules switch: on shows rule buttons, off hides them again ---
+    if pg.locator('details.fold:has(.features-card)').count() and not pg.locator('details.fold:has(.features-card)').get_attribute('open'):
+        pg.click('summary:has-text("Type & extras")'); pg.wait_for_timeout(300)
     pg.click('.feature-chip:has-text("Pub rules")'); pg.wait_for_timeout(900)
     check('pub rules on: "+ Add rule" buttons show', pg.locator('#pubs button:has-text("Add rule"), #pubs button:has-text("Edit rule")').count() == 3)
     pg.click('.feature-chip:has-text("Pub rules")'); pg.wait_for_timeout(900)

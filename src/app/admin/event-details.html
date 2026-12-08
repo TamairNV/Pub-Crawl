@@ -38,6 +38,11 @@
   <app-rate *ngIf="currentEventID && userDetails.length" kind="setup" [eventId]="currentEventID" question="How easy was setting this crawl up?"></app-rate>
 
   <!-- What this crawl uses: switched-off features disappear from this page and from the players' screens -->
+  <!-- the wizard already chose these: folded so Teams, Players and Pubs come first (#61) -->
+  <details class="fold" [open]="folds['type']" (toggle)="folds['type'] = $any($event.target).open">
+  <summary class="fold-head"><span class="fold-title"><app-icon name="flag"></app-icon> Type &amp; extras</span>
+    <span class="fold-sum">{{ gameLabel }} · {{ extrasSummary() }}</span>
+    <span class="fold-cta">{{ folds['type'] ? 'Close' : 'Change' }}</span></summary>
   <section class="admin-card features-card">
     <h2>Type of crawl</h2>
     <div class="game-types">
@@ -55,6 +60,7 @@
     </div>
     <a class="link-btn" *ngIf="features['teams'] && teams.length" [routerLink]="['/reveal', currentEventID]"><app-icon name="megaphone"></app-icon> Team reveal screen</a>
   </section>
+  </details>
 
   <!-- Progress -->
   <nav class="steps">
