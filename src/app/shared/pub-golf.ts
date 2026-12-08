@@ -119,7 +119,7 @@ interface GState { pubs: GPub[]; current_pub_id: string | null; scores: Record<s
     .hole { grid-area: h; width: 30px; height: 30px; border-radius: 50%; background: #fbbf24; border: 2px solid #111827; display: grid; place-items: center; font-weight: 900; }
     .pname { grid-area: n; } .par-row select { grid-area: d; min-height: 40px; border: 2px solid #111827; border-radius: 10px; font-weight: 800; padding: 0 .4rem; }
     .mini-step { grid-area: s; display: flex; align-items: center; gap: .3rem; font-weight: 900; }
-    .mini-step button, .par-edit button { width: 38px; height: 38px; border: 2px solid #111827; border-radius: 10px; background: #fff; font-weight: 900; font-size: 1.2rem; cursor: pointer; }
+    .mini-step button, .par-edit button { width: 44px; height: 44px; flex: none; border: 2px solid #111827; border-radius: 10px; background: #fff; font-weight: 900; font-size: 1.2rem; cursor: pointer; }
     .hole-head { display: flex; align-items: center; gap: .7rem; }
     .hole-head small { display: block; font-weight: 800; color: #047857; text-transform: uppercase; letter-spacing: .05em; font-size: .78rem; }
     .hole-head strong { font-size: 1.4rem; font-weight: 900; }
