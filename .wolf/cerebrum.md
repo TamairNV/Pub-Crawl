@@ -29,3 +29,12 @@ budget_tokens: 2000
 ## Decision Log
 
 <!-- Significant technical decisions with rationale. Why X was chosen over Y. -->
+
+## Preferences (Tamair, 2026-11-24)
+- No emojis in the UI: use our own icons (`<app-icon name="…">`, src/app/shared/icon.ts; `drawIcon()` for canvas share images).
+- Plan limits live only in flask-backend/app/plans.py (Free 3 teams/10 players/1 ref/no photos, Group 15 players/2 refs, Society unlimited); every limit hit must tell the user (402 + `upgrade` -> plan popup).
+- Passwords: hidden inputs, at least 8 characters and a number (security.password_problem).
+
+## Learned
+- Headless Playwright can't complete Stripe's hosted Checkout (stays open/unpaid); don't try to disguise the browser. Test unlocks with the confirm endpoint on a human-paid session, or mark the test crawl paid in the STAGING DB.
+- Buttons don't inherit the page font in browsers: styles.css sets `button, input, select, textarea { font-family: inherit; }`.

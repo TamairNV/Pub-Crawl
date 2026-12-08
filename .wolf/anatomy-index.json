@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-11-23T20:28:48.435Z",
-    "fileCount": 93,
+    "lastScanned": "2026-11-25T23:53:25.811Z",
+    "fileCount": 94,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "46cbcb901ecd3a58650a3e5c4de84a6b108a9bf882832cb116594e72262497b9",
-    "storeUpdatedAt": "2026-11-23T20:28:48.436Z",
-    "rootHash": "66ae6624c4b60642"
+    "renderedHash": "6e0da57c4d8288b3f5688e503f946d262c32bf444ae2aae96df0ab516ea8ed4d",
+    "storeUpdatedAt": "2026-11-25T23:53:25.820Z",
+    "rootHash": "bb7668c63f20ea6c"
   },
   "files": {
     ".dockerignore": {
@@ -3056,6 +3056,38 @@
       "updatedAt": "2026-11-23T20:28:48.357Z",
       "source": "scan",
       "importance": 0.111
+    },
+    "scripts/e2e_hunt_judge.py": {
+      "description": "Staging test for Tamair's hunt test (2026-11-25): photo missions wait for the ref before they score,",
+      "tokens": 2018,
+      "hash": "f5d04e3db3ad8159",
+      "size": 7061,
+      "mtimeMs": 1795650805739.12,
+      "updatedAt": "2026-11-25T23:53:25.811Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "check",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 14,
+          "tokens": 51
+        },
+        {
+          "name": "mkapi",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 22,
+          "tokens": 136
+        },
+        {
+          "name": "upload",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 103,
+          "tokens": 1672
+        }
+      ]
     }
   },
   "preamble": [

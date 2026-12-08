@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-23T20:28:48.435Z
-> Files: 93 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-11-25T23:53:25.811Z
+> Files: 94 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -60,6 +60,10 @@
 
 - `20261114_mini_events.sql` — SQL: tables: MiniWheel, MiniWheelItem, PlayerTask, TeamPoint, 2 alter(s) (~1124 tok)
 - `20261114_soft_delete.sql` — SQL: 2 alter(s) (~51 tok)
+
+## scripts/
+
+- `e2e_hunt_judge.py` — Staging test for Tamair's hunt test (2026-11-25): photo missions wait for the ref before they score, (~2018 tok)
 
 ## src/
 
