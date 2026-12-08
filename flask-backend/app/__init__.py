@@ -62,6 +62,8 @@ def create_app():
   app.register_blueprint(wizard)
   app.register_blueprint(join)
 
+  from .usage import usage
+  app.register_blueprint(usage)
   from .payments import payments
   app.register_blueprint(payments)
   from .media import media

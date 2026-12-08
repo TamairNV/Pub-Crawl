@@ -5,3 +5,8 @@
 .doc p, .doc li { font-size: 1.02rem; line-height: 1.5; font-weight: 600; }
 .updated { color: #4b5563; font-weight: 800; }
 .back { display: inline-block; margin-bottom: 1rem; color: #bfdbfe; font-weight: 800; }
+
+/* Usage counts opt-out (privacy page) */
+.usage-switch { display: flex; align-items: center; gap: .7rem; padding: .8rem 1rem; border: 3px solid #111827; border-radius: 12px;
+  background: #fef3c7; font-weight: 800; cursor: pointer; min-height: 52px; }
+.usage-switch input { width: 26px; height: 26px; flex: none; accent-color: #111827; }

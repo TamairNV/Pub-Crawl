@@ -20,8 +20,8 @@
       <strong>Next: get your people in</strong>
       <span>Send the link to your group chat, or show the QR code at the first pub. They type a name and they're in.</span>
     </div>
-    <button type="button" class="hdr-btn go big" (click)="shareJoinUrl()"><app-icon name="share"></app-icon> {{ copied ? 'Link copied' : 'Share invite link' }}</button>
-    <button type="button" class="hdr-btn big" (click)="scrollTo('players')"><app-icon name="users"></app-icon> Show QR code</button>
+    <button type="button" class="hdr-btn go big" data-funnel="invite_copied" (click)="shareJoinUrl()"><app-icon name="share"></app-icon> {{ copied ? 'Link copied' : 'Share invite link' }}</button>
+    <button type="button" class="hdr-btn big" data-funnel="qr_shown" (click)="scrollTo('players')"><app-icon name="users"></app-icon> Show QR code</button>
   </div>
 
   <!-- Hunts run on riddles; the riddle boxes are far down this page, so say what's missing up here -->
@@ -34,6 +34,7 @@
   </div>
 
   <app-unlock-crawl *ngIf="currentEventID" [eventId]="currentEventID" (stateChange)="onPlanState($event)"></app-unlock-crawl>
+  <app-rate *ngIf="currentEventID && userDetails.length" kind="setup" [eventId]="currentEventID" question="How easy was setting this crawl up?"></app-rate>
 
   <!-- What this crawl uses: switched-off features disappear from this page and from the players' screens -->
   <section class="admin-card features-card">
@@ -130,7 +131,7 @@
       <img class="invite-qr" [src]="qrSrc" alt="QR code to join this crawl" width="240" height="240">
       <div class="invite-link">
         <input class="form-control" readonly aria-label="Invite link" [value]="joinUrl" (focus)="$any($event.target).select()">
-        <button type="button" class="btn btn-secondary btn-small" (click)="copyJoinUrl()">{{ copied ? 'Copied ✓' : 'Copy link' }}</button>
+        <button type="button" class="btn btn-secondary btn-small" data-funnel="invite_copied" (click)="copyJoinUrl()">{{ copied ? 'Copied ✓' : 'Copy link' }}</button>
       </div>
       <div class="inline-form invite-cap">
         <label>Max players <small>({{ joinPlayers }} in now{{ planMax('players') !== null ? ', plan allows ' + planMax('players') : '' }})</small></label>

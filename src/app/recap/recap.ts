@@ -3,13 +3,15 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IconComponent, drawIcon } from '../shared/icon';
+import { RateComponent } from '../shared/feedback';
+import { UsageService } from '../shared/usage';
 import { BRAND_FOOTER_H, drawBrandFooter, loadBrandQr } from '../shared/brand';
 
 // End-of-crawl recap + a shareable winners poster (PNG drawn in the browser).
 @Component({
   selector: 'app-recap',
   standalone: true,
-  imports: [IconComponent, CommonModule, RouterLink, DatePipe],
+  imports: [IconComponent, CommonModule, RouterLink, DatePipe, RateComponent],
   templateUrl: './recap.html',
   styleUrls: ['./recap.css'],
 })

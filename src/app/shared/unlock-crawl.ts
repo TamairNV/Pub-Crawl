@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { IconComponent } from './icon';
 import { PlanPromptService } from './plan-prompt';
 import { getPendingCode, clearPendingCode } from './pending-code';
+import { UsageService } from './usage';
 
 export interface PlanLimits { label: string; teams: number | null; players: number | null; refs: number | null; media: boolean }
 export interface PaymentState {
@@ -195,6 +196,8 @@ export class UnlockCrawlComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private prompts = inject(PlanPromptService);
+  private usage = inject(UsageService);
+  private offerSeen = false;
   highlight = this.prompts.highlight;
 
   state = signal<PaymentState | null>(null);
@@ -284,6 +287,7 @@ export class UnlockCrawlComponent implements OnInit, OnDestroy {
         this.state.set(s);
         if (!this.societyDraft) this.societyDraft = s.society_name || '';
         this.stateChange.emit(s);
+        if (!s.paid && s.available && !this.offerSeen) { this.offerSeen = true; this.usage.track('unlock_opened', undefined, this.eventId); }
         // Back from Stripe: the confirm call above has already asked Stripe; poll in case it was slow
         const done = !!s.paid;
         if (this.waiting() && !done) {

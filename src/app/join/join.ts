@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth';
 import { IconComponent } from '../shared/icon';
+import { UsageService } from '../shared/usage';
 
 // /join/:token, opened from the organiser's QR code. Guests just type a name; no account needed.
 @Component({
@@ -19,6 +20,7 @@ export class JoinComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private auth = inject(AuthService);
+  private usage = inject(UsageService);
   private cdr = inject(ChangeDetectorRef);
 
   token = '';
@@ -52,10 +54,15 @@ export class JoinComponent implements OnInit {
     return this.crawl?.logged_in ? (this.auth.currentUser()?.name || 'you') : null;
   }
 
+  private nameSent = false;
+  nameEntered() { if (this.name.trim() && !this.nameSent) { this.nameSent = true; this.usage.track('join_name_entered'); } }
+
   joinCrawl() {
+    this.nameEntered();
     if (this.joining) return;
     if (!this.crawl?.logged_in && !this.name.trim()) {
       this.error = 'Type your name first.';
+      this.usage.formError('join-name');
       return;
     }
     this.joining = true;

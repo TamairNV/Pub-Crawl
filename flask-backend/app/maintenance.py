@@ -4,6 +4,7 @@
   python -m app.maintenance media --apply    # delete it
   python -m app.maintenance guests           # dry run: guest accounts left behind by deleted crawls
   python -m app.maintenance guests --apply   # delete them (and their push addresses etc.)
+  python -m app.maintenance usage --apply    # delete usage events older than 90 days (usage.py also prunes itself)
 
 Media retention: photos/videos of a crawl are deleted MEDIA_RETENTION_DAYS (default 90) after the crawl's
 last activity (latest of Event.updated_at and its newest Point). MEDIA_RETENTION_DAYS=0 turns it off.
@@ -67,6 +68,13 @@ def guests_main(apply):
 def main(argv):
   if len(argv) >= 2 and argv[1] == 'guests':
     return guests_main('--apply' in argv)
+  if len(argv) >= 2 and argv[1] == 'usage':
+    from .usage import prune, RETENTION_DAYS
+    if '--apply' not in argv:
+      print(f'would delete usage events older than {RETENTION_DAYS} days (add --apply)')
+      return 0
+    print(f'deleted {prune()} usage events older than {RETENTION_DAYS} days')
+    return 0
   if len(argv) < 2 or argv[1] != 'media':
     print(__doc__)
     return 2

@@ -8,6 +8,7 @@ import { IconComponent } from '../shared/icon';
 import { IdeasComponent } from '../shared/ideas';
 import { getPendingCode, clearPendingCode } from '../shared/pending-code';
 import { AuthService } from '../auth';
+import { UsageService } from '../shared/usage';
 
 // New crawl in a few taps: name → what you want → teams + pubs → rule pack → go.
 @Component({
@@ -23,6 +24,7 @@ export class NewCrawlWizardComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private cdr = inject(ChangeDetectorRef);
   private auth = inject(AuthService);
+  private usage = inject(UsageService);
 
   step = 1;
   name = '';
@@ -156,8 +158,8 @@ export class NewCrawlWizardComponent implements OnInit, OnDestroy {
 
   next() {
     this.error = '';
-    if (this.step === 1 && !this.name.trim()) { this.error = 'Give it a name first.'; return; }
-    if (this.step < this.lastStep) { this.step++; window.scrollTo({ top: 0 }); } else { this.create(); }
+    if (this.step === 1 && !this.name.trim()) { this.error = 'Give it a name first.'; this.usage.formError('wizard-name'); return; }
+    if (this.step < this.lastStep) { this.step++; this.usage.track('wizard_step', { step: this.step }); window.scrollTo({ top: 0 }); } else { this.create(); }
   }
   back() { if (this.step > 1) this.step--; }
 

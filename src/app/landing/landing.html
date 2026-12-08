@@ -3,8 +3,8 @@
     <h2>Run the pub crawl<br>everyone talks about</h2>
     <p>Teams, rules for every pub, a live leaderboard and a ref with a big red button. Set up in a minute. Players just scan a QR code.</p>
     <div class="cta">
-      <a *ngIf="!loggedIn" routerLink="/create-account" [queryParams]="{ next: '/new-crawl' }" class="big-btn">Start a crawl <app-icon name="cheers" tone="orange"></app-icon></a>
-      <a *ngIf="loggedIn" routerLink="/admin-dashboard" class="big-btn">Your crawls <app-icon name="cheers" tone="orange"></app-icon></a>
+      <a *ngIf="!loggedIn" routerLink="/create-account" [queryParams]="{ next: '/new-crawl' }" class="big-btn" data-funnel="landing_cta">Start a crawl <app-icon name="cheers" tone="orange"></app-icon></a>
+      <a *ngIf="loggedIn" routerLink="/admin-dashboard" class="big-btn" data-funnel="landing_cta">Your crawls <app-icon name="cheers" tone="orange"></app-icon></a>
       <a *ngIf="!loggedIn" routerLink="/login" [queryParams]="{ next: '/new-crawl' }" class="small-link">I've got an account</a>
     </div>
   </section>

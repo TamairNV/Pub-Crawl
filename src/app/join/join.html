@@ -6,16 +6,16 @@
 
     <ng-container *ngIf="crawl && !crawl.full">
       <div class="form-group" *ngIf="!crawl.logged_in">
-        <input type="text" class="form-control join-name" [(ngModel)]="name" (keyup.enter)="joinCrawl()"
+        <input type="text" class="form-control join-name" [(ngModel)]="name" (change)="nameEntered()" (keyup.enter)="joinCrawl()"
                placeholder="Your name" maxlength="40" autocomplete="given-name" autofocus>
       </div>
       <p class="join-as" *ngIf="crawl.logged_in">Joining as <strong>{{ signedInName }}</strong></p>
 
       <div class="team-pick" *ngIf="crawl.teams?.length">
         <p class="team-pick-label">Pick your team</p>
-        <button type="button" class="team-chip any" [class.on]="teamId === null" (click)="teamId = null">Put me anywhere</button>
+        <button type="button" class="team-chip any" data-funnel="join_team_picked" [class.on]="teamId === null" (click)="teamId = null">Put me anywhere</button>
         <button type="button" class="team-chip" *ngFor="let t of crawl.teams" [class.on]="teamId === t.id"
-                [style.--team]="t.colour || '#fbbf24'" (click)="teamId = t.id">
+                [style.--team]="t.colour || '#fbbf24'" data-funnel="join_team_picked" (click)="teamId = t.id">
           <span class="dot"></span><span class="team-chip-name">{{ t.name }}</span> <small>{{ t.players }}</small>
         </button>
       </div>

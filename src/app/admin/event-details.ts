@@ -15,6 +15,7 @@ import { RouteMakerComponent } from '../shared/route-maker';
 import { HuntComponent } from '../shared/hunt';
 import { HuntRouteComponent } from '../shared/hunt-route';
 import { IconComponent } from '../shared/icon';
+import { RateComponent } from '../shared/feedback';
 
 // Colours offered for new teams, in order
 const TEAM_COLOURS = ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6', '#f97316'];
@@ -23,7 +24,7 @@ const TEAM_NAMES = ['Red', 'Blue', 'Green', 'Yellow', 'Purple', 'Pink', 'Teal', 
 @Component({
   selector: 'app-event-details',
   standalone: true,
-  imports: [IconComponent, CommonModule, FormsModule, RouterLink, MiniEventsSetupComponent, PasswordRevealComponent, UnlockCrawlComponent, IdeasComponent, PubGolfComponent, WelfareComponent, RouteMakerComponent, HuntComponent, HuntRouteComponent],
+  imports: [IconComponent, CommonModule, FormsModule, RouterLink, MiniEventsSetupComponent, PasswordRevealComponent, UnlockCrawlComponent, IdeasComponent, PubGolfComponent, WelfareComponent, RouteMakerComponent, HuntComponent, HuntRouteComponent, RateComponent],
   templateUrl: './event-details.html',
   styleUrl: './event-details.css'
 })

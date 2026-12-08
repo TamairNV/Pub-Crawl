@@ -115,6 +115,7 @@ LOCK_DAYS = 20
 
 # POSTs that only read, or that are fine on a finished crawl
 LOCK_EXEMPT = {
+  '/api/t', '/api/feedback',  # usage insights: never blocked by a locked crawl
   '/api/get-teams', '/api/get-event-details', '/api/get-base-rules', '/api/get-locations-rules', '/api/get-user-points',
   '/api/get-event-photos', '/api/get-current-pub', '/api/get-mini-events', '/api/player-live-state', '/api/ref-live-state',
   '/api/event-refs', '/api/join-info', '/api/join-preview', '/api/event-features', '/api/payments/status',
